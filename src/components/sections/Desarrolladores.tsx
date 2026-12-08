@@ -12,7 +12,7 @@ export function Desarrolladores() {
   if (!desarrolladores?.length && !video) return null
 
   return (
-    <section id="equipo" className="bg-verde py-20 text-blanco sm:py-28">
+    <section id="equipo" className="bg-azul py-20 text-blanco sm:py-28">
       <div className="mx-auto w-full max-w-6xl px-4">
         {desarrolladores?.length ? (
           <>
