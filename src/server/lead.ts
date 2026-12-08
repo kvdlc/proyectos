@@ -15,6 +15,18 @@ const LEADS_URL =
   (typeof process !== 'undefined' && process.env?.LEADS_API_URL) ||
   'https://blis-corp.com/api/leads'
 
+/**
+ * Secreto compartido con blis-corp para llamadas server-to-server.
+ * blis-corp lo valida en el header `x-internal-token` y, si coincide, omite
+ * Cloudflare Turnstile (el navegador sigue protegido por Turnstile).
+ * Sin esta variable la API puede responder 400 cuando Turnstile está activo.
+ */
+function getInternalToken(): string | undefined {
+  if (typeof process === 'undefined') return undefined
+  const token = process.env?.LEADS_INTERNAL_TOKEN
+  return typeof token === 'string' && token.trim() ? token.trim() : undefined
+}
+
 export interface LeadData {
   nombre: string
   telefono: string
@@ -34,6 +46,20 @@ export interface LeadResponse {
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const RE_TELEFONO = /^[0-9+()\s-]{7,20}$/
+
+/**
+ * Normaliza el teléfono a E.164 con código de Ecuador (+593).
+ * El formulario pide formato local (`09X XXX XXXX`); la API de Blis Corp
+ * interpreta los números sin código de país como Perú, así que se envía
+ * siempre con `593` para no guardar el lead con un país equivocado.
+ */
+function normalizarTelefonoEc(raw: string): string {
+  const digits = raw.replace(/\D/g, '')
+  if (digits.startsWith('593')) return digits
+  // Móvil o fijo local: 09XXXXXXXX / 0XXXXXXXX → 593XXXXXXXXX
+  if (/^0\d{8,9}$/.test(digits)) return `593${digits.slice(1)}`
+  return digits
+}
 
 export const enviarLead = createServerFn({ method: 'POST' })
   .validator((dato: unknown): LeadData => {
@@ -68,7 +94,7 @@ export const enviarLead = createServerFn({ method: 'POST' })
 
     return {
       nombre: nombre.trim(),
-      telefono: telefono.trim(),
+      telefono: normalizarTelefonoEc(telefono.trim()),
       email: emailLimpio.toLowerCase(),
       presupuesto: (presupuesto ?? '').trim(),
       proyecto: proyecto.trim(),
@@ -77,12 +103,22 @@ export const enviarLead = createServerFn({ method: 'POST' })
   })
   .handler(async ({ data }): Promise<LeadResponse> => {
     try {
+      const internalToken = getInternalToken()
+      if (!internalToken) {
+        console.warn(
+          '[leads] LEADS_INTERNAL_TOKEN no configurado: blis-corp puede rechazar el lead con 400 (Turnstile)'
+        )
+      }
+
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      }
+      if (internalToken) headers['x-internal-token'] = internalToken
+
       const respuesta = await fetch(LEADS_URL, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers,
         body: JSON.stringify({
           nombre: data.nombre,
           telefono: data.telefono,
