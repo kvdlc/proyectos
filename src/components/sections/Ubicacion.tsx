@@ -1,5 +1,15 @@
-import { Car, GraduationCap, MapPin, Navigation, ShoppingBasket, Zap } from 'lucide-react'
+import {
+  Car,
+  GraduationCap,
+  MapPin,
+  Navigation,
+  ShoppingBasket,
+  Trees,
+  Zap,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import type { PuntoUbicacion } from '~/config/proyectos'
+import { getProyectoActivo } from '~/data/proyecto-activo'
 import { sitio } from '~/data/site'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -10,33 +20,38 @@ interface Punto {
   icono: LucideIcon
   titulo: string
   texto: string
-  minutos: string
+  minutos?: string
 }
 
-const puntos: Punto[] = [
+const ICONOS: Record<string, LucideIcon> = {
+  mercado: ShoppingBasket,
+  escuela: GraduationCap,
+  via: Car,
+  servicios: Zap,
+  parque: Trees,
+}
+
+const PUNTOS_POR_DEFECTO: PuntoUbicacion[] = [
   {
-    icono: ShoppingBasket,
-    titulo: 'Mercado de Saquisilí',
-    texto: 'El reconocido mercado y las ferias de la ciudad a minutos de tu lote.',
-    minutos: '5 min',
+    icono: 'mercado',
+    titulo: 'Comercios y servicios',
+    texto: 'Mercados, bancos y servicios cerca del proyecto.',
+    minutos: 'Minutos',
   },
   {
-    icono: GraduationCap,
-    titulo: 'Escuelas y colegios',
-    texto: 'Opciones educativas cercanas para tu familia.',
-    minutos: '5 min',
+    icono: 'escuela',
+    titulo: 'Colegios y universidades',
+    texto: 'Opciones educativas para toda la familia.',
   },
   {
-    icono: Car,
-    titulo: 'Vía principal',
-    texto: 'Acceso rápido a la vía hacia Latacunga y el resto de Cotopaxi.',
-    minutos: '2 min',
+    icono: 'via',
+    titulo: 'Vías principales',
+    texto: 'Acceso rápido a las avenidas y al resto de la ciudad.',
   },
   {
-    icono: Zap,
-    titulo: 'Servicios',
-    texto: 'Agua, luz y alcantarillado definidos en el anteproyecto aprobado.',
-    minutos: 'Dentro del proyecto',
+    icono: 'parque',
+    titulo: 'Áreas verdes',
+    texto: 'Parques y jardines dentro de la urbanización.',
   },
 ]
 
@@ -47,7 +62,7 @@ function PuntoCard({ punto }: { punto: Punto }) {
         <span className="flex size-11 items-center justify-center rounded-xl bg-oro text-verde">
           <punto.icono className="size-5" />
         </span>
-        <Badge variant="oro">{punto.minutos}</Badge>
+        {punto.minutos ? <Badge variant="oro">{punto.minutos}</Badge> : null}
       </div>
       <h3 className="mt-4 font-display text-base font-bold text-verde">{punto.titulo}</h3>
       <p className="mt-1 text-sm leading-relaxed text-carbono/70">{punto.texto}</p>
@@ -56,6 +71,19 @@ function PuntoCard({ punto }: { punto: Punto }) {
 }
 
 export function Ubicacion() {
+  const proyecto = getProyectoActivo()
+  const configurados = proyecto.puntos?.length ? proyecto.puntos : PUNTOS_POR_DEFECTO
+  const puntos: Punto[] = configurados.map((p) => ({
+    icono: ICONOS[p.icono ?? ''] ?? MapPin,
+    titulo: p.titulo,
+    texto: p.texto,
+    minutos: p.minutos,
+  }))
+
+  const consulta = encodeURIComponent(sitio.mapaQuery)
+  const mapaEmbed = `https://www.google.com/maps?q=${consulta}&z=15&output=embed`
+  const mapaDirecciones = `https://www.google.com/maps/dir/?api=1&destination=${consulta}`
+
   return (
     <section id="ubicacion" className="bg-blanco py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -65,11 +93,11 @@ export function Ubicacion() {
             Ubicación y entorno
           </Badge>
           <h2 className="titulo-seccion texto-balanceado text-verde">
-            A 5 minutos del centro de Saquisilí
+            Todo lo que buscas, cerca de tu nuevo hogar
           </h2>
           <p className="mt-4 text-lg text-carbono/70">
-            Un entorno conectado y con todo lo que necesitas, en una de las ciudades con mayor
-            proyección de Cotopaxi.
+            {sitio.direccion}. Un entorno conectado con los servicios, la educación y las vías
+            principales de la ciudad.
           </p>
         </Reveal>
 
@@ -77,8 +105,8 @@ export function Ubicacion() {
           <Reveal className="flex h-full flex-col">
             <div className="min-h-[340px] flex-1 overflow-hidden rounded-3xl border border-arena/60 shadow-xl shadow-verde-oscuro/10">
               <iframe
-                title={`Mapa de ${sitio.nombre} en Saquisilí`}
-                src="https://www.google.com/maps?q=Saquisil%C3%AD%2C%20Cotopaxi%2C%20Ecuador&z=14&output=embed"
+                title={`Mapa de ${sitio.nombre}`}
+                src={mapaEmbed}
                 className="h-full w-full border-0"
                 loading="lazy"
                 allowFullScreen
@@ -86,11 +114,7 @@ export function Ubicacion() {
               />
             </div>
             <Button asChild variant="primario" className="mt-4 w-full sm:w-auto">
-              <a
-                href="https://www.google.com/maps/dir/?api=1&destination=Saquisil%C3%AD%2C%20Cotopaxi%2C%20Ecuador"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={mapaDirecciones} target="_blank" rel="noopener noreferrer">
                 <Navigation className="size-4" />
                 Cómo llegar
               </a>

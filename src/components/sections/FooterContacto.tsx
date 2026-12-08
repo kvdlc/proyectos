@@ -1,7 +1,7 @@
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react'
 import { assets } from '~/data/assets'
+import { getProyectoActivo } from '~/data/proyecto-activo'
 import { sitio, urlWhatsapp, mensajeVisita } from '~/data/site'
-import { totalLotes } from '~/data/lotes'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { LeadForm } from '~/components/LeadForm'
@@ -9,9 +9,16 @@ import { Reveal, Stagger, StaggerItem } from '~/components/ui/reveal'
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 
 export function FooterContacto() {
+  const proyecto = getProyectoActivo()
+  const redes = sitio.redes
+  const consulta = encodeURIComponent(sitio.mapaQuery)
+
   return (
     <footer id="contacto" className="relative overflow-hidden bg-verde text-arena">
-      <div className="h-1 w-full bg-gradient-to-r from-transparent via-oro/60 to-transparent" aria-hidden="true" />
+      <div
+        className="h-1 w-full bg-gradient-to-r from-transparent via-oro/60 to-transparent"
+        aria-hidden="true"
+      />
       <div
         className="hero-glow pointer-events-none absolute -top-20 left-1/2 h-72 w-[120%] -translate-x-1/2 opacity-40"
         aria-hidden="true"
@@ -22,13 +29,12 @@ export function FooterContacto() {
             <img
               src={assets.logos.blanco}
               alt={`Logo ${sitio.nombre}`}
-              className="h-24 w-auto"
-              width={504}
-              height={340}
+              className="h-24 w-auto rounded-2xl bg-blanco object-contain p-1"
+              width={96}
+              height={96}
             />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-arena">
-              {totalLotes} lotes con anteproyecto aprobado en Saquisilí, Cotopaxi. Tu inversión con
-              un camino claro hacia tus escrituras.
+              {proyecto.descripcion}
             </p>
 
             <Stagger className="mt-6 space-y-3 text-sm">
@@ -38,7 +44,7 @@ export function FooterContacto() {
               </StaggerItem>
               <StaggerItem>
                 <a
-                  href={`tel:+${sitio.telefonoWa}`}
+                  href={`tel:+${sitio.telefonoLlamadas}`}
                   className="flex items-center gap-3 transition-colors hover:text-oro"
                 >
                   <Phone className="size-4 text-oro" />
@@ -53,44 +59,50 @@ export function FooterContacto() {
                   className="flex items-center gap-3 transition-colors hover:text-oro"
                 >
                   <Mail className="size-4 text-oro" />
-                  {sitio.web.replace('https://', '')}
+                  {sitio.web.replace(/^https?:\/\//, '').replace(/\/$/, '')}
                 </a>
               </StaggerItem>
             </Stagger>
 
             <div className="mt-6 rounded-2xl border border-oro/40 bg-oro/10 p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-oro">
-                Asesora comercial
+                {sitio.cargoAsesora}
               </p>
               <p className="mt-1 font-display text-lg font-bold text-blanco">{sitio.asesora}</p>
               <Button asChild variant="primario" size="sm" className="mt-3 w-full sm:w-auto">
-                <a href={urlWhatsapp(mensajeVisita)} target="_blank" rel="noopener noreferrer">
+                <a href={urlWhatsapp(mensajeVisita())} target="_blank" rel="noopener noreferrer">
                   <WhatsAppIcon className="size-4" />
                   Escribir por WhatsApp
                 </a>
               </Button>
             </div>
 
-            <div className="mt-6 flex items-center gap-3">
-              <a
-                href={sitio.redes.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook de Almería Residencial"
-                className="flex size-10 items-center justify-center rounded-full border border-arena/40 text-arena transition-colors hover:border-oro hover:text-oro"
-              >
-                <Facebook className="size-4" />
-              </a>
-              <a
-                href={sitio.redes.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram de Almería Residencial"
-                className="flex size-10 items-center justify-center rounded-full border border-arena/40 text-arena transition-colors hover:border-oro hover:text-oro"
-              >
-                <Instagram className="size-4" />
-              </a>
-            </div>
+            {(redes.facebook || redes.instagram || redes.tiktok) && (
+              <div className="mt-6 flex items-center gap-3">
+                {redes.facebook && (
+                  <a
+                    href={redes.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Facebook de ${sitio.nombre}`}
+                    className="flex size-10 items-center justify-center rounded-full border border-arena/40 text-arena transition-colors hover:border-oro hover:text-oro"
+                  >
+                    <Facebook className="size-4" />
+                  </a>
+                )}
+                {redes.instagram && (
+                  <a
+                    href={redes.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Instagram de ${sitio.nombre}`}
+                    className="flex size-10 items-center justify-center rounded-full border border-arena/40 text-arena transition-colors hover:border-oro hover:text-oro"
+                  >
+                    <Instagram className="size-4" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           <div>
@@ -98,7 +110,7 @@ export function FooterContacto() {
               Déjanos tus datos y te contactamos
             </h3>
             <p className="mt-2 text-sm text-arena">
-              Cuéntanos qué lote te interesa y Salomé te guiará en la reserva.
+              Completa el formulario y el equipo comercial de {sitio.nombre} te contacta.
             </p>
             <div className="mt-5">
               <LeadForm />
@@ -108,19 +120,21 @@ export function FooterContacto() {
           <div>
             <h3 className="font-display text-lg font-bold text-blanco">Ubicación</h3>
             <Badge variant="oro" className="mt-3">
-              A 5 minutos del centro de Saquisilí
+              {proyecto.estatus ?? 'Proyecto disponible'}
             </Badge>
             <div className="mt-4 overflow-hidden rounded-2xl border border-arena/30">
               <iframe
-                title="Mapa del proyecto Almería Residencial"
-                src="https://www.google.com/maps?q=Saquisil%C3%AD%2C%20Cotopaxi%2C%20Ecuador&z=14&output=embed"
+                title={`Mapa de ${sitio.nombre}`}
+                src={`https://www.google.com/maps?q=${consulta}&z=15&output=embed`}
                 className="h-56 w-full border-0"
                 loading="lazy"
                 allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
               />
             </div>
-            <p className="mt-2 text-xs text-arena/60">Mapa interactivo · requiere conexión a internet.</p>
+            <p className="mt-2 text-xs text-arena/60">
+              Mapa interactivo · requiere conexión a internet.
+            </p>
           </div>
         </Reveal>
       </div>
@@ -131,7 +145,8 @@ export function FooterContacto() {
             © {new Date().getFullYear()} {sitio.nombre}. Todos los derechos reservados.
           </p>
           <p>
-            Saquisilí, Cotopaxi · <span className="text-oro">{sitio.telefonoMostrar}</span>
+            {sitio.direccion.split(',').slice(-3, -1).join(', ')} ·{' '}
+            <span className="text-oro">{sitio.telefonoMostrar}</span>
           </p>
         </div>
       </div>

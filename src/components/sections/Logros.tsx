@@ -1,7 +1,7 @@
 import { Award, Download, Eye, FileText, Landmark, Ruler } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { assets } from '~/data/assets'
-import { totalLotes } from '~/data/lotes'
+import { sitio } from '~/data/site'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Reveal, Stagger, StaggerItem } from '~/components/ui/reveal'
@@ -19,6 +19,8 @@ const etiquetas: Record<string, { tipo: string; logro: string }> = {
 }
 
 export function Logros() {
+  if (assets.documentos.length === 0) return null
+
   return (
     <section id="documentos" className="bg-arena/25 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -31,8 +33,7 @@ export function Logros() {
             Documentos que respaldan tu inversión
           </h2>
           <p className="mt-4 text-lg text-carbono/70">
-            El proyecto cuenta con la aprobación del municipio de Saquisilí y la planimetría oficial
-            de los {totalLotes} lotes. Descárgalos y verifícalos por ti mismo.
+            Revisa la documentación de {sitio.nombre} y verifica cada detalle antes de decidir.
           </p>
         </Reveal>
 
@@ -77,13 +78,6 @@ export function Logros() {
             )
           })}
         </Stagger>
-
-        <Reveal delay={0.2}>
-          <p className="mt-6 text-sm text-carbono/60">
-            Los documentos oficiales contienen las medidas de linderos exactas de cada lote y la
-            numeración aprobada por el municipio.
-          </p>
-        </Reveal>
       </div>
     </section>
   )

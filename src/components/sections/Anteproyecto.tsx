@@ -12,7 +12,6 @@ import {
   ClipboardCheck,
 } from 'lucide-react'
 import { assets } from '~/data/assets'
-import { totalLotes } from '~/data/lotes'
 import { FECHA_ENTREGA_ESCRITURAS } from '~/data/financiamiento'
 import { VisorPlano } from '~/components/VisorPlano'
 import { Badge } from '~/components/ui/badge'
@@ -24,7 +23,7 @@ const beneficios = [
     icono: Scale,
     titulo: 'Lotización legalizada',
     texto:
-      `El anteproyecto aprobado fija la división de los ${totalLotes} lotes ante el municipio. Compras con la seguridad de un trazado oficial.`,
+      'El anteproyecto aprobado fija la división de los lotes ante el municipio. Compras con la seguridad de un trazado oficial.',
   },
   {
     icono: Route,
@@ -54,7 +53,7 @@ const pasos = [
   {
     icono: CalendarClock,
     titulo: 'Pagos',
-    texto: '50% de entrada y el saldo restante a la entrega de la escritura (Febrero de 2027).',
+    texto: `50% de entrada y el saldo restante a la entrega de la escritura (${FECHA_ENTREGA_ESCRITURAS}).`,
   },
   {
     icono: HardHat,
@@ -73,9 +72,12 @@ const pasos = [
   },
 ]
 
-const informeAprobacion = assets.documentos[0].url
-
 export function Anteproyecto() {
+  const documento = assets.documentos[0]
+  const informeAprobacion = assets.planoAnteproyecto ?? documento?.url
+
+  if (!informeAprobacion) return null
+
   return (
     <section id="anteproyecto" className="textura-arena bg-arena/25 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -111,7 +113,7 @@ export function Anteproyecto() {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild variant="outlineOro">
-                <a href={assets.planoAnteproyecto} target="_blank" rel="noopener noreferrer">
+                <a href={informeAprobacion} target="_blank" rel="noopener noreferrer">
                   <Download />
                   Descargar anteproyecto
                 </a>
@@ -124,7 +126,7 @@ export function Anteproyecto() {
               <div className="flex items-center gap-2 px-1 pb-2">
                 <Ruler className="size-4 text-oro" />
                 <span className="font-display text-sm font-bold text-verde">
-                  Informe municipal de aprobación
+                  {documento?.nombre ?? 'Plano del proyecto'}
                 </span>
               </div>
               <VisorPlano src={informeAprobacion} alto="480px" />

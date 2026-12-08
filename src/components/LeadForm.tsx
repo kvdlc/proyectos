@@ -1,51 +1,73 @@
 import { useState } from 'react'
-import { CheckCircle2, Loader2, Send } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Loader2, Send } from 'lucide-react'
 import { enviarLead } from '~/server/lead'
-import { lotes } from '~/data/lotes'
-import { urlWhatsapp } from '~/data/site'
+import { mensajeInfo, sitio, urlWhatsapp } from '~/data/site'
+import { getProyectoActivo } from '~/data/proyecto-activo'
 import { trackLead } from '~/lib/analytics'
 import { Button } from '~/components/ui/button'
-import { Input, Label } from '~/components/ui/input'
+import { Input, Label, Textarea } from '~/components/ui/input'
 import { Select } from '~/components/ui/select'
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
+
+const PRESUPUESTOS_POR_DEFECTO = [
+  'Menos de $50.000',
+  'Entre $50.000 y $80.000',
+  'Entre $80.000 y $120.000',
+  'Más de $120.000',
+  'Aún no lo defino',
+]
+
+type Estado = 'idle' | 'enviando' | 'ok' | 'error'
 
 export function LeadForm() {
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
-  const [loteInteres, setLoteInteres] = useState('')
-  const [estado, setEstado] = useState<'idle' | 'enviando' | 'ok' | 'fallo'>('idle')
+  const [email, setEmail] = useState('')
+  const [presupuesto, setPresupuesto] = useState('')
+  const [mensaje, setMensaje] = useState('')
+  const [estado, setEstado] = useState<Estado>('idle')
+  const [error, setError] = useState('')
   const [usoFallback, setUsoFallback] = useState(false)
+
+  const opciones = getProyectoActivo().presupuestos ?? PRESUPUESTOS_POR_DEFECTO
 
   const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (estado === 'enviando') return
 
     setEstado('enviando')
+    setError('')
     setUsoFallback(false)
 
     const datos = {
-      nombre,
-      telefono,
-      loteInteres: loteInteres || 'Quiero información general',
+      nombre: nombre.trim(),
+      telefono: telefono.trim(),
+      email: email.trim(),
+      presupuesto: presupuesto || 'No definido',
+      mensaje: mensaje.trim(),
+      proyecto: sitio.slug,
     }
 
     try {
       const resultado = await enviarLead({ data: datos })
-      trackLead(datos)
+      trackLead({ nombre: datos.nombre, proyecto: datos.proyecto })
+
       if (resultado.ok) {
         setEstado('ok')
-      } else {
-        setUsoFallback(true)
-        const mensaje = `Hola Salomé 👋, soy ${nombre}. Me interesa el lote: ${datos.loteInteres}. Mi teléfono es ${telefono}.`
-        window.open(urlWhatsapp(mensaje), '_blank', 'noopener,noreferrer')
-        setEstado('ok')
+        return
       }
-    } catch {
-      trackLead(datos)
+
       setUsoFallback(true)
-      const mensaje = `Hola Salomé 👋, soy ${nombre}. Me interesa el lote: ${datos.loteInteres}. Mi teléfono es ${telefono}.`
-      window.open(urlWhatsapp(mensaje), '_blank', 'noopener,noreferrer')
-      setEstado('ok')
+      setError(
+        resultado.status
+          ? `No pudimos registrar tus datos (error ${resultado.status}).`
+          : 'No pudimos conectar con el servidor.',
+      )
+      setEstado('error')
+    } catch {
+      setUsoFallback(true)
+      setError('No pudimos enviar el formulario. Revisa tu conexión e inténtalo de nuevo.')
+      setEstado('error')
     }
   }
 
@@ -57,13 +79,30 @@ export function LeadForm() {
           ¡Recibimos tus datos, {nombre.split(' ')[0]}!
         </p>
         <p className="text-sm text-arena">
-          {usoFallback
-            ? 'Te abrimos WhatsApp para continuar con tu asesora Salomé Arcos.'
-            : 'Salomé Arcos te contactará a la brevedad para coordinar tu visita.'}
+          El equipo comercial de {sitio.nombre} te contactará a la brevedad.
         </p>
+        <a
+          href={urlWhatsapp(mensajeInfo(nombre.split(' ')[0]))}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex items-center gap-2 text-sm font-semibold text-oro hover:underline"
+        >
+          <WhatsAppIcon className="size-4" />
+          También puedes escribirnos por WhatsApp
+        </a>
       </div>
     )
   }
+
+  const textoWhatsapp = [
+    `Hola 👋, soy ${nombre || 'un interesado'}.`,
+    `Me interesa ${sitio.nombre}.`,
+    presupuesto ? `Presupuesto: ${presupuesto}.` : '',
+    mensaje ? `Mensaje: ${mensaje}.` : '',
+    telefono ? `Mi teléfono es ${telefono}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <form onSubmit={enviar} className="space-y-4">
@@ -79,39 +118,84 @@ export function LeadForm() {
           className="mt-1.5"
         />
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="lead-telefono">Teléfono</Label>
+          <Input
+            id="lead-telefono"
+            required
+            type="tel"
+            inputMode="tel"
+            pattern="[0-9+() -]{7,20}"
+            value={telefono}
+            onChange={(e) => setTelefono(e.target.value)}
+            placeholder="09X XXX XXXX"
+            autoComplete="tel"
+            className="mt-1.5"
+          />
+        </div>
+        <div>
+          <Label htmlFor="lead-email">Email</Label>
+          <Input
+            id="lead-email"
+            required
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="tu@correo.com"
+            autoComplete="email"
+            className="mt-1.5"
+          />
+        </div>
+      </div>
+
       <div>
-        <Label htmlFor="lead-telefono">Teléfono</Label>
-        <Input
-          id="lead-telefono"
-          required
-          type="tel"
-          inputMode="tel"
-          pattern="[0-9+ ]{7,15}"
-          value={telefono}
-          onChange={(e) => setTelefono(e.target.value)}
-          placeholder="09X XXX XXXX"
-          autoComplete="tel"
+        <Label htmlFor="lead-presupuesto">Presupuesto</Label>
+        <Select
+          id="lead-presupuesto"
+          value={presupuesto}
+          onChange={(e) => setPresupuesto(e.target.value)}
+          className="mt-1.5"
+        >
+          <option value="">Selecciona un rango (opcional)</option>
+          {opciones.map((opcion) => (
+            <option key={opcion} value={opcion}>
+              {opcion}
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      <div>
+        <Label htmlFor="lead-mensaje">Mensaje</Label>
+        <Textarea
+          id="lead-mensaje"
+          value={mensaje}
+          onChange={(e) => setMensaje(e.target.value)}
+          placeholder="Cuéntanos qué buscas (opcional)"
+          maxLength={1000}
           className="mt-1.5"
         />
       </div>
-      <div>
-        <Label htmlFor="lead-lote">Lote de interés</Label>
-        <Select
-          id="lead-lote"
-          value={loteInteres}
-          onChange={(e) => setLoteInteres(e.target.value)}
-          className="mt-1.5"
-        >
-          <option value="">Quiero información general</option>
-          {lotes
-            .filter((lote) => lote.estado === 'Disponible')
-            .map((lote) => (
-              <option key={lote.numero} value={`Lote ${lote.numero} · Bloque ${lote.bloque}`}>
-                Lote {lote.numero} · Bloque {lote.bloque}
-              </option>
-            ))}
-        </Select>
-      </div>
+
+      {estado === 'error' && (
+        <div className="rounded-xl border border-vendido/40 bg-vendido/15 p-3 text-sm text-blanco">
+          <p className="flex items-start gap-2">
+            <AlertCircle className="mt-0.5 size-4 shrink-0 text-vendido" />
+            <span>{error}</span>
+          </p>
+          {usoFallback && (
+            <Button asChild variant="wa" size="sm" className="mt-3 w-full">
+              <a href={urlWhatsapp(textoWhatsapp)} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon className="size-4" />
+                Continuar por WhatsApp
+              </a>
+            </Button>
+          )}
+        </div>
+      )}
+
       <Button type="submit" variant="primario" className="w-full" disabled={estado === 'enviando'}>
         {estado === 'enviando' ? (
           <>
@@ -125,9 +209,10 @@ export function LeadForm() {
           </>
         )}
       </Button>
+
       <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-arena/70">
         <WhatsAppIcon className="size-3.5 text-wa" />
-        Si el envío falla, te redirigimos a WhatsApp automáticamente.
+        Tus datos se envían a {sitio.nombre}. Si el envío falla, puedes continuar por WhatsApp.
       </p>
     </form>
   )

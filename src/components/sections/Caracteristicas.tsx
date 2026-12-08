@@ -1,22 +1,23 @@
 import { type ReactNode } from 'react'
 import {
+  Building2,
   FileCheck2,
   HandCoins,
   MapPin,
   Ruler,
   ShieldCheck,
   Sparkles,
+  Trees,
   Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { assets } from '~/data/assets'
-import { areaPromedio, lotesDisponibles, precioMinimo } from '~/data/lotes'
+import type { CaracteristicaProyecto } from '~/config/proyectos'
+import { getProyectoActivo } from '~/data/proyecto-activo'
+import { sitio } from '~/data/site'
 import { cn } from '~/lib/utils'
 import { Reveal } from '~/components/ui/reveal'
 import { Pila } from '~/components/ui/Pila'
-import { Contador } from '~/components/ui/Contador'
 import { Badge } from '~/components/ui/badge'
-import { formatoMoneda } from '~/lib/format'
 
 interface Tarjeta {
   icono: LucideIcon
@@ -27,40 +28,42 @@ interface Tarjeta {
   destacada?: boolean
 }
 
-const tarjetas: Tarjeta[] = [
+const ICONOS: Record<string, LucideIcon> = {
+  area: Ruler,
+  ubicacion: MapPin,
+  servicios: Zap,
+  credito: HandCoins,
+  escritura: FileCheck2,
+  privada: ShieldCheck,
+  areas: Trees,
+}
+
+const TARJETAS_POR_DEFECTO: CaracteristicaProyecto[] = [
   {
-    icono: Ruler,
-    titulo: 'Lotes desde 200 m²',
-    texto:
-      'Terrenos generosos para que construyas la casa que imaginas, con áreas desde 203 m².',
-    clase: 'sm:col-span-2 lg:col-span-2 lg:row-span-2',
-    imagen: assets.hero[1],
+    icono: 'area',
+    titulo: 'Terrenos con espacio real',
+    texto: 'Lotes de buen tamaño para construir la casa que imaginas, sin sacrificar áreas.',
     destacada: true,
   },
   {
-    icono: MapPin,
-    titulo: 'A 5 minutos del centro',
-    texto: 'Mercado, bancos y servicios a pocos minutos de tu lote.',
-    clase: '',
+    icono: 'ubicacion',
+    titulo: 'Ubicación conectada',
+    texto: 'Cerca de los servicios, comercios y vías principales de la ciudad.',
   },
   {
-    icono: Zap,
+    icono: 'servicios',
     titulo: 'Servicios básicos',
-    texto: 'Agua, luz y vialidad definidos en el anteproyecto.',
-    clase: '',
+    texto: 'Agua, luz y alcantarillado dentro del proyecto.',
   },
   {
-    icono: HandCoins,
-    titulo: 'Crédito directo',
-    texto:
-      'Sin bancos: 50% de entrada y el saldo a la entrega de la escritura (Febrero de 2027).',
-    clase: '',
+    icono: 'credito',
+    titulo: 'Financiamiento directo',
+    texto: 'Planes de pago flexibles, sin bancos ni intermediarios.',
   },
   {
-    icono: FileCheck2,
+    icono: 'escritura',
     titulo: 'Escrituras individuales',
-    texto: 'Cada lote con su propia escritura al cumplir el esquema de pago.',
-    clase: '',
+    texto: 'Cada lote se escritura a tu nombre al completar el plan de pago.',
   },
 ]
 
@@ -79,7 +82,7 @@ function TarjetaBento({ tarjeta }: { tarjeta: Tarjeta }) {
         <>
           <img
             src={tarjeta.imagen}
-            alt="Lotes de Almería Residencial"
+            alt={tarjeta.titulo}
             className="absolute inset-0 h-full w-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-105"
             loading="lazy"
           />
@@ -122,14 +125,14 @@ interface StatItem {
   texto: string
 }
 
-function TarjetaStats({ stats }: { stats: StatItem[] }) {
+function TarjetaStats({ stats, compacto = false }: { stats: StatItem[]; compacto?: boolean }) {
   return (
     <div className="flex h-full flex-col justify-center gap-6 rounded-3xl bg-verde p-6 text-blanco">
       <div className="flex items-center gap-3">
         <ShieldCheck className="size-6 text-oro" />
-        <h3 className="font-display text-xl font-bold">Inversión con respaldo</h3>
+        <h3 className="font-display text-xl font-bold">El proyecto en números</h3>
       </div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className={cn('grid grid-cols-2 gap-4', !compacto && 'sm:grid-cols-4')}>
         {stats.map((stat) => (
           <div key={stat.texto}>
             <p className="font-display text-lg font-bold text-oro sm:text-2xl">{stat.valor}</p>
@@ -142,11 +145,31 @@ function TarjetaStats({ stats }: { stats: StatItem[] }) {
 }
 
 export function Caracteristicas() {
-  const stats: StatItem[] = [
-    { valor: `Desde ${formatoMoneda(precioMinimo)}`, texto: 'precio de entrada' },
-    { valor: <Contador valor={lotesDisponibles} />, texto: 'lotes disponibles' },
-    { valor: `${areaPromedio} m²`, texto: 'área promedio' },
-  ]
+  const proyecto = getProyectoActivo()
+  const configuradas = proyecto.caracteristicas?.length
+    ? proyecto.caracteristicas
+    : TARJETAS_POR_DEFECTO
+
+  const emparejarStats = configuradas.length % 2 === 0
+
+  const tarjetas: Tarjeta[] = configuradas.map((item, i) => ({
+    icono: ICONOS[item.icono ?? ''] ?? Building2,
+    titulo: item.titulo,
+    texto: item.texto,
+    clase:
+      item.destacada || (i === 0 && Boolean(item.imagen))
+        ? 'sm:col-span-2 lg:col-span-2 lg:row-span-2'
+        : i === configuradas.length - 1 && emparejarStats
+          ? 'sm:col-span-2 lg:col-span-2'
+          : '',
+    imagen: item.imagen,
+    destacada: item.destacada || (i === 0 && Boolean(item.imagen)),
+  }))
+
+  const stats: StatItem[] = (proyecto.datosDestacados ?? []).map((d) => ({
+    valor: d.valor,
+    texto: d.etiqueta,
+  }))
 
   return (
     <section id="caracteristicas" className="bg-blanco py-20 sm:py-28">
@@ -159,10 +182,7 @@ export function Caracteristicas() {
           <h2 className="titulo-seccion texto-balanceado text-verde">
             Diseñado para que construyas tu futuro
           </h2>
-          <p className="mt-4 text-lg text-carbono/70">
-            Almería Residencial es un proyecto ordenado y aprobado: lotes claros, vialidad definida
-            y un camino directo a tus escrituras.
-          </p>
+          <p className="mt-4 text-lg text-carbono/70">{proyecto.descripcion}</p>
         </Reveal>
 
         {/* Stack móvil inmersivo */}
@@ -170,7 +190,9 @@ export function Caracteristicas() {
           className="mt-12 sm:hidden"
           items={[
             ...tarjetas.map((tarjeta) => <TarjetaBento key={tarjeta.titulo} tarjeta={tarjeta} />),
-            <TarjetaStats key="stats" stats={stats} />,
+            ...(stats.length > 0
+              ? [<TarjetaStats key="stats" stats={stats} />]
+              : []),
           ]}
         />
 
@@ -182,10 +204,21 @@ export function Caracteristicas() {
             </Reveal>
           ))}
 
-          <Reveal delay={0.4} className="sm:col-span-2 lg:col-span-4">
-            <TarjetaStats stats={stats} />
-          </Reveal>
+          {stats.length > 0 && (
+            <Reveal
+              delay={0.4}
+              className={emparejarStats ? 'sm:col-span-2 lg:col-span-2' : 'sm:col-span-2 lg:col-span-4'}
+            >
+              <TarjetaStats stats={stats} compacto={emparejarStats} />
+            </Reveal>
+          )}
         </div>
+
+        <Reveal delay={0.2}>
+          <p className="mt-8 text-center text-sm text-carbono/55">
+            {sitio.nombre} · {sitio.direccion}
+          </p>
+        </Reveal>
       </div>
     </section>
   )

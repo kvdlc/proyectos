@@ -10,11 +10,16 @@ declare global {
   }
 }
 
-export function trackLead(data: { nombre: string; loteInteres: string }) {
+/**
+ * Evento de conversión de Meta. Se dispara cuando el lead se envió con éxito
+ * (o cuando el usuario continuó por WhatsApp como fallback).
+ */
+export function trackLead(data: { nombre: string; proyecto: string }) {
+  if (typeof window === 'undefined') return
   const fbq = window.fbq
   if (typeof fbq === 'function') {
     fbq('track', 'Lead', {
-      content_name: `Lead ${data.loteInteres}`,
+      content_name: `${data.proyecto} · ${data.nombre}`,
       value: 1,
       currency: 'USD',
     })

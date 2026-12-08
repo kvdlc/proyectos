@@ -1,19 +1,23 @@
-import { lotesDisponibles, totalLotes, areaPromedio, precioMinimo } from '~/data/lotes'
-import { FECHA_ENTREGA_ESCRITURAS_CORTA } from '~/data/financiamiento'
-import { formatoMoneda } from '~/lib/format'
+import { getProyectoActivo } from '~/data/proyecto-activo'
+import { lotes } from '~/data/lotes'
+import { sitio } from '~/data/site'
 
-const items = [
-  `${totalLotes} lotes`,
-  `Desde ${formatoMoneda(precioMinimo)}`,
-  '5 min del centro',
-  `Escrituras ${FECHA_ENTREGA_ESCRITURAS_CORTA}`,
-  'Crédito directo',
-  `${areaPromedio} m² promedio`,
-  `${lotesDisponibles} disponibles`,
-  'Anteproyecto aprobado',
-]
+function itemsPorDefecto(): string[] {
+  const items = [sitio.estatus, sitio.direccion.split(',')[0]]
+
+  if (lotes.length > 0) {
+    items.push(`${lotes.length} lotes`)
+    const desde = Math.min(...lotes.map((l) => l.precioTotal))
+    items.push(`Desde $${desde.toLocaleString('es-EC')}`)
+  }
+
+  items.push('Financiamiento directo', 'Escrituras individuales')
+  return items.filter(Boolean)
+}
 
 export function Marquesina() {
+  const proyecto = getProyectoActivo()
+  const items = proyecto.marquesina?.length ? proyecto.marquesina : itemsPorDefecto()
   const lista = [...items, ...items]
 
   return (

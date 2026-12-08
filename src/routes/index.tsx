@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { assets } from '~/data/assets'
 import { lotes } from '~/data/lotes'
 import { Anteproyecto } from '~/components/sections/Anteproyecto'
 import { Calculadora } from '~/components/sections/Calculadora'
@@ -18,26 +19,40 @@ export const Route = createFileRoute('/')({
   validateSearch: (search: Record<string, unknown>) => {
     const lote = typeof search.lote === 'string' ? Number(search.lote) : search.lote
     const valido =
-      typeof lote === 'number' &&
-      Number.isFinite(lote) &&
-      lotes.some((l) => l.numero === lote)
+      typeof lote === 'number' && Number.isFinite(lote) && lotes.some((l) => l.numero === lote)
     return { lote: valido ? lote : undefined }
   },
   component: Home,
 })
 
 function Home() {
+  const hayDocumentos = assets.documentos.length > 0
+  const hayLotes = lotes.length > 0
+
   return (
     <main>
       <Hero />
       <Marquesina />
       <Caracteristicas />
       <Divisor />
-      <Anteproyecto />
-      <Logros />
+
+      {hayDocumentos && (
+        <>
+          <Anteproyecto />
+          <Logros />
+          <Divisor />
+        </>
+      )}
+
       <Recorrido360 />
-      <Masterplan />
-      <Calculadora />
+
+      {hayLotes && (
+        <>
+          <Masterplan />
+          <Calculadora />
+        </>
+      )}
+
       <Ubicacion />
       <Divisor />
       <Galeria />

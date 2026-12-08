@@ -6,14 +6,13 @@ import {
   useTransform,
   type Variants,
 } from 'motion/react'
-import { ArrowRight, Check, ChevronDown, Compass, Play, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Compass, MapPin, Play, ShieldCheck } from 'lucide-react'
 import { assets } from '~/data/assets'
-import { areaPromedio, lotes, lotesDisponibles, precioMinimo } from '~/data/lotes'
+import { getProyectoActivo } from '~/data/proyecto-activo'
+import { lotes } from '~/data/lotes'
 import { mensajeVisita, sitio, urlWhatsapp } from '~/data/site'
-import { FECHA_ENTREGA_ESCRITURAS_CORTA } from '~/data/financiamiento'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import { Contador } from '~/components/ui/Contador'
 import { Particulas } from '~/components/Particulas'
 import { Tilt } from '~/components/Tilt'
 import { formatoMoneda } from '~/lib/format'
@@ -28,17 +27,16 @@ const variantesItem: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] } },
 }
 
-const chipConfianza = [
-  'Anteproyecto aprobado',
-  'Crédito directo hasta 2027',
-  'Escrituras individuales',
-]
-
 export function Hero() {
   const [indice, setIndice] = useState(0)
   const ref = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
   const animar = !reduced
+  const proyecto = getProyectoActivo()
+
+  const hayPanoramas = assets.panoramicas.length > 0
+  const hayLotes = lotes.length > 0
+  const hayGaleria = proyecto.galeria.length > 0
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -57,22 +55,17 @@ export function Hero() {
   }, [])
 
   useEffect(() => {
-    if (reduced) return
+    if (reduced || assets.hero.length < 2) return
     const intervalo = window.setInterval(() => {
       setIndice((i) => (i + 1) % assets.hero.length)
     }, 6000)
     return () => window.clearInterval(intervalo)
   }, [reduced])
 
-  const stats = [
-    {
-      valor: <Contador valor={lotesDisponibles} />,
-      texto: 'lotes disponibles',
-    },
-    { valor: `Desde ${formatoMoneda(precioMinimo)}`, texto: 'precio de entrada' },
-    { valor: '5 min', texto: 'al centro de Saquisilí' },
-    { valor: `${areaPromedio} m²`, texto: 'área promedio' },
-  ]
+  const tituloSuperior = proyecto.heroTitulo?.superior ?? 'Tu futuro está en'
+  const tituloDestacado = proyecto.heroTitulo?.destacado ?? proyecto.nombre
+  const subtitulo = proyecto.heroSubtitulo ?? proyecto.descripcion
+  const stats = proyecto.datosDestacados ?? []
 
   return (
     <section
@@ -80,7 +73,7 @@ export function Hero() {
       id="inicio"
       className="relative flex min-h-svh flex-col overflow-hidden bg-verde-oscuro"
     >
-      {/* Carrusel de renders */}
+      {/* Fondo del hero */}
       {assets.hero.map((src, i) => (
         <div
           key={src}
@@ -92,7 +85,7 @@ export function Hero() {
 
       {/* Overlay cinematográfico */}
       <div
-        className="absolute inset-0 bg-gradient-to-r from-verde-oscuro via-verde/75 to-verde/35"
+        className="absolute inset-0 bg-gradient-to-r from-verde-oscuro via-verde/80 to-verde/35"
         aria-hidden="true"
       />
       <div className="hero-vignette absolute inset-0" aria-hidden="true" />
@@ -102,7 +95,10 @@ export function Hero() {
         <motion.div style={{ y: fondoY }} className="absolute inset-0">
           <div className="hero-glow absolute inset-0 animate-pulso-orb" />
           <div className="absolute -left-36 top-[8%] hidden size-[26rem] rounded-full bg-oro/20 blur-3xl animate-pulso-orb sm:block" />
-          <div className="absolute -right-28 bottom-[2%] hidden size-[30rem] rounded-full bg-verde-claro/50 blur-3xl animate-pulso-orb sm:block" style={{ animationDelay: '-4s' }} />
+          <div
+            className="absolute -right-28 bottom-[2%] hidden size-[30rem] rounded-full bg-verde-claro/50 blur-3xl animate-pulso-orb sm:block"
+            style={{ animationDelay: '-4s' }}
+          />
         </motion.div>
 
         <div className="hero-grid animate-grid-move absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_75%)]" />
@@ -133,54 +129,68 @@ export function Hero() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-oro opacity-75 motion-safe:animate-ping" />
                 <span className="relative inline-flex size-2 rounded-full bg-oro" />
               </span>
-              Anteproyecto aprobado
+              {proyecto.heroBadge ?? proyecto.estatus ?? 'Proyecto en preventa'}
             </Badge>
 
             <h1 className="texto-balanceado mt-6 font-display text-4xl font-extrabold uppercase leading-[0.98] tracking-tight text-blanco sm:text-6xl lg:text-7xl xl:text-8xl">
-              Tu futuro está en
+              {tituloSuperior}
               <span className="mt-2 block bg-gradient-to-r from-oro via-oro-claro to-oro bg-[length:200%_auto] bg-clip-text text-transparent motion-safe:animate-oro-shimmer">
-                Saquisilí
+                {tituloDestacado}
               </span>
             </h1>
 
-            <p className="mt-6 max-w-lg text-lg text-blanco/90">
-              {sitio.direccion.split(',')[0]}, Cotopaxi · Lotes desde{' '}
-              <span className="font-semibold text-oro">{formatoMoneda(precioMinimo)}</span>
-            </p>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-blanco/90">{subtitulo}</p>
 
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-oro/40 bg-oro/10 px-3.5 py-1.5 text-sm font-semibold text-blanco backdrop-blur">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-oro opacity-75 motion-safe:animate-ping" />
-                <span className="relative inline-flex size-2 rounded-full bg-oro" />
+            <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-arena">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="size-4 text-oro" />
+                {sitio.direccion}
               </span>
-              Quedan {lotesDisponibles} de {lotes.length} lotes disponibles
+              {proyecto.precioDesde ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-oro/40 bg-oro/10 px-3 py-1 font-semibold text-blanco backdrop-blur">
+                  Desde {formatoMoneda(proyecto.precioDesde)}
+                </span>
+              ) : null}
             </div>
+
+            {hayLotes ? (
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-oro/40 bg-oro/10 px-3.5 py-1.5 text-sm font-semibold text-blanco backdrop-blur">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-oro opacity-75 motion-safe:animate-ping" />
+                  <span className="relative inline-flex size-2 rounded-full bg-oro" />
+                </span>
+                Quedan {lotes.filter((l) => l.estado === 'Disponible').length} de {lotes.length}{' '}
+                lotes disponibles
+              </div>
+            ) : null}
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="primario" size="lg" className="sheen shadow-lg shadow-oro/30">
-                <a href="#masterplan">
-                  Ver disponibilidad de lotes
+                <a href={hayLotes ? '#masterplan' : '#caracteristicas'}>
+                  {hayLotes ? 'Ver disponibilidad de lotes' : 'Conoce el proyecto'}
                   <ArrowRight className="size-4" />
                 </a>
               </Button>
               <Button asChild variant="outlineBlanco" size="lg" className="glass">
-                <a href={urlWhatsapp(mensajeVisita)} target="_blank" rel="noopener noreferrer">
-                  Agendar visita a Saquisilí
+                <a href={urlWhatsapp(mensajeVisita())} target="_blank" rel="noopener noreferrer">
+                  Agendar visita
                 </a>
               </Button>
             </div>
 
-            <div className="mt-7 flex flex-wrap gap-2">
-              {chipConfianza.map((chip) => (
-                <span
-                  key={chip}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-blanco/25 bg-blanco/10 px-3 py-1.5 text-xs font-medium text-blanco/90 backdrop-blur"
-                >
-                  <Check className="size-3.5 text-oro" />
-                  {chip}
-                </span>
-              ))}
-            </div>
+            {(proyecto.heroChips?.length ?? 0) > 0 && (
+              <div className="mt-7 flex flex-wrap gap-2">
+                {proyecto.heroChips!.map((chip) => (
+                  <span
+                    key={chip}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-blanco/25 bg-blanco/10 px-3 py-1.5 text-xs font-medium text-blanco/90 backdrop-blur"
+                  >
+                    <Check className="size-3.5 text-oro" />
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            )}
           </motion.div>
 
           {/* Columna derecha: tarjeta de vidrio */}
@@ -189,7 +199,10 @@ export function Hero() {
             className="hidden lg:flex lg:justify-end"
           >
             <motion.div style={{ y: tarjetaY }} className="relative w-[400px]">
-              <div className="absolute -inset-8 rounded-[2.5rem] bg-oro/10 blur-2xl" aria-hidden="true" />
+              <div
+                className="absolute -inset-8 rounded-[2.5rem] bg-oro/10 blur-2xl"
+                aria-hidden="true"
+              />
 
               <Tilt>
                 <div className="glass-fuerte relative overflow-hidden rounded-[1.75rem] p-3 shadow-2xl shadow-verde-oscuro/70">
@@ -198,77 +211,93 @@ export function Hero() {
                       <img
                         key={src}
                         src={src}
-                        alt={i === indice ? 'Vista del proyecto Almería Residencial' : ''}
+                        alt={i === indice ? `Vista de ${sitio.nombre}` : ''}
                         aria-hidden={i !== indice}
                         decoding="async"
                         className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out"
                         style={{ opacity: i === indice ? 1 : 0 }}
                       />
                     ))}
-                  <div className="absolute inset-0 bg-gradient-to-t from-verde-oscuro/90 via-transparent to-verde-oscuro/25" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-verde-oscuro/90 via-transparent to-verde-oscuro/25" />
 
-                  <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-verde-oscuro/70 px-3 py-1.5 text-xs font-semibold text-blanco backdrop-blur">
-                    <span className="relative flex size-2">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-oro opacity-75 motion-safe:animate-ping" />
-                      <span className="relative inline-flex size-2 rounded-full bg-oro" />
-                    </span>
-                    Vista del proyecto
-                  </div>
-
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <a
-                      href="#recorrido"
-                      aria-label="Ver el recorrido 360 del proyecto"
-                      className="flex size-16 items-center justify-center rounded-full border border-oro/50 bg-verde-oscuro/50 text-oro backdrop-blur transition-colors hover:bg-oro hover:text-verde"
-                    >
-                      <Play className="size-6 translate-x-0.5" />
-                    </a>
-                  </div>
-
-                  <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-                    <div>
-                      <p className="font-display text-lg font-bold text-blanco">
-                        Almería Residencial
-                      </p>
-                      <p className="text-xs text-arena">Recorrido 360° con dron DJI</p>
+                    <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-verde-oscuro/70 px-3 py-1.5 text-xs font-semibold text-blanco backdrop-blur">
+                      <span className="relative flex size-2">
+                        <span className="absolute inline-flex h-full w-full rounded-full bg-oro opacity-75 motion-safe:animate-ping" />
+                        <span className="relative inline-flex size-2 rounded-full bg-oro" />
+                      </span>
+                      {proyecto.estatus ?? 'Vista del proyecto'}
                     </div>
-                    <Compass className="size-5 text-oro" />
+
+                    {hayPanoramas && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <a
+                          href="#recorrido"
+                          aria-label="Ver el recorrido 360 del proyecto"
+                          className="flex size-16 items-center justify-center rounded-full border border-oro/50 bg-verde-oscuro/50 text-oro backdrop-blur transition-colors hover:bg-oro hover:text-verde"
+                        >
+                          <Play className="size-6 translate-x-0.5" />
+                        </a>
+                      </div>
+                    )}
+
+                    <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                      <div>
+                        <p className="font-display text-lg font-bold text-blanco">
+                          {proyecto.nombre}
+                        </p>
+                        <p className="text-xs text-arena">
+                          {hayGaleria ? 'Galería y avances de obra' : 'Vista del proyecto'}
+                        </p>
+                      </div>
+                      <Compass className="size-5 text-oro" />
+                    </div>
                   </div>
-                </div>
                 </div>
               </Tilt>
 
               <div className="glass-fuerte absolute -left-12 top-16 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-blanco shadow-xl motion-safe:animate-flotar">
                 <ShieldCheck className="size-4 text-oro" />
-                <span className="text-xs font-semibold">Anteproyecto aprobado</span>
+                <span className="text-xs font-semibold">
+                  {proyecto.datosDestacados?.[3]
+                    ? `Entrega ${proyecto.datosDestacados[3].valor}`
+                    : 'Escrituras individuales'}
+                </span>
               </div>
 
-              <div
-                className="glass-fuerte absolute -right-8 bottom-24 rounded-2xl px-4 py-2.5 text-blanco shadow-xl motion-safe:animate-flotar-lento"
-                style={{ animationDelay: '1.2s' }}
-              >
-                <p className="font-display text-base font-bold text-oro">
-                  Desde {formatoMoneda(precioMinimo)}
-                </p>
-                <p className="text-[11px] text-arena">
-                  50% de entrada · escrituras {FECHA_ENTREGA_ESCRITURAS_CORTA}
-                </p>
-              </div>
+              {proyecto.precioDesde ? (
+                <div
+                  className="glass-fuerte absolute -right-8 bottom-24 rounded-2xl px-4 py-2.5 text-blanco shadow-xl motion-safe:animate-flotar-lento"
+                  style={{ animationDelay: '1.2s' }}
+                >
+                  <p className="font-display text-base font-bold text-oro">
+                    Desde {formatoMoneda(proyecto.precioDesde)}
+                  </p>
+                  <p className="text-[11px] text-arena">
+                    {proyecto.heroChips?.[0] ?? 'Financiamiento directo'}
+                  </p>
+                </div>
+              ) : null}
             </motion.div>
           </motion.div>
         </div>
 
         {/* Barra de estadísticas */}
-        <motion.div variants={animar ? variantesItem : undefined} className="mt-12">
-          <div className="glass-oscuro grid grid-cols-2 gap-y-5 rounded-2xl px-4 py-5 shadow-xl shadow-verde-oscuro/40 sm:grid-cols-4 sm:divide-x sm:divide-blanco/15 sm:px-2">
-            {stats.map((stat) => (
-              <div key={stat.texto} className="px-4 text-center">
-                <p className="font-display text-2xl font-bold text-oro sm:text-3xl">{stat.valor}</p>
-                <p className="mt-1 text-[11px] uppercase tracking-wider text-arena">{stat.texto}</p>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+        {stats.length > 0 && (
+          <motion.div variants={animar ? variantesItem : undefined} className="mt-12">
+            <div className="glass-oscuro grid grid-cols-2 gap-y-5 rounded-2xl px-4 py-5 shadow-xl shadow-verde-oscuro/40 sm:grid-cols-4 sm:divide-x sm:divide-blanco/15 sm:px-2">
+              {stats.map((stat) => (
+                <div key={stat.etiqueta} className="px-4 text-center">
+                  <p className="font-display text-2xl font-bold text-oro sm:text-3xl">
+                    {stat.valor}
+                  </p>
+                  <p className="mt-1 text-[11px] uppercase tracking-wider text-arena">
+                    {stat.etiqueta}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
       </motion.div>
 
       <a

@@ -14,6 +14,7 @@ const buttonVariants = cva(
         outlineBlanco: 'border border-blanco/60 text-blanco hover:bg-blanco/10',
         blanco: 'bg-blanco text-verde hover:bg-arena',
         verde: 'bg-verde text-blanco hover:bg-verde-claro',
+        wa: 'bg-wa text-blanco shadow-lg shadow-wa/25 hover:bg-wa/90',
         fantasma: 'text-oro hover:bg-oro/10',
       },
       size: {

@@ -23,22 +23,22 @@ export function descargarFicha(lote: Lote) {
 <style>
   body { font-family: system-ui, sans-serif; color: #17130c; margin: 0; padding: 32px; }
   .carta { max-width: 620px; margin: 0 auto; border: 1px solid #d0c0a6; border-radius: 16px; overflow: hidden; }
-  .cab { background: #06260f; color: #fff; padding: 28px 32px; }
+  .cab { background: ${sitio.colores.primario}; color: #fff; padding: 28px 32px; }
   .cab h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
-  .cab p { margin: 6px 0 0; color: #d0c0a6; font-size: 14px; }
+  .cab p { margin: 6px 0 0; color: #e2e8df; font-size: 14px; }
   .cuerpo { padding: 24px 32px; }
   .fila { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
   .fila span:first-child { color: #666; }
   .fila span:last-child { font-weight: 600; }
-  .resaltado { color: #c59742; font-weight: 700; }
+  .resaltado { color: ${sitio.colores.secundario}; font-weight: 700; }
   .nota { margin-top: 18px; font-size: 12px; color: #888; line-height: 1.5; }
-  .pie { background: #06260f; color: #d0c0a6; padding: 16px 32px; font-size: 12px; }
+  .pie { background: ${sitio.colores.primario}; color: #e2e8df; padding: 16px 32px; font-size: 12px; }
 </style>
 </head>
 <body>
   <div class="carta">
     <div class="cab">
-      <h1>ALMERÍA RESIDENCIAL</h1>
+      <h1>${sitio.nombre.toUpperCase()}</h1>
       <p>${sitio.direccion}</p>
     </div>
     <div class="cuerpo">
@@ -71,7 +71,7 @@ export function descargarFicha(lote: Lote) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `almeria-lote-${lote.numero}.html`
+  a.download = `${sitio.slug}-lote-${lote.numero}.html`
   document.body.appendChild(a)
   a.click()
   a.remove()

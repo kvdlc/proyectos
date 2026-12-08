@@ -1,17 +1,17 @@
 {
-  "name": "Almería Residencial",
-  "short_name": "Almería",
-  "description": "Lotes en Saquisilí, Cotopaxi · Proyecto con anteproyecto aprobado.",
+  "name": "Montebello Ambato Club House",
+  "short_name": "Montebello",
+  "description": "Urbanización privada de 40 lotes en Ambato, Tungurahua. Lotes desde $45.000.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "lang": "es",
   "dir": "ltr",
-  "background_color": "#06260f",
-  "theme_color": "#06260f",
+  "background_color": "#024053",
+  "theme_color": "#024053",
   "icons": [
-    { "src": "/logos/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "/logos/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/img/montebello/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/img/montebello/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

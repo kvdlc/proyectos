@@ -1,13 +1,17 @@
-const VERSION = 'v2'
-const NUCLEO = `almeria-${VERSION}`
-const RUNTIME = `almeria-runtime-${VERSION}`
+const VERSION = 'v3'
+const NUCLEO = `proyectos-${VERSION}`
+const RUNTIME = `proyectos-runtime-${VERSION}`
 
-const PRECACHE = ['/', '/manifest.webmanifest', '/logos/icon-192.png', '/logos/icon-512.png', '/logos/faviconalmeria.png']
+const PRECACHE = [
+  '/',
+  '/manifest.webmanifest',
+  '/img/montebello/icon-192.png',
+  '/img/montebello/icon-512.png',
+  '/img/montebello/favicon.png',
+]
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(NUCLEO).then((c) => c.addAll(PRECACHE).catch(() => {})),
-  )
+  event.waitUntil(caches.open(NUCLEO).then((c) => c.addAll(PRECACHE).catch(() => {})))
   self.skipWaiting()
 })
 
@@ -17,7 +21,7 @@ self.addEventListener('activate', (event) => {
       const claves = await caches.keys()
       await Promise.all(
         claves
-          .filter((k) => k.startsWith('almeria-') && k !== NUCLEO && k !== RUNTIME)
+          .filter((k) => k.startsWith('proyectos-') && k !== NUCLEO && k !== RUNTIME)
           .map((k) => caches.delete(k)),
       )
       await self.clients.claim()
@@ -40,9 +44,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(NUCLEO).then((c) => c.put('/__navegacion__', copia))
           return res
         })
-        .catch(() =>
-          caches.match('/__navegacion__').then((c) => c || caches.match('/')),
-        ),
+        .catch(() => caches.match('/__navegacion__').then((c) => c || caches.match('/'))),
     )
     return
   }

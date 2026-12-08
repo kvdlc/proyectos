@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import type { MarcadorPano } from '~/data/assets'
+import { sitio } from '~/data/site'
 
 export function PanoViewer({
   src,
@@ -32,7 +33,7 @@ export function PanoViewer({
         viewer = new Viewer({
           container: contenedor,
           panorama: src,
-          caption: 'Almería Residencial — Saquisilí',
+          caption: `${sitio.nombre} — ${sitio.direccion}`,
           minFov: 40,
           maxFov: 100,
           defaultZoomLvl: 55,

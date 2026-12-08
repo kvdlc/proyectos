@@ -177,11 +177,11 @@
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 600;
-    color: #ffffff;
-    background: rgb(6 38 15 / 0.78);
-    border: 1px solid rgb(197 151 66 / 0.6);
+    color: var(--color-blanco);
+    background: color-mix(in srgb, var(--color-verde-oscuro) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-oro) 60%, transparent);
     backdrop-filter: blur(6px);
-    box-shadow: 0 4px 14px rgb(3 21 10 / 0.35);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--color-verde-oscuro) 45%, transparent);
   }
 
   .marcador-360::before {
@@ -189,8 +189,8 @@
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 999px;
-    background: #c59742;
-    box-shadow: 0 0 0 3px rgb(197 151 66 / 0.25);
+    background: var(--color-oro);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-oro) 25%, transparent);
   }
 
   /* Capas futuristas del hero */
@@ -259,7 +259,11 @@
   }
 
   .borde-suave-arena::before {
-    background: linear-gradient(to bottom, #f3efe9 0%, transparent 100%);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-arena) 45%, var(--color-blanco)) 0%,
+      transparent 100%
+    );
   }
 
   /* Textura sutil para secciones arena */

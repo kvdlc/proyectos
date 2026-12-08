@@ -6,7 +6,7 @@ import {
 } from '~/data/financiamiento'
 import { buscarLote, precioPorM2, totalLotes } from '~/data/lotes'
 import { dimensionesLote } from '~/data/dimensiones'
-import { mensajeLote, urlWhatsapp } from '~/data/site'
+import { mensajeLote, sitio, urlWhatsapp } from '~/data/site'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import {
@@ -61,7 +61,7 @@ export function PanelLote({ numero }: { numero: number }) {
           </Badge>
         </div>
         <SheetDescription>
-          Bloque {lote.bloque} · {totalLotes} lotes en Saquisilí
+          Bloque {lote.bloque} · {totalLotes} lotes en {sitio.direccion}
         </SheetDescription>
       </SheetHeader>
 
@@ -139,7 +139,7 @@ export function PanelLote({ numero }: { numero: number }) {
           ) : (
             <Button asChild variant="primario" className="w-full">
               <a
-                href={urlWhatsapp(`Hola Salomé 👋, me interesa un lote similar al Lote ${lote.numero} en Almería Residencial.`)}
+                href={urlWhatsapp(mensajeLote(lote.numero))}
                 target="_blank"
                 rel="noopener noreferrer"
               >

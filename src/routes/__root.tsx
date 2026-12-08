@@ -1,77 +1,21 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Outlet, HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
 import stylesCss from '../styles.css?url'
 import { assets } from '~/data/assets'
 import { sitio } from '~/data/site'
-import { lotes, precioMinimo } from '~/data/lotes'
+import { getProyectoActivo } from '~/data/proyecto-activo'
+import { lotes } from '~/data/lotes'
 import { seo } from '~/lib/seo'
+import { cargarProyectoRemoto } from '~/lib/cargar-proyecto'
+import { tokensMarca } from '~/lib/colores'
 import { Navbar } from '~/components/Navbar'
 import { FooterContacto } from '~/components/sections/FooterContacto'
 import { FloatingWhatsApp } from '~/components/FloatingWhatsApp'
 import { VolverArriba } from '~/components/VolverArriba'
 
-const ofertas = lotes
-  .filter((lote) => lote.estado === 'Disponible')
-  .map((lote) => ({
-    '@type': 'Offer',
-    name: `Lote ${lote.numero} · Bloque ${lote.bloque}`,
-    priceCurrency: 'USD',
-    price: String(lote.precioTotal),
-    availability: 'https://schema.org/InStock',
-    url: `${sitio.dominio}/?lote=${lote.numero}`,
-  }))
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'RealEstateListing',
-  name: sitio.nombre,
-  description: sitio.descripcion,
-  url: sitio.dominio,
-  image: assets.hero.map((src) => `https://almeria.ec${src}`),
-  priceCurrency: 'USD',
-  price: String(precioMinimo),
-  numberOfItems: ofertas.length,
-  offers: ofertas,
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Saquisilí',
-    addressRegion: 'Cotopaxi',
-    addressCountry: 'EC',
-  },
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: sitio.geo.lat,
-    longitude: sitio.geo.lng,
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: '+593962942309',
-    contactType: 'sales',
-    contactOption: 'TollFree',
-    areaServed: 'EC',
-    availableLanguage: ['Spanish'],
-  },
-  subjectOf: {
-    '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: '¿Cómo reservo un lote?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Contacta a la asesora comercial Salomé Arcos por WhatsApp, elige tu lote y se bloquea su disponibilidad.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: '¿Cuáles son las formas de pago?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Pago de contado con 3% de descuento, o el esquema de 50% de entrada más cuotas mensuales fijas hasta la entrega de escrituras.',
-        },
-      },
-    ],
-  },
+function urlAbsoluta(ruta: string): string {
+  if (/^https?:\/\//i.test(ruta)) return ruta
+  return `${sitio.dominio}${ruta.startsWith('/') ? '' : '/'}${ruta}`
 }
 
 const pixelId = import.meta.env.VITE_META_PIXEL_ID as string | undefined
@@ -83,36 +27,106 @@ const pixelScript = pixelId
   : null
 
 export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      {
-        name: 'theme-color',
-        content: '#06260f',
+  // Carga el proyecto desde Supabase (si está configurado) antes de renderizar.
+  beforeLoad: async () => {
+    await cargarProyectoRemoto()
+  },
+  head: () => {
+    const proyecto = getProyectoActivo()
+    const imagenSeo = urlAbsoluta(proyecto.seo.imagen ?? proyecto.hero)
+
+    const ofertas = lotes
+      .filter((lote) => lote.estado === 'Disponible')
+      .map((lote) => ({
+        '@type': 'Offer',
+        name: `Lote ${lote.numero} · Bloque ${lote.bloque}`,
+        priceCurrency: 'USD',
+        price: String(lote.precioTotal),
+        availability: 'https://schema.org/InStock',
+        url: `${sitio.dominio}/?lote=${lote.numero}`,
+      }))
+
+    const precios = lotes.map((lote) => lote.precioTotal)
+    const precioMinimo = precios.length > 0 ? Math.min(...precios) : undefined
+
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@type': 'RealEstateListing',
+      name: sitio.nombre,
+      description: sitio.descripcion,
+      url: sitio.dominio,
+      image: [urlAbsoluta(assets.hero[0])],
+      ...(precioMinimo != null
+        ? {
+            priceCurrency: 'USD',
+            price: String(precioMinimo),
+            numberOfItems: ofertas.length,
+            offers: ofertas,
+          }
+        : {}),
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: sitio.direccion,
+        addressCountry: 'EC',
       },
-      ...seo({
-        title: sitio.titulo,
-        description: sitio.descripcion,
-        keywords:
-          'lotes saquisilí, lotes cotopaxi, terreno saquisilí, almería residencial, inversión inmobiliaria cotopaxi, lotes con escritura, proyecto de lotes saquisilí',
-        image: `https://almeria.ec${assets.hero[0]}`,
-      }),
-    ],
-    links: [
-      { rel: 'stylesheet', href: stylesCss },
-      { rel: 'icon', type: 'image/png', href: assets.favicon },
-      { rel: 'manifest', href: '/manifest.webmanifest' },
-      { rel: 'canonical', href: sitio.dominio },
-      { rel: 'preconnect', href: 'https://www.google.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-      { rel: 'preload', as: 'image', href: assets.hero[0] },
-    ],
-    scripts: [
-      { type: 'application/ld+json', children: JSON.stringify(jsonLd) },
-      ...(pixelScript ? [pixelScript] : []),
-    ],
-  }),
+      ...(sitio.geo.lat !== 0 && sitio.geo.lng !== 0
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: sitio.geo.lat,
+              longitude: sitio.geo.lng,
+            },
+          }
+        : {}),
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: `+${sitio.telefonoLlamadas}`,
+        contactType: 'sales',
+        areaServed: 'EC',
+        availableLanguage: ['Spanish'],
+      },
+      ...(proyecto.faq?.length
+        ? {
+            subjectOf: {
+              '@type': 'FAQPage',
+              mainEntity: proyecto.faq.map((p) => ({
+                '@type': 'Question',
+                name: p.q,
+                acceptedAnswer: { '@type': 'Answer', text: p.a },
+              })),
+            },
+          }
+        : {}),
+    }
+
+    return {
+      meta: [
+        { charSet: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        { name: 'theme-color', content: proyecto.colores.primario },
+        ...seo({
+          title: proyecto.seo.titulo || sitio.titulo,
+          description: proyecto.seo.descripcion || sitio.descripcion,
+          keywords: proyecto.seo.keywords,
+          image: imagenSeo,
+          siteName: sitio.nombre,
+        }),
+      ],
+      links: [
+        { rel: 'stylesheet', href: stylesCss },
+        { rel: 'icon', type: 'image/png', href: assets.favicon },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'canonical', href: sitio.dominio },
+        { rel: 'preconnect', href: 'https://www.google.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+        { rel: 'preload', as: 'image', href: assets.hero[0] },
+      ],
+      scripts: [
+        { type: 'application/ld+json', children: JSON.stringify(jsonLd) },
+        ...(pixelScript ? [pixelScript] : []),
+      ],
+    }
+  },
   component: RootLayout,
   shellComponent: RootDocument,
 })
@@ -122,8 +136,11 @@ function RootLayout() {
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const proyecto = getProyectoActivo()
+  const estiloMarca = tokensMarca(proyecto.colores) as CSSProperties
+
   return (
-    <html lang="es">
+    <html lang="es" style={estiloMarca}>
       <head>
         <HeadContent />
       </head>

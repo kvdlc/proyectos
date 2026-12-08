@@ -1,26 +1,40 @@
 import { useEffect, useState } from 'react'
 import { ChevronRight, Menu, X, Phone } from 'lucide-react'
 import { assets } from '~/data/assets'
-import { sitio, urlWhatsapp } from '~/data/site'
+import { lotes } from '~/data/lotes'
+import { mensajeInfo, sitio, urlWhatsapp } from '~/data/site'
 import { cn } from '~/lib/utils'
 import { Button } from '~/components/ui/button'
 
-const enlaces = [
-  { href: '#caracteristicas', label: 'Características' },
-  { href: '#anteproyecto', label: 'Anteproyecto' },
-  { href: '#recorrido', label: 'Recorrido 360°' },
-  { href: '#masterplan', label: 'Lotes' },
-  { href: '#inversion', label: 'Inversión' },
-  { href: '#ubicacion', label: 'Ubicación' },
-  { href: '#faq', label: 'FAQ' },
-  { href: '#contacto', label: 'Contacto' },
-]
+interface Enlace {
+  href: string
+  label: string
+}
+
+function construirEnlaces(): Enlace[] {
+  const enlaces: Enlace[] = [{ href: '#caracteristicas', label: 'El proyecto' }]
+
+  if (assets.documentos.length > 0) enlaces.push({ href: '#anteproyecto', label: 'Anteproyecto' })
+  if (assets.panoramicas.length > 0) enlaces.push({ href: '#recorrido', label: 'Recorrido 360°' })
+  if (lotes.length > 0) {
+    enlaces.push({ href: '#masterplan', label: 'Lotes' })
+    enlaces.push({ href: '#inversion', label: 'Inversión' })
+  }
+
+  enlaces.push({ href: '#ubicacion', label: 'Ubicación' })
+  if (assets.galeria.length > 0) enlaces.push({ href: '#galeria', label: 'Galería' })
+  enlaces.push({ href: '#faq', label: 'FAQ' })
+  enlaces.push({ href: '#contacto', label: 'Contacto' })
+
+  return enlaces
+}
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [progreso, setProgreso] = useState(0)
   const [activo, setActivo] = useState('')
+  const enlaces = construirEnlaces()
 
   useEffect(() => {
     const onScroll = () => {
@@ -50,6 +64,7 @@ export function Navbar() {
 
     secciones.forEach((s) => observer.observe(s))
     return () => observer.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -58,8 +73,6 @@ export function Navbar() {
       document.body.style.overflow = ''
     }
   }, [menuAbierto])
-
-  const logo = scrolled && !menuAbierto ? assets.logos.verde : assets.logos.blanco
 
   return (
     <header
@@ -80,17 +93,13 @@ export function Navbar() {
       </div>
 
       <div className="relative mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a
-          href="#inicio"
-          className="flex items-center gap-2"
-          onClick={() => setMenuAbierto(false)}
-        >
+        <a href="#inicio" className="flex items-center gap-2" onClick={() => setMenuAbierto(false)}>
           <img
-            src={logo}
-            alt={`${sitio.nombre} — Lotes en Saquisilí`}
-            className="h-14 w-auto"
-            width={504}
-            height={340}
+            src={assets.logos.blanco}
+            alt={`${sitio.nombre} — logo`}
+            className="h-14 w-auto rounded-full bg-blanco object-contain p-0.5"
+            width={56}
+            height={56}
           />
         </a>
 
@@ -125,7 +134,7 @@ export function Navbar() {
             size="sm"
             className="h-10 rounded-full px-4"
           >
-            <a href={urlWhatsapp('Hola Salomé 👋, quiero información sobre Almería Residencial.')}>
+            <a href={urlWhatsapp(mensajeInfo())} target="_blank" rel="noopener noreferrer">
               <Phone />
               Agendar visita
             </a>
@@ -178,7 +187,9 @@ export function Navbar() {
           <div className="mt-auto space-y-4 pt-8">
             <Button asChild variant="primario" size="lg" className="w-full">
               <a
-                href={urlWhatsapp('Hola Salomé 👋, quiero información sobre Almería Residencial.')}
+                href={urlWhatsapp(mensajeInfo())}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setMenuAbierto(false)}
               >
                 <Phone />

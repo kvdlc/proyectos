@@ -1,4 +1,5 @@
 import { bloques, totalLotes } from '~/data/lotes'
+import { sitio } from '~/data/site'
 import { cn } from '~/lib/utils'
 import { formatoM2 } from '~/lib/format'
 import {
@@ -67,7 +68,7 @@ export function MasterplanSvg({
     <svg
       viewBox="0 0 1000 850"
       role="img"
-      aria-label={`Masterplan de Almería Residencial con ${bloques.length} bloques y ${totalLotes} lotes`}
+      aria-label={`Masterplan de ${sitio.nombre} con ${bloques.length} bloques y ${totalLotes} lotes`}
       className="h-auto w-full"
     >
       <defs>
@@ -105,7 +106,7 @@ export function MasterplanSvg({
         ALMERÍA RESIDENCIAL
       </text>
       <text x={92} y={80} className="fill-carbono/60" style={{ fontSize: 15 }}>
-        Saquisilí · Cotopaxi · {totalLotes} lotes en {bloques.length} bloques
+        {sitio.direccion} · {totalLotes} lotes en {bloques.length} bloques
       </text>
 
       {/* Rosa de los vientos */}

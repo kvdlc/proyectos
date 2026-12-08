@@ -1,5 +1,5 @@
 {
-  "name": "almeria-residencial",
+  "name": "proyectos-blis",
   "private": true,
   "type": "module",
   "scripts": {
@@ -53,7 +53,7 @@
     "vitest": "^4.1.10"
   },
   "version": "1.0.0",
-  "description": "Landing de Almería Residencial — lotes en Saquisilí, Cotopaxi",
+  "description": "Plantilla de landings inmobiliarias multi-proyecto (Vite + React + TanStack Start + Tailwind)",
   "engines": {
     "node": ">=20.19.0"
   },

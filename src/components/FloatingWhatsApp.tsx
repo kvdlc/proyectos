@@ -1,10 +1,10 @@
-import { sitio, urlWhatsapp } from '~/data/site'
+import { mensajeInfo, sitio, urlWhatsapp } from '~/data/site'
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 
 export function FloatingWhatsApp() {
   return (
     <a
-      href={urlWhatsapp('Hola Salomé 👋, quiero información sobre Almería Residencial.')}
+      href={urlWhatsapp(mensajeInfo())}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Escribir a ${sitio.asesora} por WhatsApp`}

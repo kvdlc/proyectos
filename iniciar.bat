@@ -1,7 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 chcp 65001 >nul
-title Almeria Residencial - Iniciar sitio
+title Proyectos - Iniciar sitio
 
 cd /d "%~dp0"
 
@@ -10,7 +10,7 @@ set "URL=http://localhost:%PUERTO%"
 
 echo.
 echo ==================================================
-echo   Almeria Residencial - Saquisili, Cotopaxi
+echo   Montebello - Ambato, Tungurahua
 echo ==================================================
 echo.
 
@@ -45,7 +45,7 @@ if not exist ".output\server\index.mjs" (
 echo.
 echo [3/3] Abriendo servidor en %URL% ...
 start "" "%URL%"
-start "Almeria Residencial" cmd /k "node .output\server\index.mjs"
+start "Proyectos" cmd /k "node .output\server\index.mjs"
 goto fin
 
 :dev
@@ -54,7 +54,7 @@ echo [2/3] Iniciando servidor de desarrollo (recarga automatica) ...
 echo.
 echo [3/3] Abriendo servidor en %URL% ...
 start "" "%URL%"
-start "Almeria Residencial (dev)" cmd /k "npm run dev"
+start "Proyectos (dev)" cmd /k "npm run dev"
 goto fin
 
 :fin

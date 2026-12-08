@@ -10,6 +10,8 @@ export function Recorrido360() {
   const [activo, setActivo] = useState(0)
   const panorama = assets.panoramicas[activo]
 
+  if (!panorama) return null
+
   return (
     <section
       id="recorrido"
