@@ -1,0 +1,196 @@
+import { useEffect, useState } from 'react'
+import { ChevronRight, Menu, X, Phone } from 'lucide-react'
+import { assets } from '~/data/assets'
+import { sitio, urlWhatsapp } from '~/data/site'
+import { cn } from '~/lib/utils'
+import { Button } from '~/components/ui/button'
+
+const enlaces = [
+  { href: '#caracteristicas', label: 'Características' },
+  { href: '#anteproyecto', label: 'Anteproyecto' },
+  { href: '#recorrido', label: 'Recorrido 360°' },
+  { href: '#masterplan', label: 'Lotes' },
+  { href: '#inversion', label: 'Inversión' },
+  { href: '#ubicacion', label: 'Ubicación' },
+  { href: '#faq', label: 'FAQ' },
+  { href: '#contacto', label: 'Contacto' },
+]
+
+export function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const [progreso, setProgreso] = useState(0)
+  const [activo, setActivo] = useState('')
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40)
+      const doc = document.documentElement
+      const max = doc.scrollHeight - doc.clientHeight
+      setProgreso(max > 0 ? (window.scrollY / max) * 100 : 0)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const secciones = enlaces
+      .map((e) => document.querySelector(e.href))
+      .filter((el): el is HTMLElement => Boolean(el))
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActivo(`#${entry.target.id}`)
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
+    )
+
+    secciones.forEach((s) => observer.observe(s))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    document.body.style.overflow = menuAbierto ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [menuAbierto])
+
+  const logo = scrolled && !menuAbierto ? assets.logos.verde : assets.logos.blanco
+
+  return (
+    <header
+      className={cn(
+        'fixed inset-x-0 top-0 z-40 transition-all duration-300',
+        menuAbierto
+          ? 'bg-verde-oscuro'
+          : scrolled
+            ? 'border-b border-oro/30 bg-blanco/85 shadow-lg shadow-verde-oscuro/5 backdrop-blur-xl'
+            : 'border-b border-blanco/10 bg-gradient-to-b from-verde-oscuro/60 to-transparent',
+      )}
+    >
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-oro/20" aria-hidden="true">
+        <div
+          className="h-full bg-oro transition-[width] duration-150 ease-out"
+          style={{ width: `${progreso}%` }}
+        />
+      </div>
+
+      <div className="relative mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a
+          href="#inicio"
+          className="flex items-center gap-2"
+          onClick={() => setMenuAbierto(false)}
+        >
+          <img
+            src={logo}
+            alt={`${sitio.nombre} — Lotes en Saquisilí`}
+            className="h-14 w-auto"
+            width={504}
+            height={340}
+          />
+        </a>
+
+        <nav className="hidden items-center gap-1 lg:flex">
+          {enlaces.map((enlace) => {
+            const esActivo = activo === enlace.href
+            return (
+              <a
+                key={enlace.href}
+                href={enlace.href}
+                className={cn(
+                  'relative rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                  esActivo
+                    ? 'text-oro'
+                    : scrolled
+                      ? 'text-carbono/80 hover:text-oro'
+                      : 'text-blanco/90 hover:text-oro',
+                  esActivo &&
+                    'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-oro after:content-[""]',
+                )}
+              >
+                {enlace.label}
+              </a>
+            )
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-3 lg:flex">
+          <Button
+            asChild
+            variant={scrolled ? 'primario' : 'outlineBlanco'}
+            size="sm"
+            className="h-10 rounded-full px-4"
+          >
+            <a href={urlWhatsapp('Hola Salomé 👋, quiero información sobre Almería Residencial.')}>
+              <Phone />
+              Agendar visita
+            </a>
+          </Button>
+        </div>
+
+        <button
+          type="button"
+          className={cn(
+            'rounded-lg p-2 transition-colors lg:hidden',
+            menuAbierto ? 'text-blanco' : scrolled ? 'text-verde' : 'text-blanco',
+          )}
+          onClick={() => setMenuAbierto((v) => !v)}
+          aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={menuAbierto}
+        >
+          {menuAbierto ? <X className="size-6" /> : <Menu className="size-6" />}
+        </button>
+      </div>
+
+      {/* Menú móvil: overlay a pantalla completa */}
+      <div
+        className={cn(
+          'fixed inset-x-0 bottom-0 top-18 z-30 overflow-y-auto bg-verde-oscuro transition-all duration-300 lg:hidden',
+          menuAbierto ? 'visible opacity-100' : 'invisible opacity-0',
+        )}
+      >
+        <nav className="flex min-h-full flex-col px-6 pb-8 pt-4">
+          <div className="flex flex-col">
+            {enlaces.map((enlace, i) => {
+              const esActivo = activo === enlace.href
+              return (
+                <a
+                  key={enlace.href}
+                  href={enlace.href}
+                  onClick={() => setMenuAbierto(false)}
+                  style={{ transitionDelay: `${i * 30}ms` }}
+                  className={cn(
+                    'flex items-center justify-between border-b border-blanco/10 py-4 font-display text-2xl font-bold transition-colors',
+                    esActivo ? 'text-oro' : 'text-blanco hover:text-oro',
+                  )}
+                >
+                  {enlace.label}
+                  <ChevronRight className={cn('size-5', esActivo ? 'text-oro' : 'text-oro/40')} />
+                </a>
+              )
+            })}
+          </div>
+
+          <div className="mt-auto space-y-4 pt-8">
+            <Button asChild variant="primario" size="lg" className="w-full">
+              <a
+                href={urlWhatsapp('Hola Salomé 👋, quiero información sobre Almería Residencial.')}
+                onClick={() => setMenuAbierto(false)}
+              >
+                <Phone />
+                Agendar visita
+              </a>
+            </Button>
+            <p className="text-center text-sm text-arena">
+              {sitio.asesora} · {sitio.telefonoMostrar}
+            </p>
+          </div>
+        </nav>
+      </div>
+    </header>
+  )
+}

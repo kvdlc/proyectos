@@ -1,0 +1,49 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { lotes } from '~/data/lotes'
+import { Anteproyecto } from '~/components/sections/Anteproyecto'
+import { Calculadora } from '~/components/sections/Calculadora'
+import { Caracteristicas } from '~/components/sections/Caracteristicas'
+import { CtaFinal } from '~/components/sections/CtaFinal'
+import { Faq } from '~/components/sections/Faq'
+import { Galeria } from '~/components/sections/Galeria'
+import { Hero } from '~/components/sections/Hero'
+import { Logros } from '~/components/sections/Logros'
+import { Masterplan } from '~/components/masterplan'
+import { Recorrido360 } from '~/components/sections/Recorrido360'
+import { Ubicacion } from '~/components/sections/Ubicacion'
+import { Divisor } from '~/components/ui/Divisor'
+import { Marquesina } from '~/components/Marquesina'
+
+export const Route = createFileRoute('/')({
+  validateSearch: (search: Record<string, unknown>) => {
+    const lote = typeof search.lote === 'string' ? Number(search.lote) : search.lote
+    const valido =
+      typeof lote === 'number' &&
+      Number.isFinite(lote) &&
+      lotes.some((l) => l.numero === lote)
+    return { lote: valido ? lote : undefined }
+  },
+  component: Home,
+})
+
+function Home() {
+  return (
+    <main>
+      <Hero />
+      <Marquesina />
+      <Caracteristicas />
+      <Divisor />
+      <Anteproyecto />
+      <Logros />
+      <Recorrido360 />
+      <Masterplan />
+      <Calculadora />
+      <Ubicacion />
+      <Divisor />
+      <Galeria />
+      <Divisor />
+      <Faq />
+      <CtaFinal />
+    </main>
+  )
+}

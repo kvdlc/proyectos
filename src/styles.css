@@ -1,0 +1,400 @@
+@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/inter";
+@import "tailwindcss";
+
+@theme {
+  --color-verde: #06260f;
+  --color-verde-claro: #0d3d1d;
+  --color-verde-oscuro: #03150a;
+  --color-oro: #c59742;
+  --color-oro-claro: #e0bc7a;
+  --color-arena: #d0c0a6;
+  --color-arena-oscura: #b7a78d;
+  --color-blanco: #ffffff;
+  --color-carbono: #17130c;
+  --color-wa: #25d366;
+  --color-vendido: #b3261e;
+  --color-vendido-oscuro: #8c1b15;
+  --color-reservado: #c98a2b;
+
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --animate-flotar: flotar 6s ease-in-out infinite;
+  --animate-flotar-lento: flotar 9s ease-in-out infinite;
+  --animate-flotar-muy-lento: flotar 12s ease-in-out infinite;
+  --animate-oro-shimmer: oro-shimmer 7s linear infinite;
+  --animate-grid-move: grid-move 22s linear infinite;
+  --animate-pulso-orb: pulso-orb 8s ease-in-out infinite;
+  --animate-marquee: marquee 26s linear infinite;
+  --animate-particula: particula 9s linear infinite;
+
+  @keyframes flotar {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes oro-shimmer {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  @keyframes grid-move {
+    to {
+      background-position: 54px 0;
+    }
+  }
+
+  @keyframes pulso-orb {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 0.65;
+    }
+    50% {
+      transform: scale(1.18);
+      opacity: 1;
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes particula {
+    0% {
+      transform: translateY(0) translateX(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.7;
+    }
+    80% {
+      opacity: 0.4;
+    }
+    100% {
+      transform: translateY(-140px) translateX(16px);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-blanco font-body text-carbono antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    @apply font-display;
+  }
+
+  ::selection {
+    @apply bg-oro/30;
+  }
+
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-verde) var(--color-arena);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-arena);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-verde);
+    border-radius: 8px;
+    border: 2px solid var(--color-arena);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-oro);
+  }
+}
+
+@layer components {
+  .glass {
+    @apply border border-oro/30 bg-blanco/10 backdrop-blur-xl;
+  }
+
+  .glass-fuerte {
+    @apply border border-oro/40 bg-blanco/15 backdrop-blur-2xl;
+  }
+
+  .glass-oscuro {
+    @apply border border-blanco/15 bg-verde/60 backdrop-blur-xl;
+  }
+
+  /* Fondos arena opacos (para tarjetas que se apilan sin transparencia) */
+  .bg-arena-suave {
+    background-color: color-mix(in srgb, var(--color-arena) 30%, var(--color-blanco));
+  }
+
+  .bg-arena-tenue {
+    background-color: color-mix(in srgb, var(--color-arena) 18%, var(--color-blanco));
+  }
+
+  .titulo-seccion {
+    @apply font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl;
+  }
+
+  .texto-balanceado {
+    text-wrap: balance;
+  }
+
+  /* Marcadores del visor 360° */
+  .marcador-360 {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #ffffff;
+    background: rgb(6 38 15 / 0.78);
+    border: 1px solid rgb(197 151 66 / 0.6);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 14px rgb(3 21 10 / 0.35);
+  }
+
+  .marcador-360::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: #c59742;
+    box-shadow: 0 0 0 3px rgb(197 151 66 / 0.25);
+  }
+
+  /* Capas futuristas del hero */
+  .hero-grid {
+    background-image: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-oro) 26%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-oro) 26%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 54px 54px;
+  }
+
+  .hero-scanlines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 7px,
+      color-mix(in srgb, var(--color-blanco) 4%, transparent) 7px 8px
+    );
+  }
+
+  .hero-glow {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-oro) 18%, transparent) 0%,
+      transparent 82%
+    );
+  }
+
+  .hero-vignette {
+    background: radial-gradient(
+      ellipse at center,
+      transparent 40%,
+      color-mix(in srgb, var(--color-verde-oscuro) 72%, transparent) 100%
+    );
+  }
+
+  /* Foco visible por teclado en los lotes del masterplan */
+  g.lote-interactivo:focus-visible {
+    outline: none;
+  }
+
+  g.lote-interactivo:focus-visible polygon {
+    stroke: var(--color-oro);
+    stroke-width: 3px;
+  }
+
+  /* Transición suave entre sección clara y oscura */
+  .borde-suave {
+    position: relative;
+  }
+
+  .borde-suave::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 140px;
+    background: linear-gradient(to bottom, var(--color-blanco) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .borde-suave-arena::before {
+    background: linear-gradient(to bottom, #f3efe9 0%, transparent 100%);
+  }
+
+  /* Textura sutil para secciones arena */
+  .textura-arena {
+    background-image: radial-gradient(
+        1100px 420px at 82% -10%,
+        color-mix(in srgb, var(--color-oro) 15%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        800px 320px at 8% 110%,
+        color-mix(in srgb, var(--color-oro) 11%, transparent),
+        transparent 70%
+      );
+  }
+
+  /* Sheen dorado para botones primarios */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-130%) skewX(-20deg);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--color-blanco) 45%, transparent),
+      transparent
+    );
+    transition: transform 0.7s ease;
+  }
+
+  .sheen:hover::after {
+    transform: translateX(130%) skewX(-20deg);
+  }
+}
+
+@layer utilities {
+  .ps-overlay {
+    animation: ps-fade-in 0.2s ease-out;
+  }
+
+  .ps-panel {
+    animation: ps-sheet-up 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 640px) {
+    .ps-panel {
+      animation: ps-slide-in-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  .ps-content {
+    animation: ps-fade-in 0.2s ease-out, ps-zoom-in 0.25s ease-out;
+  }
+
+  .ps-collapsible[data-state="open"] {
+    animation: ps-slide-down 0.25s ease-out;
+  }
+
+  .ps-collapsible[data-state="closed"] {
+    animation: ps-slide-up 0.2s ease-out;
+  }
+
+  @keyframes ps-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ps-zoom-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes ps-slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes ps-sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ps-slide-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes ps-slide-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,11 @@
+node_modules
+.output
+.tanstack
+.vercel
+.env
+.env.local
+dist
+*.tsbuildinfo
+.DS_Store
+
+.vercel
