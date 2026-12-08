@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearch } from '@tanstack/react-router'
 import { MapPinned, Ruler } from 'lucide-react'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { buscarLote, lotes, lotesDisponibles, PRECIO_M2, totalLotes } from '~/data/lotes'
@@ -15,107 +16,12 @@ import {
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 import { formatoMoneda } from '~/lib/format'
 import { cn } from '~/lib/utils'
-import { aCadena, ARBOLES, geometriaLote, ZONAS_VERDES } from './masterplan-montebello/geo'
-
-function Calle({
-  x,
-  y,
-  ancho,
-  alto,
-  horizontal = false,
-}: {
-  x: number
-  y: number
-  ancho: number
-  alto: number
-  horizontal?: boolean
-}) {
-  return (
-    <g aria-hidden="true">
-      <rect
-        x={x}
-        y={y}
-        width={ancho}
-        height={alto}
-        rx={4}
-        className="fill-asfalto stroke-asfalto-borde"
-        strokeWidth={1.5}
-      />
-      <line
-        x1={horizontal ? x + 8 : x + ancho / 2}
-        y1={horizontal ? y + alto / 2 : y + 8}
-        x2={horizontal ? x + ancho - 8 : x + ancho / 2}
-        y2={horizontal ? y + alto / 2 : y + alto - 8}
-        className="stroke-blanco/80"
-        strokeDasharray="8 8"
-        strokeWidth={1.6}
-      />
-    </g>
-  )
-}
-
-function Arbol({ x, y, radio }: { x: number; y: number; radio: number }) {
-  return (
-    <g aria-hidden="true" opacity={0.85}>
-      <circle cx={x} cy={y} r={radio} className="fill-bosque/70" />
-      <circle cx={x} cy={y} r={radio * 0.72} className="fill-cesped" />
-      <circle cx={x - radio * 0.3} cy={y - radio * 0.3} r={radio * 0.32} className="fill-lima/85" />
-    </g>
-  )
-}
-
-function EtiquetaZona({ zona }: { zona: (typeof ZONAS_VERDES)[number] }) {
-  if (zona.numero) {
-    return (
-      <g aria-hidden="true" className="pointer-events-none">
-        <text
-          x={zona.centro.x}
-          y={zona.centro.y - 8}
-          textAnchor="middle"
-          className="fill-verde-oscuro font-display"
-          style={{ fontSize: 15, fontWeight: 800 }}
-        >
-          {zona.numero}
-        </text>
-        <text
-          x={zona.centro.x}
-          y={zona.centro.y + 7}
-          textAnchor="middle"
-          className="fill-verde-oscuro/80"
-          style={{ fontSize: 6.5, fontWeight: 700, letterSpacing: 0.6 }}
-        >
-          ÁREA
-        </text>
-        <text
-          x={zona.centro.x}
-          y={zona.centro.y + 17}
-          textAnchor="middle"
-          className="fill-verde-oscuro/80"
-          style={{ fontSize: 6.5, fontWeight: 700, letterSpacing: 0.6 }}
-        >
-          VERDE
-        </text>
-      </g>
-    )
-  }
-
-  return (
-    <text
-      x={zona.centro.x}
-      y={zona.centro.y + 4}
-      textAnchor="middle"
-      aria-hidden="true"
-      className="pointer-events-none fill-verde-oscuro font-display"
-      style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2.4 }}
-    >
-      {zona.etiqueta}
-    </text>
-  )
-}
+import { aCadena, geometriaLote, PLANO } from './masterplan-montebello/geo'
 
 interface MasterplanSvgProps {
   loteSeleccionado?: number
   loteHover?: number
+  debug: boolean
   onSeleccionar: (numero: number) => void
   onHover: (numero: number | undefined) => void
 }
@@ -123,181 +29,56 @@ interface MasterplanSvgProps {
 function MasterplanSvg({
   loteSeleccionado,
   loteHover,
+  debug,
   onSeleccionar,
   onHover,
 }: MasterplanSvgProps) {
   const { nombre } = getProyectoActivo()
+  const [loteFoco, setLoteFoco] = useState<number | undefined>(undefined)
 
   return (
     <svg
-      viewBox="0 0 1200 820"
+      viewBox={`0 0 ${PLANO.ancho} ${PLANO.alto}`}
       role="group"
       aria-labelledby="masterplan-mb-titulo masterplan-mb-desc"
       preserveAspectRatio="xMidYMid meet"
-      className="h-auto w-[760px] max-w-none sm:w-full"
+      className="block h-auto w-[760px] max-w-none sm:w-full"
     >
       <title id="masterplan-mb-titulo">{`Masterplan de ${nombre}`}</title>
       <desc id="masterplan-mb-desc">
-        {`Plano de lotización con ${totalLotes} lotes en tres bloques, áreas verdes y acceso vehicular. Cada lote es un botón: al activarlo se abre su ficha con superficie, precio y contacto por WhatsApp.`}
+        {`Plano real de lotización con ${totalLotes} lotes. Cada lote es un botón: al activarlo se abre su ficha con superficie, precio y contacto por WhatsApp.`}
       </desc>
 
-      <defs>
-        <pattern
-          id="mb-vendido-hatch"
-          width="10"
-          height="10"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(255,255,255,0.22)" strokeWidth="2.5" />
-        </pattern>
-        <pattern
-          id="mb-cesped"
-          width="11"
-          height="11"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <rect width="11" height="11" className="fill-cesped" />
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="11"
-            className="stroke-lima"
-            strokeWidth="2"
-            opacity={0.45}
-          />
-        </pattern>
-      </defs>
-
-      {/* Fondo del plano */}
-      <rect x={0} y={0} width={1200} height={820} rx={22} className="fill-arena/10" />
-      <rect
-        x={1}
-        y={1}
-        width={1198}
-        height={818}
-        rx={21}
-        className="fill-none stroke-arena/50"
-        strokeWidth={1.5}
+      {/* Fondo: la imagen real del plano. Los polígonos solo son hotspots. */}
+      <image
+        href={PLANO.src}
+        x={0}
+        y={0}
+        width={PLANO.ancho}
+        height={PLANO.alto}
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
       />
 
-      <g aria-hidden="true">
-        <text
-          x={42}
-          y={36}
-          className="fill-verde font-display"
-          style={{ fontSize: 13, fontWeight: 800, letterSpacing: 2.4 }}
-        >
-          MONTEBELLO · PLANO DE LOTIZACIÓN
-        </text>
-        <text
-          x={1158}
-          y={36}
-          textAnchor="end"
-          className="fill-carbono/45"
-          style={{ fontSize: 10, letterSpacing: 1.6 }}
-        >
-          AMBATO · TUNGURAHUA
-        </text>
-      </g>
-
-      {/* Vías */}
-      <Calle x={38} y={52} ancho={1124} alto={34} horizontal />
-      <rect x={548} y={61} width={104} height={17} rx={8.5} className="fill-asfalto" />
-      <text
-        x={600}
-        y={74}
-        textAnchor="middle"
-        aria-hidden="true"
-        className="fill-carbono/50"
-        style={{ fontSize: 9, letterSpacing: 4 }}
-      >
-        VÍA PRINCIPAL
-      </text>
-
-      <Calle x={300} y={86} ancho={38} alto={534} />
-      <text
-        x={319}
-        y={178}
-        textAnchor="middle"
-        transform="rotate(90 319 178)"
-        aria-hidden="true"
-        className="fill-carbono/50"
-        style={{ fontSize: 8.5, letterSpacing: 2.6 }}
-      >
-        INGRESO
-      </text>
-      <g aria-hidden="true">
-        <circle
-          cx={319}
-          cy={646}
-          r={28}
-          className="fill-asfalto stroke-asfalto-borde"
-          strokeWidth={1.5}
-        />
-        <circle
-          cx={319}
-          cy={646}
-          r={15}
-          className="fill-none stroke-blanco/70"
-          strokeDasharray="4 5"
-          strokeWidth={1.4}
-        />
-      </g>
-
-      <Calle x={780} y={86} ancho={34} alto={540} />
-      <g aria-hidden="true">
-        <circle
-          cx={797}
-          cy={652}
-          r={26}
-          className="fill-asfalto stroke-asfalto-borde"
-          strokeWidth={1.5}
-        />
-        <circle
-          cx={797}
-          cy={652}
-          r={14}
-          className="fill-none stroke-blanco/70"
-          strokeDasharray="4 5"
-          strokeWidth={1.4}
-        />
-      </g>
-
-      {/* Áreas verdes (debajo de los lotes) */}
-      {ZONAS_VERDES.map((zona) => (
-        <polygon
-          key={zona.id}
-          points={aCadena(zona.puntos)}
-          fill="url(#mb-cesped)"
-          className="stroke-lima-oscuro/60"
-          strokeWidth={2}
-          aria-hidden="true"
-        />
-      ))}
-
-      {/* Lotes */}
       {lotes.map((lote) => {
         const geometria = geometriaLote(lote.numero)
         if (!geometria) return null
 
-        const disponible = lote.estado === 'Disponible'
         const activo = lote.numero === loteSeleccionado
         const hover = lote.numero === loteHover
+        const foco = lote.numero === loteFoco
+        const resaltado = activo || hover || foco
         const puntos = aCadena(geometria.puntos)
         const { centro } = geometria
-        const precio = lote.area * PRECIO_M2
 
         return (
           <g
             key={lote.numero}
             role="button"
             tabIndex={0}
-            aria-label={`Lote ${lote.numero}, ${lote.area} m², ${lote.estado.toLowerCase()}, ${formatoMoneda(precio)}. Abrir ficha.`}
+            aria-label={`Lote ${lote.numero}, ${lote.area} m², ${lote.estado.toLowerCase()}, ${formatoMoneda(lote.area * PRECIO_M2)}. Abrir ficha.`}
             aria-pressed={activo}
-            className="lote-interactivo cursor-pointer transition-opacity"
+            className="lote-interactivo cursor-pointer outline-none"
             onClick={() => onSeleccionar(lote.numero)}
             onKeyDown={(evento) => {
               if (evento.key === 'Enter' || evento.key === ' ') {
@@ -307,108 +88,45 @@ function MasterplanSvg({
             }}
             onMouseEnter={() => onHover(lote.numero)}
             onMouseLeave={() => onHover(undefined)}
+            onFocus={() => setLoteFoco(lote.numero)}
+            onBlur={() => setLoteFoco(undefined)}
           >
             <polygon
               points={puntos}
-              className={cn(
-                'stroke-blanco/90 transition-colors duration-200',
-                disponible
-                  ? hover && !activo
-                    ? 'fill-lima-claro'
-                    : 'fill-lima'
-                  : hover && !activo
-                    ? 'fill-vendido-oscuro'
-                    : 'fill-vendido',
-                (activo || hover) && 'stroke-oro',
-              )}
-              strokeWidth={activo ? 3 : 1.6}
+              fill="transparent"
+              stroke={debug ? '#00e5ff' : resaltado ? (activo ? '#f5c542' : '#ffffff') : 'transparent'}
+              strokeWidth={debug ? 2 : activo ? 4.5 : 3}
+              strokeLinejoin="round"
+              className="transition-[stroke,stroke-width] duration-150"
+              style={{
+                filter:
+                  resaltado && !debug
+                    ? 'drop-shadow(0 0 3px rgba(3, 21, 10, 0.9))'
+                    : undefined,
+              }}
             />
 
-            {!disponible && <polygon points={puntos} fill="url(#mb-vendido-hatch)" />}
-
-            <text
-              x={centro.x}
-              y={centro.y - 3}
-              textAnchor="middle"
-              className={cn(
-                'pointer-events-none font-display',
-                disponible ? 'fill-verde-oscuro' : 'fill-blanco',
-              )}
-              stroke={disponible ? undefined : 'rgba(3,21,10,0.55)'}
-              strokeWidth={disponible ? undefined : 3}
-              style={{
-                fontSize: 19,
-                fontWeight: 800,
-                paintOrder: 'stroke',
-              }}
-            >
-              {lote.numero}
-            </text>
-            <text
-              x={centro.x}
-              y={centro.y + 12}
-              textAnchor="middle"
-              className={cn(
-                'pointer-events-none',
-                disponible ? 'fill-verde-oscuro/85' : 'fill-blanco/90',
-              )}
-              stroke={disponible ? undefined : 'rgba(3,21,10,0.45)'}
-              strokeWidth={disponible ? undefined : 2.5}
-              style={{
-                fontSize: 10.5,
-                fontWeight: 600,
-                paintOrder: 'stroke',
-              }}
-            >
-              {lote.area} m²
-            </text>
+            {debug && (
+              <text
+                x={centro.x}
+                y={centro.y + 6}
+                textAnchor="middle"
+                className="pointer-events-none font-display"
+                style={{
+                  fontSize: 24,
+                  fontWeight: 800,
+                  fill: '#00e5ff',
+                  stroke: '#03150a',
+                  strokeWidth: 5,
+                  paintOrder: 'stroke',
+                }}
+              >
+                {lote.numero}
+              </text>
+            )}
           </g>
         )
       })}
-
-      {/* Árboles y etiquetas de las áreas verdes */}
-      {ARBOLES.map((arbol, indice) => (
-        <Arbol key={indice} x={arbol.x} y={arbol.y} radio={arbol.r} />
-      ))}
-      {ZONAS_VERDES.map((zona) => (
-        <EtiquetaZona key={zona.id} zona={zona} />
-      ))}
-
-      {/* Norte y escala */}
-      <g transform="translate(1158 125)" aria-hidden="true">
-        <circle r={18} className="fill-blanco/85 stroke-arena/70" strokeWidth={1} />
-        <path d="M 0 9 L -5 0 L 0 -10 L 5 0 Z" className="fill-oro" />
-        <text
-          y={-23}
-          textAnchor="middle"
-          className="fill-verde font-display"
-          style={{ fontSize: 10, fontWeight: 800 }}
-        >
-          N
-        </text>
-      </g>
-
-      <g transform="translate(56 782)" aria-hidden="true">
-        <line x1={0} y1={0} x2={100} y2={0} className="stroke-verde/60" strokeWidth={2} />
-        <line x1={0} y1={-5} x2={0} y2={5} className="stroke-verde/60" strokeWidth={2} />
-        <line x1={50} y1={-4} x2={50} y2={4} className="stroke-verde/60" strokeWidth={1.5} />
-        <line x1={100} y1={-5} x2={100} y2={5} className="stroke-verde/60" strokeWidth={2} />
-        <text x={0} y={18} textAnchor="middle" className="fill-carbono/55" style={{ fontSize: 9 }}>
-          0
-        </text>
-        <text x={50} y={18} textAnchor="middle" className="fill-carbono/55" style={{ fontSize: 9 }}>
-          10
-        </text>
-        <text
-          x={100}
-          y={18}
-          textAnchor="middle"
-          className="fill-carbono/55"
-          style={{ fontSize: 9 }}
-        >
-          20 m
-        </text>
-      </g>
     </svg>
   )
 }
@@ -433,17 +151,6 @@ function Leyenda() {
           aria-hidden="true"
         />
         Vendido
-      </li>
-      <li className="flex items-center gap-2">
-        <span
-          className="size-4 rounded-[4px] border border-verde-oscuro/15 bg-cesped"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(45deg, rgba(255,255,255,0.28) 0 2px, transparent 2px 6px)',
-          }}
-          aria-hidden="true"
-        />
-        Área verde
       </li>
     </ul>
   )
@@ -545,6 +252,7 @@ function PanelLoteMontebello({ numero }: { numero: number }) {
 export function MasterplanMontebello() {
   const { nombre } = getProyectoActivo()
   const { lote: loteSeleccionado, seleccionar, limpiar } = useLoteSeleccionado()
+  const { debug } = useSearch({ from: '/' })
   const [loteHover, setLoteHover] = useState<number | undefined>(undefined)
   const [posCursor, setPosCursor] = useState({ x: 0, y: 0 })
 
@@ -578,6 +286,11 @@ export function MasterplanMontebello() {
           <span className="rounded-full border border-arena/70 px-4 py-2 text-sm text-carbono/60">
             Áreas verdes no se venden
           </span>
+          {debug && (
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-500/40 bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700">
+              Modo calibración · ?debug=1
+            </span>
+          )}
         </div>
 
         <div
@@ -593,6 +306,7 @@ export function MasterplanMontebello() {
             <MasterplanSvg
               loteSeleccionado={loteSeleccionado}
               loteHover={loteHover}
+              debug={debug === true}
               onSeleccionar={seleccionar}
               onHover={setLoteHover}
             />

@@ -7,7 +7,7 @@ export function useLoteSeleccionado() {
   const seleccionar = (numero: number) => {
     void navigate({
       to: '/',
-      search: (prev) => ({ ...prev, lote: numero }),
+      search: (prev) => ({ ...prev, lote: numero, debug: prev.debug }),
       replace: true,
       resetScroll: false,
     })
@@ -16,7 +16,7 @@ export function useLoteSeleccionado() {
   const limpiar = () => {
     void navigate({
       to: '/',
-      search: (prev) => ({ ...prev, lote: undefined }),
+      search: (prev) => ({ ...prev, lote: undefined, debug: prev.debug }),
       replace: true,
       resetScroll: false,
     })

@@ -21,7 +21,9 @@ export const Route = createFileRoute('/')({
     const lote = typeof search.lote === 'string' ? Number(search.lote) : search.lote
     const valido =
       typeof lote === 'number' && Number.isFinite(lote) && lotes.some((l) => l.numero === lote)
-    return { lote: valido ? lote : undefined }
+    // ?debug=1 dibuja todos los polígonos para calibrar el masterplan.
+    const debug = search.debug === '1' || search.debug === 1 || search.debug === true
+    return { lote: valido ? lote : undefined, ...(debug ? { debug: true as const } : {}) }
   },
   component: Home,
 })

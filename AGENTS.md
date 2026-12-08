@@ -6,8 +6,8 @@ formulario de leads. El proyecto activo se resuelve por `window.location.hostnam
 variable `VITE_PROYECTO`.
 
 Proyecto publicado con esta plantilla: **Montebello Ambato Club House** (`montebello.ec`),
-urbanización privada con **37 lotes comerciales** en Ambato, Tungurahua. El lote 38 del plano
-es área verde y no se vende.
+urbanización privada con **37 lotes comerciales** en Ambato, Tungurahua. El conjunto es un solo
+bloque con los lotes 1–37: la etiqueta "38" de la esquina del plano es gráfica y se ignora.
 
 - Sin base de datos local: la configuración vive en código.
 - Leads: `POST https://blis-corp.com/api/leads`.
@@ -44,7 +44,7 @@ es área verde y no se vende.
 | `src/data/lotes.ts` | Catálogo de los 37 lotes de Montebello: área, estado y precio derivado (`area × PRECIO_M2`). |
 | `src/data/financiamiento.ts` | Reglas de pago opcionales para el módulo de lotes. |
 | `src/components/sections/MasterplanMontebello.tsx` | Masterplan SVG interactivo: polígonos, hover/foco, panel de lote, leyenda y WhatsApp. |
-| `src/components/sections/masterplan-montebello/geo.ts` | Geometría del plano: polígonos de lotes, áreas verdes y árboles. |
+| `src/components/sections/masterplan-montebello/geo.ts` | Polígonos (hotspots) de los 37 lotes en coordenadas de la imagen 1600 × 1108. |
 | `src/server/lead.ts` | Server function que envía leads a blis-corp.com. |
 | `src/server/proyecto.ts` | Server function que lee el proyecto desde Supabase. |
 | `src/lib/supabase.ts` | Cliente PostgREST mínimo (`fetch`, sin SDK). |
@@ -152,38 +152,48 @@ aplica en runtime. Las clases siguen siendo `bg-verde`, `text-oro`, `border-aren
 | Recorrido 360° | `panoramicas.length > 0`. |
 | Masterplan Montebello / Calculadora / enlaces "Lotes" e "Inversión" | `lotes.length > 0`. |
 
-## Masterplan de Montebello (SVG interactivo)
+## Masterplan de Montebello (imagen real + hotspots)
 
-El plano **no usa la imagen como fondo**: los 37 lotes se dibujan con `<polygon>` dentro de
-`src/components/sections/MasterplanMontebello.tsx`, con un `viewBox="0 0 1200 820"`. La
-geometría vive en `src/components/sections/masterplan-montebello/geo.ts`.
+El plano **usa la imagen real como fondo**. `public/img/montebello/masterplan.jpg` (1600 × 1108)
+se renderiza con `<image href="/img/montebello/masterplan.jpg" width="1600" height="1108">`
+dentro de un SVG con `viewBox="0 0 1600 1108"`. Encima van **37 `<polygon>` transparentes**
+(hotspots) calcados a cada lote; solo muestran contorno en hover, foco, lote seleccionado o
+`?debug=1`. No se dibujan calles, rotondas, ingreso, norte ni escala: ya están en la imagen.
 
+- **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Cada vértice está en
+  píxeles de la imagen (mismo sistema que el `viewBox`) y se midió sobre la esquina visible del
+  lote con la rejilla de 100 px (`masterplan-grid.jpg`), ajustando el trazo al borde coloreado.
+  Los setos quedan entre polígono y polígono.
+- **Sin lote 38**: el "38" de la esquina es una etiqueta del plano, no un lote. El catálogo, la
+  geometría, la leyenda y los textos solo manejan los lotes 1–37.
 - **Datos comerciales**: `src/data/lotes.ts`. Cada fila de `DATOS` es
   `[número, área en m², estado]` y el precio se deriva con `precioTotal = area × PRECIO_M2`
   (`PRECIO_M2 = 120`). Hoy hay **37 lotes** y **7 disponibles** (7, 10, 11, 13, 14, 20 y 25).
-- **Lote 38**: no está en el catálogo porque es área verde. Se dibuja en `ZONAS_VERDES` junto
-  a las otras dos zonas verdes (abajo a la izquierda y franja central inferior).
-- **Estados**: `Disponible` usa verde lima `#88c226`; `Vendido`, rojo con trama diagonal. El
-  tipo admite `Reservado`, pero hoy no se usa en Montebello.
+- **Estados**: `Disponible` usa verde lima `#88c226`; `Vendido`, rojo. El tipo admite
+  `Reservado`, pero hoy no se usa en Montebello. El color real lo aporta la imagen; el polígono
+  no lo repinta.
 - **Interacción**: cada lote es `role="button"`, `tabIndex=0` y tiene `aria-label`; Enter o
-  Espacio abren el panel lateral (`Sheet`) con superficie, estado, precio calculado y el botón
-  de WhatsApp (`getProyectoActivo().telefonoWa`). El lote abierto queda en `?lote=N`, así que
-  el enlace se puede compartir.
-- **Leyenda y resumen**: el encabezado muestra `37 lotes · desde $120/m²` y la leyenda
-  Disponible / Vendido / Área verde.
+  Espacio abren el panel lateral (`Sheet`) con superficie, precio por m², precio calculado y el
+  botón de WhatsApp (`getProyectoActivo().telefonoWa`). El lote abierto queda en `?lote=N`, así
+  que el enlace se puede compartir.
+- **Leyenda y resumen**: el encabezado muestra `37 lotes · desde $120/m²`, `7 disponibles` y la
+  leyenda Disponible / Vendido.
+- **Calibración**: `?debug=1` dibuja los 37 contornos en cian y su número para comparar contra
+  la imagen. El router puede normalizar el parámetro a `?debug=true`; ambos valores activan el
+  modo.
 
 ### Cómo actualizar un lote
 
 1. Cambia el estado o el área en `DATOS` (`src/data/lotes.ts`). El precio, el resumen y la
    leyenda se recalculan solos.
 2. Si cambia la forma, posición o tamaño en el plano, edita su polígono en `FORMAS_LOTES`
-   (`masterplan-montebello/geo.ts`), en coordenadas del `viewBox`.
-3. Si el lote deja de venderse y pasa a área verde, quítalo de `DATOS`, agrégalo a
-   `ZONAS_VERDES` y ajusta la leyenda/el conteo si corresponde.
+   (`masterplan-montebello/geo.ts`), en coordenadas de la imagen (1600 × 1108).
+3. Para recalibrar, abre `?debug=1`, compara los contornos con `masterplan-grid.jpg` y ajusta
+   los vértices. Los polígonos son hotspots transparentes: nunca repintan la imagen.
 4. No repitas cifras en el componente: usa `lotes`, `totalLotes`, `lotesDisponibles`,
    `PRECIO_M2` y `buscarLote`.
-5. Revisa `src/data/lotes.test.ts` (espera 37 lotes, 7 disponibles, precios a $120/m² y que
-   cada lote tenga polígono).
+5. Revisa `src/data/lotes.test.ts` (espera 37 lotes, 7 disponibles, precios a $120/m², 37
+   polígonos dentro de 1600 × 1108 y sin lote 38).
 
 ## Supabase (opcional)
 
@@ -294,7 +304,7 @@ Google Maps resolvía ese nombre a una calle homónima en Machala.
 ```bash
 npm install
 npm run build   # Vite + Nitro + tsc --noEmit
-npm run test    # 10 tests: 5 de proyectos + 5 de lotes/masterplan
+npm run test    # 11 tests: 5 de proyectos + 6 de lotes/masterplan
 npm run lint
 ```
 
@@ -308,8 +318,9 @@ Comprobado en local:
   y teléfono.
 - Override de Supabase probado con un mock de PostgREST: cambia nombre, descripción, hero y
   colores en el HTML del servidor.
-- Masterplan probado en navegador: 37 botones de lote, clic y Enter abren el panel, el enlace de
-  WhatsApp usa `593939011068` y la página no registra errores de hidratación.
+- Masterplan probado en navegador: la imagen real es el fondo, 37 hotspots transparentes,
+  clic y Enter abren el panel, el enlace de WhatsApp usa `593939011068`, `?lote=20` abre el
+  lote 20 y `?debug=1` dibuja los 37 contornos; sin errores de consola ni de hidratación.
 
 ## Pendientes para publicar Montebello
 

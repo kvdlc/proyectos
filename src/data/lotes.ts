@@ -15,8 +15,9 @@ export const PRECIO_M2 = 120
 /**
  * Catálogo de lotes de Montebello Ambato Club House.
  *
- * Fuente: cuadro de áreas y estados del plano oficial. El lote 38 del plano
- * es área verde y **no** se comercializa, por eso no aparece en esta lista.
+ * Fuente: cuadro de áreas y estados del plano oficial. El conjunto es un solo
+ * bloque con 37 lotes; la numeración suelta de la esquina del plano es gráfica
+ * y no corresponde a un lote comercial.
  *
  * PRECIO: `area × PRECIO_M2`. Para cambiar el precio de un lote, cambia solo
  * su área o `PRECIO_M2`; el total se deriva al construir el catálogo.
