@@ -219,12 +219,12 @@ export const PROYECTOS: Record<string, Proyecto> = {
       'Una urbanización privada en Ambato con lotes desde 300 m² a $120/m², áreas verdes, canchas deportivas y crédito directo sin intereses.',
     heroChips: ['Crédito directo sin intereses', 'Vías adoquinadas', 'Escrituras individuales'],
     datosDestacados: [
-      { valor: '40', etiqueta: 'lotes en total' },
+      { valor: '37', etiqueta: 'lotes en total' },
       { valor: 'Desde $36.000', etiqueta: 'precio de entrada' },
       { valor: '300 m²', etiqueta: 'área promedio' },
       { valor: 'Ene 2027', etiqueta: 'entrega estimada' },
     ],
-    precioDesde: 45000,
+    precioDesde: 36000,
     marquesina: [
       '37 lotes',
       'Desde $36.000',
