@@ -1,7 +1,6 @@
 import { Users } from 'lucide-react'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { Badge } from '~/components/ui/badge'
-import { Reveal } from '~/components/ui/reveal'
 
 /**
  * Equipo desarrollador + video del proyecto.
@@ -16,7 +15,7 @@ export function Desarrolladores() {
       <div className="mx-auto w-full max-w-6xl px-4">
         {desarrolladores?.length ? (
           <>
-            <Reveal>
+            <div>
               <Badge className="bg-oro/15 text-oro">
                 <Users className="mr-1.5 size-3.5" />
                 Quiénes lo hacen posible
@@ -26,11 +25,11 @@ export function Desarrolladores() {
                 El equipo detrás de {nombre}. Personas con nombre y apellido que responden por el
                 proyecto.
               </p>
-            </Reveal>
+            </div>
 
             <div className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-3">
               {desarrolladores.map((p, i) => (
-                <Reveal key={p.nombre} delay={i * 90}>
+                <div key={p.nombre}>
                   <article className="group overflow-hidden rounded-2xl border border-blanco/10 bg-blanco/5">
                     <img
                       src={p.foto}
@@ -44,14 +43,14 @@ export function Desarrolladores() {
                       <p className="text-sm text-oro">{p.rol}</p>
                     </div>
                   </article>
-                </Reveal>
+                </div>
               ))}
             </div>
           </>
         ) : null}
 
         {video ? (
-          <Reveal className={desarrolladores?.length ? 'mt-16' : ''}>
+          <div className={desarrolladores?.length ? 'mt-16' : ''}>
             <h2 className="titulo-seccion text-blanco">Conoce el proyecto en video</h2>
             <div className="mt-8 overflow-hidden rounded-2xl border border-blanco/15 bg-negro/40">
               <div className="relative aspect-video w-full">
@@ -65,7 +64,7 @@ export function Desarrolladores() {
                 />
               </div>
             </div>
-          </Reveal>
+          </div>
         ) : null}
       </div>
     </section>
