@@ -348,6 +348,12 @@ export const PROYECTOS: Record<string, Proyecto> = {
 
     video: 'https://adilo.bigcommand.com/watch/nN1FhNou',
 
+    panoramicas: [
+      { id: 'avenida-1', nombre: 'Avenida principal · tramo 1', src: `${IMG}/pano-01.jpg`, marcadores: [] },
+      { id: 'avenida-2', nombre: 'Avenida principal · tramo 2', src: `${IMG}/pano-02.jpg`, marcadores: [] },
+      { id: 'avenida-3', nombre: 'Avenida principal · tramo 3', src: `${IMG}/pano-03.jpg`, marcadores: [] },
+    ],
+
     mensajes: {
       visita: 'Hola 👋, quiero agendar una visita a Montebello en Ambato.',
       info: 'Hola 👋, quiero información sobre Montebello Ambato Club House.',
