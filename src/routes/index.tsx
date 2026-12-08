@@ -10,9 +10,7 @@ import { Faq } from '~/components/sections/Faq'
 import { Galeria } from '~/components/sections/Galeria'
 import { Hero } from '~/components/sections/Hero'
 import { Logros } from '~/components/sections/Logros'
-import { Masterplan } from '~/components/masterplan'
-import { Plano } from '~/components/sections/Plano'
-import { MasterplanLotes } from '~/components/sections/MasterplanLotes'
+import { MasterplanMontebello } from '~/components/sections/MasterplanMontebello'
 import { Recorrido360 } from '~/components/sections/Recorrido360'
 import { Ubicacion } from '~/components/sections/Ubicacion'
 import { Divisor } from '~/components/ui/Divisor'
@@ -48,12 +46,10 @@ function Home() {
       )}
 
       <Recorrido360 />
-      <Plano />
-      <MasterplanLotes />
 
       {hayLotes && (
         <>
-          <Masterplan />
+          <MasterplanMontebello />
           <Calculadora />
         </>
       )}

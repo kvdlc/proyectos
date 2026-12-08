@@ -19,6 +19,15 @@
   --color-vendido-oscuro: #8c1b15;
   --color-reservado: #c98a2b;
 
+  /* Masterplan de Montebello: lotes disponibles, césped, árboles y vías. */
+  --color-lima: #88c226;
+  --color-lima-claro: #a8de4a;
+  --color-lima-oscuro: #6b9b1c;
+  --color-cesped: #79ad2c;
+  --color-bosque: #3f6b1d;
+  --color-asfalto: #e6e1d7;
+  --color-asfalto-borde: #c9c2b4;
+
   --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 

@@ -167,7 +167,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     dominio: 'montebello.ec',
     titulo: 'Montebello · Lotes en Ambato, Tungurahua',
     descripcion:
-      'Urbanización privada de 40 lotes desde 200 m² en Ambato. Áreas verdes, canchas deportivas, vías adoquinadas y crédito directo sin intereses. Lotes desde $45.000.',
+      'Urbanización privada de 37 lotes desde 300 m² en Ambato. Áreas verdes, canchas deportivas, vías adoquinadas y crédito directo sin intereses. Lotes a $120 el m², desde $36.000.',
     ubicacion: 'Ismael Pérez Pasmiño, Ambato, Tungurahua, Ecuador',
     // WhatsApp tomado del sitio anterior de Montebello (wa.me/593939011068).
     // El teléfono público que se muestra es 099 5075 828.
@@ -190,9 +190,9 @@ export const PROYECTOS: Record<string, Proyecto> = {
       `${IMG}/galeria-07.jpg`,
     ],
     seo: {
-      titulo: 'Montebello Ambato Club House · Lotes desde $45.000 en Ambato',
+      titulo: 'Montebello Ambato Club House · 37 lotes a $120/m² en Ambato',
       descripcion:
-        '40 lotes desde 200 m² en una urbanización privada de Ambato: áreas verdes, canchas deportivas, vías adoquinadas y crédito directo sin intereses. Agenda tu visita.',
+        '37 lotes desde 300 m² a $120/m² en una urbanización privada de Ambato: áreas verdes, canchas deportivas, vías adoquinadas y crédito directo sin intereses. Agenda tu visita.',
       keywords:
         'lotes ambato, terrenos ambato, montebello ambato, urbanización privada ambato, lotes tungurahua, inversión inmobiliaria ambato, lotes con escritura ambato',
       imagen: `${IMG}/og.jpg`,
@@ -213,21 +213,21 @@ export const PROYECTOS: Record<string, Proyecto> = {
     // en otras ciudades y Google Maps resolvía a Machala.
     mapaQuery: '-1.281375,-78.645316',
 
-    heroBadge: '40 lotes · entrega estimada enero 2027',
+    heroBadge: '37 lotes · entrega estimada enero 2027',
     heroTitulo: { superior: 'Tu futuro está en', destacado: 'Montebello' },
     heroSubtitulo:
-      'Una urbanización privada en Ambato con lotes desde 200 m², áreas verdes, canchas deportivas y crédito directo sin intereses.',
+      'Una urbanización privada en Ambato con lotes desde 300 m² a $120/m², áreas verdes, canchas deportivas y crédito directo sin intereses.',
     heroChips: ['Crédito directo sin intereses', 'Vías adoquinadas', 'Escrituras individuales'],
     datosDestacados: [
       { valor: '40', etiqueta: 'lotes en total' },
-      { valor: 'Desde $45.000', etiqueta: 'precio de entrada' },
-      { valor: '200 m²', etiqueta: 'área promedio' },
+      { valor: 'Desde $36.000', etiqueta: 'precio de entrada' },
+      { valor: '300 m²', etiqueta: 'área promedio' },
       { valor: 'Ene 2027', etiqueta: 'entrega estimada' },
     ],
     precioDesde: 45000,
     marquesina: [
-      '40 lotes',
-      'Desde $45.000',
+      '37 lotes',
+      'Desde $36.000',
       'Ambato · Tungurahua',
       'Crédito directo sin intereses',
       'Vías adoquinadas',
@@ -239,7 +239,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     caracteristicas: [
       {
         icono: 'area',
-        titulo: 'Lotes desde 200 m²',
+        titulo: 'Lotes desde 300 m²',
         texto:
           'Terrenos amplios para diseñar la casa que buscas, en una urbanización privada pensada para familias.',
         imagen: `${IMG}/hero.jpg`,
@@ -302,11 +302,11 @@ export const PROYECTOS: Record<string, Proyecto> = {
     faq: [
       {
         q: '¿Cuántos lotes tiene Montebello?',
-        a: 'Montebello Ambato Club House tiene 40 lotes para primera vivienda, dentro de una urbanización privada en Ambato.',
+        a: 'Montebello Ambato Club House tiene 37 lotes para primera vivienda, dentro de una urbanización privada en Ambato.',
       },
       {
         q: '¿Desde qué precio puedo comprar?',
-        a: 'Los lotes están desde $45.000 USD. El precio final depende del área y la ubicación del lote; el equipo comercial te comparte la disponibilidad actualizada.',
+        a: 'Los lotes se cotizan a $120 por m²: un lote de 300 m² cuesta $36.000. El precio final depende del área exacta del lote; el equipo comercial te comparte la disponibilidad actualizada.',
       },
       {
         q: '¿Qué incluye el proyecto?',
