@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Compass } from 'lucide-react'
 import type { MarcadorPano } from '~/data/assets'
 import { sitio } from '~/data/site'
 
@@ -25,10 +26,9 @@ export function PanoViewer({
         const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
         if (!gl) { if (activo) setSinWebgl(true); return }
 
-        const [{ Viewer }, { MarkersPlugin }, { AutorotatePlugin }] = await Promise.all([
+        const [{ Viewer }, { MarkersPlugin }] = await Promise.all([
           import('@photo-sphere-viewer/core'),
           import('@photo-sphere-viewer/markers-plugin'),
-          import('@photo-sphere-viewer/autorotate-plugin'),
         ])
         await import('@photo-sphere-viewer/core/index.css')
         await import('@photo-sphere-viewer/markers-plugin/index.css')
@@ -43,7 +43,9 @@ export function PanoViewer({
           maxFov: 100,
           defaultZoomLvl: 55,
           mousewheel: true,
-          mousemove: true,
+          // Sin seguimiento del cursor: el visor solo se mueve cuando el usuario
+          // arrastra o usa la barra de navegación (nada de giro automático).
+          mousemove: false,
           touchmoveTwoFingers: true,
           moveInertia: true,
           keyboard: 'fullscreen',
@@ -67,12 +69,6 @@ export function PanoViewer({
             webglError: 'Tu navegador no soporta WebGL',
           },
           plugins: [
-            [
-              AutorotatePlugin,
-              {
-                autorotateIdleDelay: 4000,
-              },
-            ],
             [
               MarkersPlugin,
               {
@@ -104,6 +100,21 @@ export function PanoViewer({
   return (
     <div className="relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
+
+      {/* Insignia neón: anuncia que el visor es navegable con arrastre. */}
+      <div
+        className="badge-360 pointer-events-none absolute left-4 top-4 z-20 max-w-[calc(100%-2rem)] sm:left-5 sm:top-5"
+        role="note"
+        aria-label="Vista 360 grados interactiva. Arrastra para explorar."
+      >
+        <Compass className="badge-360__icon size-4 shrink-0" aria-hidden="true" />
+        <strong className="badge-360__numero">360°</strong>
+        <span className="badge-360__separador" aria-hidden="true">
+          ·
+        </span>
+        <span className="badge-360__texto">arrastra para explorar</span>
+      </div>
+
       {sinWebgl && (
         <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
           <img src={src} alt="Vista panorámica del proyecto" className="h-full w-full object-cover" />

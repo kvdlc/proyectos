@@ -1,9 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { assets } from '~/data/assets'
 import { lotes } from '~/data/lotes'
+import { sitio } from '~/data/site'
 import { Anteproyecto } from '~/components/sections/Anteproyecto'
 import { Calculadora } from '~/components/sections/Calculadora'
 import { Caracteristicas } from '~/components/sections/Caracteristicas'
+import { Clientes } from '~/components/sections/Clientes'
 import { Desarrolladores } from '~/components/sections/Desarrolladores'
 import { CtaFinal } from '~/components/sections/CtaFinal'
 import { Faq } from '~/components/sections/Faq'
@@ -11,12 +13,16 @@ import { Galeria } from '~/components/sections/Galeria'
 import { Hero } from '~/components/sections/Hero'
 import { Logros } from '~/components/sections/Logros'
 import { MasterplanMontebello } from '~/components/sections/MasterplanMontebello'
+import { Obras } from '~/components/sections/Obras'
 import { Recorrido360 } from '~/components/sections/Recorrido360'
 import { Ubicacion } from '~/components/sections/Ubicacion'
 import { Divisor } from '~/components/ui/Divisor'
 import { Marquesina } from '~/components/Marquesina'
 
 export const Route = createFileRoute('/')({
+  head: () => ({
+    links: [{ rel: 'canonical', href: sitio.dominio }],
+  }),
   validateSearch: (search: Record<string, unknown>) => {
     const lote = typeof search.lote === 'string' ? Number(search.lote) : search.lote
     const valido =
@@ -59,6 +65,8 @@ function Home() {
       <Ubicacion />
       <Divisor />
       <Galeria />
+      <Obras />
+      <Clientes />
       <Divisor />
       <Desarrolladores />
       <Faq />

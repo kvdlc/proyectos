@@ -1,4 +1,5 @@
 import { getProyectoActivo } from '~/data/proyecto-activo'
+import type { FotoCarrusel } from '~/config/proyectos'
 
 export interface MarcadorPano {
   id: string
@@ -34,13 +35,18 @@ export interface Documento {
  * imágenes sin reiniciar la app. Las secciones que dependen de datos opcionales
  * (panoramas, documentos, planos) se ocultan solas cuando el array está vacío.
  *
- * Compatibilidad: se mantienen las claves `logos.blanco` y `logos.verde`
- * aunque ahora apunten al mismo logo del proyecto.
+ * `logos.blanco` es la variante para fondos oscuros (navbar sobre el hero y
+ * footer); `logos.verde` es la variante principal para fondos claros (navbar
+ * con scroll, formularios, etc.). Si el proyecto no define variantes, ambas
+ * caen al `logo` único.
  */
 export const assets = {
   get logos(): { blanco: string; verde: string } {
-    const logo = getProyectoActivo().logo
-    return { blanco: logo, verde: logo }
+    const proyecto = getProyectoActivo()
+    return {
+      blanco: proyecto.logoClaro ?? proyecto.logo,
+      verde: proyecto.logoPrincipal ?? proyecto.logo,
+    }
   },
   get favicon(): string {
     return `/img/${getProyectoActivo().slug}/favicon.png`
@@ -55,6 +61,14 @@ export const assets = {
       src,
       caption: p.galeriaTitulos?.[i] ?? `${p.nombre} · foto ${i + 1}`,
     }))
+  },
+  /** Fotos del carrusel de avance de obra (vacío = la sección no se muestra). */
+  get obras(): FotoCarrusel[] {
+    return getProyectoActivo().obras ?? []
+  },
+  /** Fotos del carrusel de clientes (vacío = la sección no se muestra). */
+  get clientes(): FotoCarrusel[] {
+    return getProyectoActivo().clientes ?? []
   },
   get panoramicas(): Panorama[] {
     return getProyectoActivo().panoramicas ?? []

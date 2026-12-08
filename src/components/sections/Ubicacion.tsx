@@ -2,6 +2,7 @@ import {
   Car,
   GraduationCap,
   MapPin,
+  Mountain,
   Navigation,
   ShoppingBasket,
   Trees,
@@ -11,6 +12,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { PuntoUbicacion } from '~/config/proyectos'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { sitio } from '~/data/site'
+import { MapaGoogle } from '~/components/MapaGoogle'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { Pila } from '~/components/ui/Pila'
@@ -29,6 +31,7 @@ const ICONOS: Record<string, LucideIcon> = {
   via: Car,
   servicios: Zap,
   parque: Trees,
+  vista: Mountain,
 }
 
 const PUNTOS_POR_DEFECTO: PuntoUbicacion[] = [
@@ -49,9 +52,9 @@ const PUNTOS_POR_DEFECTO: PuntoUbicacion[] = [
     texto: 'Acceso rápido a las avenidas y al resto de la ciudad.',
   },
   {
-    icono: 'parque',
-    titulo: 'Áreas verdes',
-    texto: 'Parques y jardines dentro de la urbanización.',
+    icono: 'vista',
+    titulo: 'Entorno natural',
+    texto: 'Áreas verdes, aire puro y excelentes vistas a la ciudad y las montañas.',
   },
 ]
 
@@ -81,7 +84,6 @@ export function Ubicacion() {
   }))
 
   const consulta = encodeURIComponent(sitio.mapaQuery)
-  const mapaEmbed = `https://www.google.com/maps?q=${consulta}&z=15&output=embed`
   const mapaDirecciones = `https://www.google.com/maps/dir/?api=1&destination=${consulta}`
 
   return (
@@ -103,16 +105,11 @@ export function Ubicacion() {
 
         <div className="mt-12 grid gap-8 lg:grid-cols-2">
           <Reveal className="flex h-full flex-col">
-            <div className="min-h-[340px] flex-1 overflow-hidden rounded-3xl border border-arena/60 shadow-xl shadow-verde-oscuro/10">
-              <iframe
-                title={`Mapa de ${sitio.nombre}`}
-                src={mapaEmbed}
-                className="h-full w-full border-0"
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
+            <MapaGoogle
+              consulta={sitio.mapaQuery}
+              titulo={`Mapa de ${sitio.nombre}`}
+              className="min-h-[340px] flex-1 rounded-3xl border border-arena/60 shadow-xl shadow-verde-oscuro/10"
+            />
             <Button asChild variant="primario" className="mt-4 w-full sm:w-auto">
               <a href={mapaDirecciones} target="_blank" rel="noopener noreferrer">
                 <Navigation className="size-4" />
@@ -120,7 +117,8 @@ export function Ubicacion() {
               </a>
             </Button>
             <p className="mt-2 text-xs text-carbono/50">
-              Mapa interactivo · requiere conexión a internet.
+              Mapa interactivo · en móvil toca el mapa para activar el arrastre. Requiere conexión a
+              internet.
             </p>
           </Reveal>
 

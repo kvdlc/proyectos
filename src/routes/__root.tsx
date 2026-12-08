@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Outlet, HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import { Outlet, HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
 import stylesCss from '../styles.css?url'
 import { assets } from '~/data/assets'
 import { sitio } from '~/data/site'
@@ -116,7 +116,6 @@ export const Route = createRootRoute({
         { rel: 'stylesheet', href: stylesCss },
         { rel: 'icon', type: 'image/png', href: assets.favicon },
         { rel: 'manifest', href: '/manifest.webmanifest' },
-        { rel: 'canonical', href: sitio.dominio },
         { rel: 'preconnect', href: 'https://www.google.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
         { rel: 'preload', as: 'image', href: assets.hero[0] },
@@ -138,6 +137,9 @@ function RootLayout() {
 function RootDocument({ children }: { children: ReactNode }) {
   const proyecto = getProyectoActivo()
   const estiloMarca = tokensMarca(proyecto.colores) as CSSProperties
+  // Las páginas de conversión no repiten el formulario del footer.
+  const ruta = useRouterState({ select: (estado) => estado.location.pathname })
+  const sinFooter = ruta === '/f1' || ruta === '/gracias'
 
   return (
     <html lang="es" style={estiloMarca}>
@@ -147,7 +149,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body>
         <Navbar />
         {children}
-        <FooterContacto />
+        {!sinFooter && <FooterContacto />}
         <FloatingWhatsApp />
         <VolverArriba />
         <Scripts />

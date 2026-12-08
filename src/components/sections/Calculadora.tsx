@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import {
   calcularPlan,
-  FECHA_ENTREGA_ESCRITURAS,
+  FECHA_LIMITE_CUOTAS,
   DESCUENTO_CONTADO,
   ENTRADA_PORCENTAJE,
 } from '~/data/financiamiento'
@@ -51,16 +51,18 @@ export function Calculadora() {
             <p className="mt-4 text-lg leading-relaxed text-arena">
               Elige tu lote. La regla es simple:{' '}
               <strong className="text-oro">{ENTRADA_PORCENTAJE * 100}% de entrada</strong> al
-              separar tu lote y el <strong className="text-oro">{ENTRADA_PORCENTAJE * 100}%
-              restante</strong> a la entrega de la escritura ({FECHA_ENTREGA_ESCRITURAS}).
+              separar tu lote y el saldo en{' '}
+              <strong className="text-oro">cuotas flexibles según tu capacidad de pago</strong>,
+              hasta {FECHA_LIMITE_CUOTAS}; el remanente se cancela a la firma de la escritura
+              definitiva.
             </p>
 
             <ul className="mt-8 space-y-4">
               <li className="flex items-start gap-3 text-sm text-arena">
                 <PiggyBank className="mt-0.5 size-5 shrink-0 text-oro" />
                 <span>
-                  <strong className="text-blanco">Sin intereses:</strong> solo el 50% de entrada y
-                  el saldo a la entrega de la escritura.
+                  <strong className="text-blanco">Sin intereses:</strong> entrada del 50% y cuotas
+                  flexibles hasta {FECHA_LIMITE_CUOTAS}.
                 </span>
               </li>
               <li className="flex items-start gap-3 text-sm text-arena">
@@ -73,9 +75,8 @@ export function Calculadora() {
               <li className="flex items-start gap-3 text-sm text-arena">
                 <ReceiptText className="mt-0.5 size-5 shrink-0 text-oro" />
                 <span>
-                  <strong className="text-blanco">
-                    Escritura en {FECHA_ENTREGA_ESCRITURAS}:</strong>{' '}
-                  la entrega se ejecuta al saldar el saldo, no por ventas de otros lotes.
+                  <strong className="text-blanco">Escritura definitiva:</strong> el remanente del
+                  saldo se cancela a la firma, no por ventas de otros lotes.
                 </span>
               </li>
             </ul>
@@ -113,9 +114,8 @@ export function Calculadora() {
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-oro/40 bg-oro/10 px-3 py-2 text-xs text-carbono/80">
                 <CalendarClock className="size-4 shrink-0 text-oro" />
                 <span>
-                  Entrega de escrituras:{' '}
-                  <strong className="text-verde">{FECHA_ENTREGA_ESCRITURAS}</strong>. El saldo se
-                  paga a la entrega de la escritura.
+                  Cuotas hasta <strong className="text-verde">{FECHA_LIMITE_CUOTAS}</strong>. El
+                  remanente se cancela a la firma de la escritura definitiva.
                 </span>
               </div>
 
@@ -135,13 +135,13 @@ export function Calculadora() {
                     <div className="rounded-2xl bg-arena/30 p-4">
                       <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-carbono/55">
                         <CalendarClock className="size-3.5 text-oro" />
-                        A la entrega de escrituras (50%)
+                        Saldo en cuotas (50%)
                       </p>
                       <p className="mt-1 font-display text-xl font-bold text-verde sm:text-2xl">
                         {formatoMoneda(plan.saldo)}
                       </p>
                       <p className="text-[11px] text-carbono/50">
-                        {FECHA_ENTREGA_ESCRITURAS}
+                        hasta {FECHA_LIMITE_CUOTAS}
                       </p>
                     </div>
                   </div>
@@ -160,12 +160,17 @@ export function Calculadora() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between border-t border-arena/40 pt-2">
-                      <span className="text-carbono/70">Saldo a la entrega de escritura</span>
+                      <span className="text-carbono/70">Saldo en cuotas hasta {FECHA_LIMITE_CUOTAS}</span>
                       <span className="font-display font-bold text-verde">
                         {formatoMoneda(plan.saldo)}
                       </span>
                     </div>
                   </div>
+
+                  <p className="text-[11px] leading-relaxed text-carbono/55">
+                    El saldo se reparte en cuotas flexibles según tu capacidad de pago; el
+                    remanente se cancela a la firma de la escritura definitiva.
+                  </p>
 
                   <div className="rounded-2xl border border-oro/50 bg-oro/10 p-4">
                     <div className="flex items-center justify-between">

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   PROYECTOS,
@@ -41,5 +43,91 @@ describe('resolución de proyectos por dominio', () => {
   it('obtenerProyecto usa el fallback', () => {
     expect(obtenerProyecto('montebello').slug).toBe('montebello')
     expect(obtenerProyecto('inexistente').slug).toBe(SLUG_POR_DEFECTO)
+  })
+})
+
+describe('carruseles de Montebello', () => {
+  it('tiene las 7 fotos de obra en el orden y con los títulos exactos', () => {
+    expect(PROYECTOS.montebello.obras?.map((foto) => foto.titulo)).toEqual([
+      'Llegada de maquinaria',
+      'Apertura de vías',
+      'Limpieza de terreno',
+      'Excavación',
+      'Movimiento de tierras',
+      'Adecuación terminada',
+      'Delimitando linderos',
+    ])
+  })
+
+  it('tiene 9 fotos de clientes, todas con leyenda corta', () => {
+    const clientes = PROYECTOS.montebello.clientes ?? []
+    expect(clientes).toHaveLength(9)
+    for (const foto of clientes) {
+      expect(foto.titulo.trim().length).toBeGreaterThan(0)
+      expect(foto.titulo.length).toBeLessThanOrEqual(40)
+    }
+  })
+
+  it('todas las fotos de ambos carruseles existen en public', () => {
+    const fotos = [...(PROYECTOS.montebello.obras ?? []), ...(PROYECTOS.montebello.clientes ?? [])]
+    expect(fotos).toHaveLength(16)
+    for (const foto of fotos) {
+      const ruta = join(process.cwd(), 'public', foto.src.replace(/^\//, ''))
+      expect(existsSync(ruta), `falta ${foto.src}`).toBe(true)
+    }
+  })
+})
+
+describe('copy comercial vigente de Montebello', () => {
+  const proyecto = PROYECTOS.montebello
+  const copy = JSON.stringify(proyecto).toLowerCase()
+
+  it('no conserva cifras ni fechas antiguas', () => {
+    expect(copy).not.toContain('40 lotes')
+    expect(copy).not.toContain('200 m²')
+    expect(copy).not.toContain('$45.000')
+    expect(copy).not.toContain('enero 2027')
+    expect(copy).not.toContain('ene 2027')
+  })
+
+  it('no menciona canchas, parques ni áreas deportivas', () => {
+    expect(copy).not.toMatch(/cancha|parque|áreas? deportivas?/)
+  })
+
+  it('no usa la expresión "precio de entrada"', () => {
+    expect(copy).not.toContain('precio de entrada')
+  })
+
+  it('mantiene los datos comerciales aprobados', () => {
+    expect(copy).toContain('37 lotes')
+    expect(copy).toContain('300 m²')
+    expect(copy).toContain('$120')
+    expect(copy).toContain('$36.000')
+    expect(copy).toContain('noviembre de 2027')
+    expect(copy).toContain('octubre de 2027')
+    expect(copy).toContain('entrada del 50%')
+    expect(copy).toContain('escritura definitiva')
+  })
+
+  it('describe beneficios de entorno en lugar de áreas deportivas', () => {
+    expect(copy).toContain('excelentes vistas')
+    expect(copy).toContain('entorno natural')
+    expect(copy).toContain('aire puro')
+    expect(copy).toContain('montañas')
+  })
+
+  it('tiene un FAQ amplio para el acordeón en dos columnas', () => {
+    expect(proyecto.faq?.length ?? 0).toBeGreaterThanOrEqual(8)
+    for (const pregunta of proyecto.faq ?? []) {
+      expect(pregunta.q.length).toBeGreaterThan(5)
+      expect(pregunta.a.length).toBeGreaterThan(20)
+    }
+  })
+
+  it('incluye las empresas desarrolladoras del proyecto', () => {
+    const nombres = (proyecto.empresas ?? []).map((empresa) => empresa.nombre)
+    expect(nombres).toContain('Blis Corp')
+    expect(nombres).toContain('Licta Inmobiliaria')
+    expect(nombres).toContain('Altic Proyectos Inmobiliarios')
   })
 })

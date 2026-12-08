@@ -204,6 +204,80 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-oro) 25%, transparent);
   }
 
+  /* Insignia "360° · arrastra para explorar" sobre el visor panorámico. */
+  .badge-360 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-oro) 80%, transparent);
+    background: color-mix(in srgb, var(--color-verde-oscuro) 82%, transparent);
+    color: var(--color-blanco);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px color-mix(in srgb, var(--color-verde-oscuro) 85%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-oro) 22%, transparent),
+      inset 0 0 14px color-mix(in srgb, var(--color-oro) 16%, transparent),
+      0 0 22px color-mix(in srgb, var(--color-oro) 48%, transparent),
+      0 10px 28px color-mix(in srgb, var(--color-verde-oscuro) 60%, transparent);
+    animation: badge-neon 3.4s ease-in-out infinite;
+  }
+
+  .badge-360__icon {
+    color: var(--color-oro);
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-oro) 70%, transparent));
+  }
+
+  .badge-360__numero {
+    color: var(--color-oro);
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--color-oro) 85%, transparent);
+  }
+
+  .badge-360__separador {
+    color: color-mix(in srgb, var(--color-blanco) 45%, transparent);
+  }
+
+  .badge-360__texto {
+    color: color-mix(in srgb, var(--color-blanco) 88%, transparent);
+  }
+
+  @keyframes badge-neon {
+    0%,
+    100% {
+      border-color: color-mix(in srgb, var(--color-oro) 70%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-oro) 20%, transparent),
+        inset 0 0 12px color-mix(in srgb, var(--color-oro) 12%, transparent),
+        0 0 16px color-mix(in srgb, var(--color-oro) 36%, transparent),
+        0 10px 28px color-mix(in srgb, var(--color-verde-oscuro) 60%, transparent);
+    }
+    50% {
+      border-color: color-mix(in srgb, var(--color-oro) 100%, transparent);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-oro) 36%, transparent),
+        inset 0 0 16px color-mix(in srgb, var(--color-oro) 22%, transparent),
+        0 0 30px color-mix(in srgb, var(--color-oro) 70%, transparent),
+        0 10px 28px color-mix(in srgb, var(--color-verde-oscuro) 60%, transparent);
+    }
+  }
+
+  @media (max-width: 420px) {
+    .badge-360 {
+      gap: 0.35rem;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.64rem;
+    }
+  }
+
   /* Capas futuristas del hero */
   .hero-grid {
     background-image: linear-gradient(
@@ -322,12 +396,12 @@
   }
 
   .ps-panel {
-    animation: ps-sheet-up 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: ps-sheet-up 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @media (min-width: 640px) {
     .ps-panel {
-      animation: ps-slide-in-right 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: ps-slide-in-right 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
   }
 
@@ -366,18 +440,22 @@
   @keyframes ps-slide-in-right {
     from {
       transform: translateX(100%);
+      opacity: 0.35;
     }
     to {
       transform: translateX(0);
+      opacity: 1;
     }
   }
 
   @keyframes ps-sheet-up {
     from {
       transform: translateY(100%);
+      opacity: 0.5;
     }
     to {
       transform: translateY(0);
+      opacity: 1;
     }
   }
 

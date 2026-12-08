@@ -4,7 +4,8 @@ import { dimensionesLote } from '~/data/dimensiones'
 import {
   DESCUENTO_CONTADO,
   ENTRADA_PORCENTAJE,
-  FECHA_ENTREGA_ESCRITURAS,
+  FECHA_ENTREGA_PROYECTO,
+  FECHA_LIMITE_CUOTAS,
 } from '~/data/financiamiento'
 import { sitio } from '~/data/site'
 import { formatoM2, formatoMoneda, formatoPrecioM2 } from '~/lib/format'
@@ -54,10 +55,12 @@ export function descargarFicha(lote: Lote) {
       <div class="fila"><span>Precio total</span><span class="resaltado">${formatoMoneda(lote.precioTotal)}</span></div>
       <div class="fila"><span>De contado (−3%)</span><span>${formatoMoneda(contado)}</span></div>
       <div class="fila"><span>Entrada (50%)</span><span>${formatoMoneda(entrada)}</span></div>
-      <div class="fila"><span>Saldo A la entrega de escritura (50%)</span><span>${formatoMoneda(saldo)}</span></div>
+      <div class="fila"><span>Saldo en cuotas (50%)</span><span>${formatoMoneda(saldo)}</span></div>
       <div class="nota">
-        Entrega de escrituras: ${FECHA_ENTREGA_ESCRITURAS}. El saldo se paga a la entrega de la escritura de la
-        escritura; la entrega se ejecuta al saldar, no por la venta de otros lotes.
+        Entrada del 50% y saldo en cuotas flexibles hasta ${FECHA_LIMITE_CUOTAS}; el remanente se
+        cancela a la firma de la escritura definitiva. Entrega del proyecto:
+        ${FECHA_ENTREGA_PROYECTO}. La entrega se ejecuta al saldar el plan, no por la venta de
+        otros lotes.
       </div>
     </div>
     <div class="pie">

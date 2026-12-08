@@ -273,7 +273,7 @@ export function Hero() {
                     Desde {formatoMoneda(proyecto.precioDesde)}
                   </p>
                   <p className="text-[11px] text-arena">
-                    {proyecto.heroChips?.[0] ?? 'Financiamiento directo'}
+                    {proyecto.datosDestacados?.[1]?.etiqueta ?? 'precio por lote'}
                   </p>
                 </div>
               ) : null}

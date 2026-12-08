@@ -1,14 +1,23 @@
-import { Users } from 'lucide-react'
+import { Building2, Users } from 'lucide-react'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { Badge } from '~/components/ui/badge'
 
+function iniciales(nombre: string): string {
+  return nombre
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((palabra) => palabra[0]?.toUpperCase() ?? '')
+    .join('')
+}
+
 /**
- * Equipo desarrollador + video del proyecto.
- * Se oculta por completo si el proyecto no define desarrolladores ni video.
+ * Equipo desarrollador + empresas + video del proyecto.
+ * Se oculta por completo si el proyecto no define ninguno de los tres.
  */
 export function Desarrolladores() {
-  const { desarrolladores, video, nombre } = getProyectoActivo()
-  if (!desarrolladores?.length && !video) return null
+  const { desarrolladores, empresas, video, nombre } = getProyectoActivo()
+  if (!desarrolladores?.length && !empresas?.length && !video) return null
 
   return (
     <section id="equipo" className="bg-azul py-20 text-blanco sm:py-28">
@@ -28,7 +37,7 @@ export function Desarrolladores() {
             </div>
 
             <div className="mt-12 grid grid-cols-2 gap-6 sm:grid-cols-3">
-              {desarrolladores.map((p, i) => (
+              {desarrolladores.map((p) => (
                 <div key={p.nombre}>
                   <article className="group overflow-hidden rounded-2xl border border-blanco/10 bg-blanco/5">
                     <img
@@ -46,6 +55,43 @@ export function Desarrolladores() {
                 </div>
               ))}
             </div>
+
+            {empresas?.length ? (
+              <div className="mt-14 overflow-hidden rounded-3xl border border-blanco/10 bg-blanco/[0.03]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-blanco/10 px-5 py-4 sm:px-6">
+                  <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-oro">
+                    <Building2 className="size-4" />
+                    Desarrollado por
+                  </p>
+                  <p className="text-[11px] text-blanco/40">Empresas del proyecto</p>
+                </div>
+                <div className="grid gap-px bg-blanco/10 sm:grid-cols-3">
+                  {empresas.map((empresa) => (
+                    <article
+                      key={empresa.nombre}
+                      className="group bg-azul p-5 transition-colors duration-300 hover:bg-azul-claro/40 sm:p-6"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-oro/30 bg-oro/10 font-display text-sm font-bold text-oro transition-colors duration-300 group-hover:bg-oro group-hover:text-azul">
+                          {iniciales(empresa.nombre)}
+                        </span>
+                        <div>
+                          <h3 className="font-display text-base font-bold leading-tight text-blanco">
+                            {empresa.nombre}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-oro">{empresa.rol}</p>
+                        </div>
+                      </div>
+                      {empresa.descripcion ? (
+                        <p className="mt-4 text-sm leading-relaxed text-blanco/65">
+                          {empresa.descripcion}
+                        </p>
+                      ) : null}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </>
         ) : null}
 

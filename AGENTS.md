@@ -42,9 +42,12 @@ bloque con los lotes 1–37: la etiqueta "38" de la esquina del plano es gráfic
 | `src/data/site.ts` | API `sitio` (getters) que consumen los componentes: nombre, teléfono, redes, ubicación. |
 | `src/data/assets.ts` | API `assets` (getters): logo, hero, galería, documentos, panoramas. |
 | `src/data/lotes.ts` | Catálogo de los 37 lotes de Montebello: área, estado y precio derivado (`area × PRECIO_M2`). |
-| `src/data/financiamiento.ts` | Reglas de pago opcionales para el módulo de lotes. |
+| `src/data/financiamiento.ts` | Reglas de pago: entrada del 50%, cuotas hasta octubre 2027 y remanente a la firma. |
 | `src/components/sections/MasterplanMontebello.tsx` | Masterplan SVG interactivo: polígonos, hover/foco, panel de lote, leyenda y WhatsApp. |
-| `src/components/sections/masterplan-montebello/geo.ts` | Polígonos (hotspots) de los 37 lotes en coordenadas de la imagen 1600 × 1108. |
+| `src/components/sections/masterplan-montebello/geo.ts` | Polígonos de los 37 lotes en coordenadas de `plano-limpio.jpg` (1600 × 1065). |
+| `src/components/sections/Faq.tsx` | Acordeón de preguntas frecuentes en dos columnas (Radix). |
+| `src/components/LeadForm.tsx` | Formulario de leads: tarjeta, iconos, consentimiento y fallback a WhatsApp. |
+| `src/routes/politica-de-privacidad.tsx` | Política de tratamiento de datos personales (LOPDP). |
 | `src/server/lead.ts` | Server function que envía leads a blis-corp.com. |
 | `src/server/proyecto.ts` | Server function que lee el proyecto desde Supabase. |
 | `src/lib/supabase.ts` | Cliente PostgREST mínimo (`fetch`, sin SDK). |
@@ -152,48 +155,72 @@ aplica en runtime. Las clases siguen siendo `bg-verde`, `text-oro`, `border-aren
 | Recorrido 360° | `panoramicas.length > 0`. |
 | Masterplan Montebello / Calculadora / enlaces "Lotes" e "Inversión" | `lotes.length > 0`. |
 
-## Masterplan de Montebello (imagen real + hotspots)
+## Masterplan de Montebello (plano limpio + capa SVG)
 
-El plano **usa la imagen real como fondo**. `public/img/montebello/masterplan.jpg` (1600 × 1108)
-se renderiza con `<image href="/img/montebello/masterplan.jpg" width="1600" height="1108">`
-dentro de un SVG con `viewBox="0 0 1600 1108"`. Encima van **37 `<polygon>` transparentes**
-(hotspots) calcados a cada lote; solo muestran contorno en hover, foco, lote seleccionado o
-`?debug=1`. No se dibujan calles, rotondas, ingreso, norte ni escala: ya están en la imagen.
+El fondo es **`public/img/montebello/plano-limpio.jpg`** (1600 × 1065): un render aéreo de los
+lotes **sin números ni rótulos**, generado con `sharp` desde el original a 1600 px de ancho y
+calidad 80 (~300 KB). El SVG usa `viewBox="0 0 1600 1065"` y
+`<image href="/img/montebello/plano-limpio.jpg" width="1600" height="1065">`. Encima van
+**37 `<polygon>` clicables** que pintan el estado y dibujan el número y los m² de cada lote.
 
-- **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Cada vértice está en
-  píxeles de la imagen (mismo sistema que el `viewBox`) y se midió sobre la esquina visible del
-  lote con la rejilla de 100 px (`masterplan-grid.jpg`), ajustando el trazo al borde coloreado.
-  Los setos quedan entre polígono y polígono.
-- **Sin lote 38**: el "38" de la esquina es una etiqueta del plano, no un lote. El catálogo, la
-  geometría, la leyenda y los textos solo manejan los lotes 1–37.
+- **Estados pintados en la capa SVG**:
+  - Vendido → rojo translúcido `rgba(220, 38, 38, 0.45)`.
+  - Disponible → verde translúcido `rgba(136, 194, 38, 0.35)`.
+  - Reservado → ámbar `rgba(245, 158, 11, 0.38)` (el tipo existe, hoy no se usa).
+  El relleno deja ver césped y setos. Hover/foco: contorno blanco. Seleccionado: contorno oro
+  `#f5c542` y número en oro claro. `?debug=1`: contorno cian, vértices magenta y estado escrito.
+- **Números y m²**: cada lote dibuja dos `<text>` centrados con halo (`paint-order: stroke`,
+  trazo oscuro) para que se lean sobre el césped: número 28 px y área 12,5 px en coordenadas del
+  viewBox. No hay números impresos en la imagen.
+- **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Son **37 polígonos con
+  196 vértices** (4–14 por lote), en píxeles de `plano-limpio.jpg`. Las filas comparten las
+  mismas líneas de seto para no dejar huecos ni solapes.
+- **Precisión**: las líneas interiores se ajustaron a mínimos de luminancia del seto con
+  residual mediano < 1 px. Contra el borde real, la desviación estimada es **mediana ≈ 2 px y
+  p90 ≈ 6,5 px** sobre 1600 px (< 0,4 %); en cordones curvos de calle puede llegar a ~10 px.
+- **Sin lote 38**: el "38" de la imagen vieja era una etiqueta gráfica, no un lote. El catálogo,
+  la geometría, la leyenda y los textos solo manejan los lotes 1–37.
 - **Datos comerciales**: `src/data/lotes.ts`. Cada fila de `DATOS` es
   `[número, área en m², estado]` y el precio se deriva con `precioTotal = area × PRECIO_M2`
   (`PRECIO_M2 = 120`). Hoy hay **37 lotes** y **7 disponibles** (7, 10, 11, 13, 14, 20 y 25).
-- **Estados**: `Disponible` usa verde lima `#88c226`; `Vendido`, rojo. El tipo admite
-  `Reservado`, pero hoy no se usa en Montebello. El color real lo aporta la imagen; el polígono
-  no lo repinta.
 - **Interacción**: cada lote es `role="button"`, `tabIndex=0` y tiene `aria-label`; Enter o
   Espacio abren el panel lateral (`Sheet`) con superficie, precio por m², precio calculado y el
   botón de WhatsApp (`getProyectoActivo().telefonoWa`). El lote abierto queda en `?lote=N`, así
-  que el enlace se puede compartir.
+  que el enlace se puede compartir. Si otro cambio rediseña el panel, la capa SVG no depende de
+  su markup: solo usa `lotes`, `geometriaLote` y los callbacks.
 - **Leyenda y resumen**: el encabezado muestra `37 lotes · desde $120/m²`, `7 disponibles` y la
-  leyenda Disponible / Vendido.
-- **Calibración**: `?debug=1` dibuja los 37 contornos en cian y su número para comparar contra
-  la imagen. El router puede normalizar el parámetro a `?debug=true`; ambos valores activan el
-  modo.
+  leyenda Disponible / Vendido con las mismas transparencias del plano.
+- **Imagen anterior**: `masterplan.jpg` y `masterplan-grid.jpg` quedan solo como referencia
+  histórica. **No** se usan en el render y sus coordenadas no sirven para la imagen nueva.
+
+### Cómo recalibrar los polígonos (sharp + rejilla)
+
+1. Optimiza la imagen base a 1600 px de ancho, calidad 80, y actualiza `PLANO.ancho/alto` en
+   `masterplan-montebello/geo.ts`. El `viewBox` **debe** coincidir con las dimensiones reales.
+2. Con `sharp` lee el buffer RGB y calcula luminancia (`0.299R + 0.587G + 0.114B`). En este
+   plano el seto ronda L≈30 y el césped L≈140, así que el centro de cada seto es un mínimo local.
+3. Escanea ventanas de ±10 px alrededor de la línea estimada, toma el mínimo de una media móvil
+   de 5 px y ajusta una recta por mínimos cuadrados con recorte de outliers. Guarda `y = a·x + b`
+   para las líneas horizontales y `x = a·y + b` para las verticales.
+4. Traza los bordes exteriores (calles, rotondas de los lotes 7, 14 y 21, y el bay de 35–37)
+   sobre recortes 2–5× con rejilla de 10–25 px. Ahí no hay seto a ambos lados: usa el cordón.
+5. Genera un overlay con `sharp` (imagen + polígonos cian + número) y revísalo por bloques a
+   2–5×. Ajusta y repite **al menos dos iteraciones**; comprueba que ningún relleno invada la
+   calle ni deje franjas verdes sin pintar.
+6. Abre la página con `?debug=1` para ver contornos, vértices y estado, y confirma que los 37
+   lotes siguen abriendo su ficha.
 
 ### Cómo actualizar un lote
 
 1. Cambia el estado o el área en `DATOS` (`src/data/lotes.ts`). El precio, el resumen y la
    leyenda se recalculan solos.
 2. Si cambia la forma, posición o tamaño en el plano, edita su polígono en `FORMAS_LOTES`
-   (`masterplan-montebello/geo.ts`), en coordenadas de la imagen (1600 × 1108).
-3. Para recalibrar, abre `?debug=1`, compara los contornos con `masterplan-grid.jpg` y ajusta
-   los vértices. Los polígonos son hotspots transparentes: nunca repintan la imagen.
+   (`masterplan-montebello/geo.ts`), en coordenadas de la imagen (1600 × 1065).
+3. Para recalibrar, sigue los pasos de arriba y valida con `?debug=1`.
 4. No repitas cifras en el componente: usa `lotes`, `totalLotes`, `lotesDisponibles`,
    `PRECIO_M2` y `buscarLote`.
 5. Revisa `src/data/lotes.test.ts` (espera 37 lotes, 7 disponibles, precios a $120/m², 37
-   polígonos dentro de 1600 × 1108 y sin lote 38).
+   polígonos dentro de 1600 × 1065 y sin lote 38).
 
 ## Supabase (opcional)
 
@@ -264,9 +291,16 @@ Content-Type: application/json
   con los datos ya cargados.
 - El proyecto se envía como slug (`sitio.slug`), no como nombre comercial.
 
-El formulario (`src/components/LeadForm.tsx`) pide nombre, teléfono, email, presupuesto y mensaje.
-No hay checkbox de consentimiento todavía: agregarlo antes de publicar si se requiere cumplir
-con protección de datos.
+El formulario (`src/components/LeadForm.tsx`) es una tarjeta blanca con sombra, labels con icono,
+foco en verde, botón grande y estados de éxito/error. Pide nombre, teléfono, correo, presupuesto y
+mensaje. El checkbox de consentimiento es obligatorio y enlaza a
+`/politica-de-privacidad`; solo bloquea el envío, **no** viaja a la API (ver pendientes).
+
+- **Ojo con el endpoint real:** en la prueba local `https://blis-corp.com/api/leads` respondió
+  **400** y el formulario mostró el fallback de WhatsApp. La ruta de Blis Corp exige
+  `cf_turnstile_response` cuando la protección Turnstile está activa y este formulario no lo
+  envía. Antes de publicar, desactivar Turnstile para `/api/leads` o integrar el widget con su
+  site key.
 
 ## Variables de entorno
 
@@ -299,12 +333,99 @@ originales sin rótulos, reemplazarlas manteniendo los mismos nombres de archivo
 El mapa usa coordenadas (`-1.281375,-78.645316`) y no el texto "Ismael Pérez Pasmiño", porque
 Google Maps resolvía ese nombre a una calle homónima en Machala.
 
+## Carruseles de obras y clientes (Montebello)
+
+La landing tiene dos carruseles:
+
+- **Obras** (`src/components/sections/Obras.tsx`, después de la galería): 7 fotos de avance con
+  título visible, flechas, dots, contador `1/7`, teclado, swipe y autoplay opcional **apagado por
+  defecto**.
+- **Clientes** (`src/components/sections/Clientes.tsx`, antes de "Desarrolladores"): 9 fotos con
+  leyenda corta y las mismas interacciones, sin autoplay.
+
+Ambos usan el componente compartido `src/components/ui/carrusel-fotos.tsx`. La sección completa se
+oculta si su array queda vacío.
+
+**Dónde se edita:** en `src/config/proyectos.ts`, entrada `montebello`:
+
+```ts
+obras: [
+  { src: `${IMG}/obras/01.jpg`, titulo: 'Llegada de maquinaria' },
+  // …
+],
+clientes: [
+  { src: `${IMG}/clientes/01.jpg`, titulo: 'Firmando su contrato' },
+  // …
+],
+```
+
+- **Agregar una foto:** cópiala en `public/img/montebello/obras/` (o `clientes/`) y agrega
+  `{ src: `${IMG}/obras/08.jpg`, titulo: 'Título visible' }` en la posición deseada. El orden del
+  array es el orden del slider; contador y dots se recalculan solos.
+- **Quitar una foto:** elimina su entrada del array (el archivo puede quedarse en `public/`).
+- **Cambiar título o leyenda:** edita `titulo`; se usa en el overlay y como `alt`. Si el título no
+  describe la imagen, agrega `alt: '…'`.
+- **Mantén los tests:** `src/config/proyectos.test.ts` verifica 7 obras, 9 clientes, el orden de
+  los títulos y que cada archivo exista. Al agregar o quitar fotos, actualiza los conteos
+  esperados en ese test.
+
+## Copy comercial y conversión (Montebello)
+
+Datos cerrados en `src/config/proyectos.ts` (hero, marquesina, SEO, características, FAQ y puntos
+de ubicación):
+
+- **37 lotes** desde **300 m²**, a **$120/m²**, desde **$36.000**.
+- **Entrega: noviembre de 2027** (antes decía enero de 2027). También en el badge del hero, la
+  barra de datos y el SEO.
+- **Financiamiento:** **entrada del 50%** y saldo en **cuotas flexibles según tu capacidad de
+  pago, hasta octubre de 2027**; el remanente se cancela a la firma de la escritura definitiva.
+  Crédito directo, sin intereses. **No usar "precio de entrada":** "entrada" es el pago inicial.
+- **Beneficios:** excelentes vistas, entorno natural, aire puro y vista a la ciudad y a las
+  montañas. **No** mencionar canchas deportivas, parques ni áreas deportivas.
+- `src/data/financiamiento.ts` expone `ENTRADA_PORCENTAJE`, `FECHA_LIMITE_CUOTAS`
+  (`octubre de 2027`), `FECHA_ENTREGA_PROYECTO` (`noviembre de 2027`) y
+  `FECHA_ENTREGA_ESCRITURAS`. La calculadora, la ficha HTML y el anteproyecto usan esas
+  constantes: no repitas las fechas a mano.
+
+### FAQ
+
+`src/components/sections/Faq.tsx` es un acordeón Radix de **10 preguntas** en **dos columnas
+independientes** (1 columna en móvil), con tarjetas de borde suave, numeración, icono `+`/`−`
+animado y apertura animada (`.ps-collapsible`). Al abrir una tarjeta solo se desplaza su columna.
+Las preguntas salen de `proyecto.faq`: edita el config, no el componente.
+
+`src/config/proyectos.test.ts` falla si reaparecen "40 lotes", "200 m²", "$45.000", "enero 2027",
+"canchas", "parques", "áreas deportivas", "precio de entrada", o si faltan 37 lotes, 300 m²,
+$120/m², $36.000, noviembre 2027, octubre 2027 y las empresas.
+
+### Formulario y privacidad
+
+`src/components/LeadForm.tsx` es una tarjeta blanca con sombra, labels con icono, foco en verde,
+botón grande y estados de éxito/error. El checkbox de consentimiento es obligatorio y enlaza a
+`/politica-de-privacidad` (`src/routes/politica-de-privacidad.tsx`, contenido LOPDP). El footer
+también enlaza la política. El navbar de esa ruta cambia a fondo blanco para mantener contraste.
+
+### Empresas desarrolladoras
+
+La franja **"Desarrollado por"** de `src/components/sections/Desarrolladores.tsx` usa
+`proyecto.empresas`. Los nombres se tomaron de la sección "Empresas Desarrolladoras" del sitio
+anterior (`/tmp/old.html`):
+
+- **Blis Corp** — desarrollo y estructuración inmobiliaria (el sitio anterior dice
+  "Blis Corp SAC").
+- **Licta Inmobiliaria** — desarrollo de urbanizaciones; nace en Latacunga en 2016.
+- **Altic Proyectos Inmobiliarios** — proyectos inmobiliarios; aparece junto a Franklin Licta y
+  Jorge Ramos.
+
+No hay logos oficiales de esas empresas, así que cada tarjeta usa un monograma con iniciales. El
+tipo `Proyecto` ya admite `empresas[].logo` y `empresas[].web` para cuando existan.
+
 ## Verificación
 
 ```bash
 npm install
 npm run build   # Vite + Nitro + tsc --noEmit
-npm run test    # 11 tests: 5 de proyectos + 6 de lotes/masterplan
+npm run test    # Vitest: copy/FAQ, carruseles, lotes/masterplan, planos y cronología
 npm run lint
 ```
 
@@ -314,6 +435,13 @@ Comprobado en local:
 - `npm run preview` responde 200 y renderiza el HTML con los textos de Montebello, sin rastros
   de Almería.
 - Formulario probado contra un mock local: payload exacto y pantalla de éxito.
+- Formulario rediseñado comprobado en navegador: consentimiento obligatorio, foco visible, error
+  elegante y fallback de WhatsApp cuando la API responde con error.
+- FAQ comprobado en navegador: 2 columnas a 1440 px, 1 columna a 390 px, apertura animada y sin
+  estiramiento de la tarjeta vecina.
+- `/politica-de-privacidad` responde 200, está enlazada desde el checkbox y el footer, y el navbar
+  cambia a fondo claro en esa ruta.
+- Capturas de la verificación: `preview-faq.jpg` y `preview-formulario.jpg`.
 - Fallback probado con HTTP 500: muestra el error y el enlace de WhatsApp con nombre, proyecto
   y teléfono.
 - Override de Supabase probado con un mock de PostgREST: cambia nombre, descripción, hero y
@@ -332,19 +460,96 @@ Comprobado en local:
    `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` en Coolify.
 3. **DNS y Coolify**: apuntar `montebello.ec` y `www` al VPS, crear la app, fijar
    `VITE_PROYECTO=montebello`, construir la imagen y emitir SSL.
-4. **Probar el endpoint real** `https://blis-corp.com/api/leads` con un lead de prueba controlado
-   y confirmar que llega al CRM/WhatsApp del equipo.
-5. **Unificar el copy comercial con el plano real**: el masterplan ya muestra 37 lotes y
-   `$120/m²`, pero `src/config/proyectos.ts` (hero, marquesina, SEO y FAQ) todavía habla de
-   "40 lotes", "desde 200 m²" y "desde $45.000". Confirmar con el cliente y actualizar el config
-   cuando estén aprobados los textos. Agregar aviso de privacidad y consentimiento en el
-   formulario.
+4. **Probar el endpoint real** `https://blis-corp.com/api/leads` con un lead de prueba controlado.
+   En la prueba local respondió **400**: la ruta exige `cf_turnstile_response` cuando la
+   protección Turnstile está activa y el formulario no lo envía. Desactivar Turnstile para
+   `/api/leads` o integrar el widget con su site key, y confirmar que llega al CRM/WhatsApp.
+5. **Empresas desarrolladoras:** confirmar la razón social en Ecuador de "Blis Corp" (el sitio
+   anterior dice "Blis Corp SAC"), el rol formal de Licta Inmobiliaria y Altic Proyectos
+   Inmobiliarios, y conseguir logos oficiales para reemplazar los monogramas.
 6. **Derechos de imágenes**: las fotos provienen del sitio anterior; confirmar autorización de uso.
 7. **Actualizar** `manifest.webmanifest`, `sitemap.xml`, `robots.txt` y `sw.js` si cambia el
    dominio o la marca.
 8. **Opcional**: píxel de Meta (`VITE_META_PIXEL_ID`), analítica y eventos de conversión.
+9. **Registrar el consentimiento en el CRM:** el checkbox bloquea el envío, pero `LeadData` no
+   incluye un campo de consentimiento ni la API lo persiste. Agregar `consentimiento: true` y su
+   fecha al payload (y al CRM) cuando se defina el requisito legal.
 
 ## Estado del repo
 
 - No se desplegó ni se hizo `git push`.
 - La rama local es `master`; no se creó commit.
+
+## Visor 360, mapa y panel del lote (2026-12-08)
+
+Trabajo de usabilidad y marca sobre Montebello. No se hizo push ni deploy.
+
+### Visor 360 (`PanoViewer.tsx` / `Recorrido360.tsx`)
+
+- **Sin autorrotación:** se eliminó `AutorotatePlugin` del visor y del `package.json`
+  (`@photo-sphere-viewer/autorotate-plugin`). También se fijó `mousemove: false` para que la
+  panorámica solo se mueva al arrastrar o con los controles; `touchmoveTwoFingers` sigue activo.
+- **Badge neón:** arriba a la izquierda del visor se muestra `360° · arrastra para explorar`
+  (clase `.badge-360` en `src/styles.css`) con borde y glow lima, pulso suave de 3.4 s y
+  `role="note"`. Respeta `prefers-reduced-motion`.
+- **Respaldo intacto:** si `getContext('webgl')` falla, se muestra la imagen panorámica con el
+  aviso "Vista panorámica (tu navegador no soporta 360 interactivo)"; el badge se mantiene.
+
+### Mapa de Google (`src/components/MapaGoogle.tsx`)
+
+Componente compartido por la sección **Ubicación** y el mapa del footer.
+
+- **Zoom en desktop:** botones `+` / `−` superpuestos arriba a la derecha (visibles desde `sm`),
+  con `aria-label`, `disabled` en los límites (4–19) y `role="status"` que anuncia el nivel.
+  Cambian el parámetro `z` del iframe (el embed se recarga).
+- **Móvil sin secuestro del scroll:** el iframe arranca con `pointer-events: none` y un overlay
+  "Toca para mover el mapa"; al tocarlo se habilita el arrastre y aparece "Bloquear mapa" para
+  devolver el scroll. La URL usa `gestureHandling=cooperative`.
+- **Cómo llegar** se mantiene como botón `maps/dir/?api=1&destination=...`.
+
+### Panel del lote (`MasterplanMontebello.tsx`)
+
+- Portada con foto del hero, degradado, número grande (`text-6xl`), superficie/bloque y badge de
+  estado.
+- Precio destacado en tarjeta verde con `formatoMoneda`, detalle `m² × $120/m²`.
+- Tarjetas `DatoLote`: superficie, precio por m², bloque y estado; aviso "Listo para separar" o
+  "Lote no disponible".
+- CTA de WhatsApp con icono, hover con elevación y escala del icono.
+- Apertura `ps-panel` slide/fade de 0.45 s y overlay `bg-verde-oscuro/55 backdrop-blur-md`
+  (`overlayClassName` nuevo en `SheetContent`).
+- Accesibilidad: `SheetTitle`/`SheetDescription` de Radix, cierre con X/Escape, foco atrapado y
+  `?lote=N` sigue abriendo/cerrando el lote (`useLoteSeleccionado`).
+
+### Logos (`public/img/montebello/logos/`)
+
+Descargados desde el enlace compartido `https://blis-corp.com/c/6iWboKq` (API
+`/api/cloud/public/.../files/<id>/stream`):
+
+| Archivo | Uso |
+|---|---|
+| `logo-principal.png` | Fondos claros: navbar con scroll. |
+| `logo-principal-fondo-oscuro.png` | Fondos oscuros: navbar sobre hero/menú y footer. |
+| `logo-contenedor.png` | Base del favicon e iconos PWA. |
+| `logo-verde.png`, `logo-azul.png`, `logo-negro.png`, `logo-alternativo.png` | Variantes de marca disponibles. |
+
+- `Proyecto` admite `logoClaro` y `logoPrincipal`; `assets.logos.blanco/verde` los usan y caen a
+  `logo` si faltan.
+- Navbar: logo claro sobre el hero y menú móvil; principal al hacer scroll (fondo blanco).
+- Footer: logo claro.
+- `favicon.png` (64), `icon-192.png` e `icon-512.png` se regeneraron desde `logo-contenedor.png`
+  con `sharp` (fondo `#024053` en los PWA). Las rutas no cambiaron, así que `manifest` y `sw.js`
+  siguen válidos.
+
+### Verificación
+
+- `npm run build` ✅ y `npm run typecheck` ✅.
+- `npm run test` ✅ (26 tests al momento de este cambio).
+- Navegador (Playwright local, WebGL SwiftShader):
+  - `/?lote=7`: panel con título "Lote 7 · Bloque 1", WhatsApp `593939011068`, Escape cierra y
+    limpia `?lote`.
+  - Mapa desktop: `z=15 → 16` al pulsar `+`; enlace "Cómo llegar" presente.
+  - Móvil 390 px: iframe con `pointer-events: none` y overlay; al tocar pasa a `auto` y aparece
+    "Bloquear mapa".
+  - Sin WebGL: imagen de respaldo y aviso visibles.
+- Capturas: `preview-360.jpg` (badge neón), `preview-mapa.jpg` (zoom desktop) y
+  `preview-panel-lote.jpg` (panel abierto en `?lote=7`).

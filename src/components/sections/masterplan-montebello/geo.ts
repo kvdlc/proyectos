@@ -9,11 +9,18 @@ export interface LoteGeometria {
   centro: Punto
 }
 
-/** Imagen real del plano que sirve de fondo del SVG interactivo. */
+/**
+ * Imagen base del masterplan: render aéreo limpio, sin números ni rótulos.
+ *
+ * El archivo se genera con sharp desde el original a 1600 px de ancho, calidad
+ * 80 (~300 KB). El viewBox del SVG debe coincidir exactamente con estas
+ * dimensiones; si se reemplaza la imagen, actualiza ancho/alto y vuelve a
+ * calcar los polígonos.
+ */
 export const PLANO = {
-  src: '/img/montebello/masterplan.jpg',
+  src: '/img/montebello/plano-limpio.jpg',
   ancho: 1600,
-  alto: 1108,
+  alto: 1065,
 } as const
 
 const p = (x: number, y: number): Punto => ({ x, y })
@@ -44,98 +51,157 @@ function centroide(puntos: Punto[]): Punto {
 }
 
 /**
- * Polígonos calcados del plano real de Montebello.
+ * Polígonos de los 37 lotes calcados sobre `plano-limpio.jpg` (1600 × 1065).
  *
- * Coordenadas en píxeles de `public/img/montebello/masterplan.jpg`
- * (1600 × 1108), el mismo sistema que el `viewBox` del SVG. Cada vértice se
- * midió sobre la esquina visible del lote en la imagen y se ajustó con la
- * rejilla de 100 px (`masterplan-grid.jpg`); el trazo sigue el borde coloreado
- * de cada lote (los setos quedan entre polígono y polígono).
+ * Método de calibración (diciembre 2026):
+ * 1. La imagen se alineó a ojo con la versión rotulada anterior solo para
+ *    heredar la numeración; las coordenadas NO se copiaron: el re-encuadre y la
+ *    perspectiva cambian entre ambas imágenes.
+ * 2. Con sharp se extrajo la luminancia y se detectó el centro de cada seto
+ *    como mínimo local (L≈30) frente al césped (L≈140), escaneando ventanas de
+ *    ±10 px sobre una rejilla de 25 px. Las líneas horizontales/verticales se
+ *    ajustaron por mínimos cuadrados con recorte de outliers (residual mediano
+ *    < 1 px).
+ * 3. Las esquinas exteriores (calles, rotondas, bosque) se trazaron sobre
+ *    recortes 2–5× con rejilla de 10–25 px y se validaron con contornos
+ *    superpuestos. Los bordes curvos (rotondas de los lotes 7, 14 y 21, y el
+ *    bay de los lotes 35–37) llevan vértices extra.
+ * 4. Desviación estimada contra el seto: mediana ≈ 2 px y p90 ≈ 6,5 px sobre
+ *    1600 px de ancho (<0,4 %). En los tramos curvos de calle puede llegar a
+ *    ~10 px porque el relleno debe seguir el cordón, no el seto.
  *
- * Estas formas son hotspots transparentes: la imagen es el plano visible y
- * los polígonos solo muestran contorno en hover, foco, selección o `?debug=1`.
- * La numeración suelta de la esquina del plano es una etiqueta gráfica, no un
- * lote: el conjunto comercial es un solo bloque con los lotes 1–37.
+ * Los polígonos son hotspots clicables y además pintan el estado: rojo
+ * translúcido si el lote está vendido y verde translúcido si está disponible.
+ * No se debe rotular el "38": no existe; la etiqueta de la imagen vieja era
+ * gráfica.
  */
 export const FORMAS_LOTES: Record<number, Punto[]> = {
-  // Bloque 1 · izquierda
-  1: [p(248, 429), p(232, 559), p(128, 558), p(146, 434)],
-  2: [p(349, 430), p(355, 459), p(342, 561), p(242, 559), p(261, 428), p(334, 424)],
-  3: [p(342, 575), p(335, 633), p(119, 630), p(127, 571)],
-  4: [p(334, 646), p(326, 709), p(108, 705), p(118, 643)],
-  5: [p(325, 722), p(316, 787), p(97, 784), p(105, 718)],
-  6: [p(317, 798), p(312, 852), p(302, 867), p(83, 863), p(95, 794)],
-  7: [p(295, 881), p(274, 964), p(128, 965), p(74, 958), p(84, 881)],
-
-  // Bloque 2 · centro
-  8: [p(539, 413), p(533, 540), p(432, 541), p(439, 450), p(447, 431), p(477, 415)],
-  9: [p(650, 406), p(645, 543), p(539, 541), p(549, 412)],
-  10: [p(649, 562), p(647, 619), p(642, 621), p(427, 616), p(433, 558), p(647, 556)],
-  11: [p(647, 630), p(641, 699), p(433, 694), p(420, 687), p(423, 635), p(431, 627)],
-  12: [p(638, 705), p(634, 771), p(410, 767), p(417, 703)],
-  13: [p(403, 849), p(412, 781), p(641, 771), p(641, 831), p(633, 853)],
-  14: [p(407, 862), p(633, 860), p(638, 940), p(434, 955)],
-  15: [p(761, 393), p(760, 524), p(656, 524), p(661, 405)],
-  16: [p(858, 383), p(869, 404), p(869, 525), p(768, 525), p(771, 391), p(839, 380)],
-  17: [p(655, 536), p(870, 535), p(872, 595), p(657, 597)],
-  18: [p(869, 610), p(869, 675), p(650, 672), p(654, 610)],
-  19: [p(650, 683), p(869, 684), p(872, 748), p(650, 747)],
+  1: [
+    p(187, 300), p(257, 294), p(245, 438), p(160, 437),
+  ],
+  2: [
+    p(257, 294), p(360, 286), p(350, 439), p(245, 438),
+  ],
+  3: [
+    p(160, 437), p(350, 439), p(340, 512), p(145, 510),
+  ],
+  4: [
+    p(145, 510), p(340, 512), p(333, 588), p(130, 588),
+  ],
+  5: [
+    p(130, 588), p(333, 588), p(326, 664), p(115, 664),
+  ],
+  6: [
+    p(115, 664), p(326, 664), p(330, 695), p(326, 720),
+    p(306, 740), p(98, 746),
+  ],
+  7: [
+    p(98, 746), p(306, 740), p(287, 760), p(277, 780),
+    p(273, 800), p(275, 812), p(283, 832), p(250, 834),
+    p(150, 834), p(78, 835),
+  ],
+  8: [
+    p(445, 290), p(552, 278), p(542, 418), p(431, 424),
+  ],
+  9: [
+    p(552, 278), p(663, 267), p(657, 412), p(542, 418),
+  ],
+  10: [
+    p(431, 424), p(646, 413), p(645, 495), p(425, 493),
+  ],
+  11: [
+    p(425, 493), p(645, 495), p(644, 570), p(419, 568),
+  ],
+  12: [
+    p(419, 568), p(644, 570), p(643, 645), p(411, 644),
+  ],
+  13: [
+    p(411, 644), p(643, 645), p(642, 728), p(401, 724),
+  ],
+  14: [
+    p(401, 724), p(652, 728), p(643, 804), p(424, 816),
+    p(436, 802), p(442, 788), p(436, 772), p(423, 757),
+    p(410, 742),
+  ],
+  15: [
+    p(663, 267), p(775, 255), p(778, 406), p(657, 412),
+  ],
+  16: [
+    p(775, 255), p(882, 245), p(874, 401), p(778, 406),
+  ],
+  17: [
+    p(658, 412), p(874, 401), p(872, 478), p(657, 475),
+  ],
+  18: [
+    p(657, 475), p(872, 478), p(871, 551), p(656, 549),
+  ],
+  19: [
+    p(656, 549), p(871, 551), p(871, 628), p(655, 625),
+  ],
   20: [
-    p(876, 767),
-    p(874, 799),
-    p(847, 835),
-    p(662, 832),
-    p(649, 830),
-    p(645, 823),
-    p(647, 768),
-    p(657, 759),
-    p(847, 760),
+    p(655, 625), p(871, 628), p(847, 707), p(653, 705),
   ],
-  21: [p(642, 839), p(837, 842), p(850, 919), p(638, 935)],
-
-  // Bloque 3 · derecha
-  22: [p(1049, 334), p(1055, 475), p(954, 475), p(952, 388), p(958, 363), p(979, 350)],
-  23: [p(1156, 308), p(1170, 475), p(1067, 475), p(1059, 330)],
-  24: [p(956, 488), p(1172, 489), p(1177, 543), p(958, 544)],
-  25: [p(959, 560), p(1182, 560), p(1188, 622), p(1141, 626), p(977, 622), p(959, 612)],
-  26: [p(958, 631), p(965, 627), p(1180, 632), p(1187, 694), p(961, 694)],
-  27: [p(959, 705), p(1184, 707), p(1189, 714), p(1193, 774), p(960, 771)],
-  28: [p(960, 782), p(1195, 785), p(1201, 854), p(999, 855), p(964, 803)],
+  21: [
+    p(650, 705), p(847, 707), p(843, 720), p(841, 740),
+    p(843, 760), p(849, 778), p(858, 790), p(858, 797),
+    p(848, 801), p(780, 794), p(653, 805),
+  ],
+  22: [
+    p(963, 221), p(1062, 199), p(1074, 354), p(941, 350),
+  ],
+  23: [
+    p(1062, 199), p(1177, 179), p(1177, 357), p(1074, 354),
+  ],
+  24: [
+    p(941, 350), p(1176, 357), p(1176, 427), p(940, 424),
+  ],
+  25: [
+    p(940, 424), p(1176, 427), p(1176, 497), p(943, 496),
+  ],
+  26: [
+    p(943, 496), p(1176, 497), p(1176, 575), p(955, 573),
+  ],
+  27: [
+    p(955, 573), p(1176, 575), p(1176, 652), p(1003, 652),
+  ],
+  28: [
+    p(1003, 652), p(1176, 652), p(1175, 741), p(1021, 724),
+  ],
   29: [
-    p(1202, 869),
-    p(1208, 975),
-    p(992, 1001),
-    p(924, 1002),
-    p(923, 953),
-    p(998, 864),
-    p(1184, 864),
+    p(1021, 724), p(1177, 741), p(1170, 844), p(1100, 848),
+    p(1050, 856), p(1002, 855), p(999, 830), p(1006, 780),
+    p(1014, 740), p(1014, 720),
   ],
-  30: [p(1168, 304), p(1309, 270), p(1331, 270), p(1349, 285), p(1358, 352), p(1172, 359)],
-  31: [p(1174, 373), p(1360, 364), p(1369, 423), p(1178, 433)],
-  32: [p(1179, 447), p(1370, 434), p(1381, 499), p(1184, 509)],
-  33: [p(1184, 520), p(1382, 510), p(1392, 577), p(1192, 588)],
-  34: [p(1190, 599), p(1395, 586), p(1405, 653), p(1196, 667)],
+  30: [
+    p(1179, 164), p(1328, 154), p(1345, 172), p(1359, 229),
+    p(1179, 238),
+  ],
+  31: [
+    p(1179, 238), p(1359, 229), p(1365, 302), p(1179, 311),
+  ],
+  32: [
+    p(1179, 311), p(1365, 302), p(1371, 378), p(1179, 387),
+  ],
+  33: [
+    p(1179, 387), p(1371, 378), p(1374, 457), p(1179, 467),
+  ],
+  34: [
+    p(1179, 467), p(1374, 457), p(1369, 537), p(1179, 545),
+  ],
   35: [
-    p(1407, 663),
-    p(1409, 683),
-    p(1404, 700),
-    p(1396, 711),
-    p(1376, 725),
-    p(1356, 730),
-    p(1284, 734),
-    p(1280, 758),
-    p(1203, 764),
-    p(1197, 678),
+    p(1179, 545), p(1369, 537), p(1360, 565), p(1342, 588),
+    p(1325, 600), p(1250, 600), p(1250, 638), p(1179, 638),
   ],
-  36: [p(1353, 742), p(1368, 845), p(1211, 874), p(1204, 775), p(1294, 744)],
+  36: [
+    p(1179, 638), p(1250, 638), p(1250, 600), p(1325, 600),
+    p(1345, 630), p(1372, 650), p(1395, 662), p(1395, 682),
+    p(1350, 728), p(1300, 740), p(1250, 749), p(1179, 749),
+  ],
   37: [
-    p(1516, 807),
-    p(1534, 913),
-    p(1434, 949),
-    p(1266, 975),
-    p(1218, 973),
-    p(1213, 886),
-    p(1374, 812),
+    p(1179, 749), p(1250, 749), p(1300, 740), p(1350, 728),
+    p(1395, 682), p(1435, 668), p(1437, 720), p(1437, 780),
+    p(1430, 808), p(1380, 818), p(1330, 830), p(1280, 842),
+    p(1220, 850), p(1180, 852),
   ],
 }
 

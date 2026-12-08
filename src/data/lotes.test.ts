@@ -52,7 +52,7 @@ describe('catálogo de lotes de Montebello', () => {
 
   it('tiene un polígono calcado dentro de la imagen para cada lote', () => {
     expect(PLANO.ancho).toBe(1600)
-    expect(PLANO.alto).toBe(1108)
+    expect(PLANO.alto).toBe(1065)
 
     for (const lote of lotes) {
       const geometria = geometriaLote(lote.numero)

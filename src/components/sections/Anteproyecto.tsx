@@ -12,7 +12,7 @@ import {
   ClipboardCheck,
 } from 'lucide-react'
 import { assets } from '~/data/assets'
-import { FECHA_ENTREGA_ESCRITURAS } from '~/data/financiamiento'
+import { FECHA_LIMITE_CUOTAS } from '~/data/financiamiento'
 import { VisorPlano } from '~/components/VisorPlano'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
@@ -53,7 +53,7 @@ const pasos = [
   {
     icono: CalendarClock,
     titulo: 'Pagos',
-    texto: `50% de entrada y el saldo restante a la entrega de la escritura (${FECHA_ENTREGA_ESCRITURAS}).`,
+    texto: `Entrada del 50% y saldo en cuotas flexibles hasta ${FECHA_LIMITE_CUOTAS}; el remanente a la firma de la escritura definitiva.`,
   },
   {
     icono: HardHat,
@@ -68,7 +68,8 @@ const pasos = [
   {
     icono: FileCheck2,
     titulo: 'Escritura',
-    texto: `Recibes la escritura individual de tu lote al saldar el 50% restante. Entrega: ${FECHA_ENTREGA_ESCRITURAS}.`,
+    texto:
+      'Recibes la escritura individual de tu lote a la firma de la escritura definitiva, al completar el plan de pago.',
   },
 ]
 

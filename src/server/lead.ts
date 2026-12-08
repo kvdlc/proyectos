@@ -18,7 +18,8 @@ const LEADS_URL =
 export interface LeadData {
   nombre: string
   telefono: string
-  email: string
+  /** Opcional: las landing de campaña piden solo nombre, celular y motivo. */
+  email?: string
   presupuesto: string
   proyecto: string
   mensaje: string
@@ -40,8 +41,7 @@ export const enviarLead = createServerFn({ method: 'POST' })
       throw new Error('Datos inválidos')
     }
 
-    const { nombre, telefono, email, presupuesto, proyecto, mensaje } =
-      dato as Partial<LeadData>
+    const { nombre, telefono, email, presupuesto, proyecto, mensaje } = dato as Partial<LeadData>
 
     if (typeof nombre !== 'string' || nombre.trim().length < 2 || nombre.trim().length > 120) {
       throw new Error('Nombre inválido')
@@ -49,7 +49,11 @@ export const enviarLead = createServerFn({ method: 'POST' })
     if (typeof telefono !== 'string' || !RE_TELEFONO.test(telefono.trim())) {
       throw new Error('Teléfono inválido')
     }
-    if (typeof email !== 'string' || !RE_EMAIL.test(email.trim()) || email.length > 160) {
+    if (email != null && typeof email !== 'string') {
+      throw new Error('Email inválido')
+    }
+    const emailLimpio = typeof email === 'string' ? email.trim() : ''
+    if (emailLimpio && (!RE_EMAIL.test(emailLimpio) || emailLimpio.length > 160)) {
       throw new Error('Email inválido')
     }
     if (typeof proyecto !== 'string' || !/^[a-z0-9-]{2,60}$/.test(proyecto.trim())) {
@@ -65,7 +69,7 @@ export const enviarLead = createServerFn({ method: 'POST' })
     return {
       nombre: nombre.trim(),
       telefono: telefono.trim(),
-      email: email.trim().toLowerCase(),
+      email: emailLimpio.toLowerCase(),
       presupuesto: (presupuesto ?? '').trim(),
       proyecto: proyecto.trim(),
       mensaje: (mensaje ?? '').trim(),

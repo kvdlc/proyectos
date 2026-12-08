@@ -1,17 +1,18 @@
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 import { assets } from '~/data/assets'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { sitio, urlWhatsapp, mensajeVisita } from '~/data/site'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { LeadForm } from '~/components/LeadForm'
+import { MapaGoogle } from '~/components/MapaGoogle'
 import { Reveal, Stagger, StaggerItem } from '~/components/ui/reveal'
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 
 export function FooterContacto() {
   const proyecto = getProyectoActivo()
   const redes = sitio.redes
-  const consulta = encodeURIComponent(sitio.mapaQuery)
 
   return (
     <footer id="contacto" className="relative overflow-hidden bg-verde text-arena">
@@ -24,13 +25,13 @@ export function FooterContacto() {
         aria-hidden="true"
       />
       <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 lg:px-8">
-        <Reveal className="grid gap-12 lg:grid-cols-[1.1fr_1fr_0.9fr]">
+        <Reveal className="grid gap-12 lg:grid-cols-[1fr_1.15fr_0.9fr]">
           <div>
             <img
               src={assets.logos.blanco}
               alt={`Logo ${sitio.nombre}`}
-              className="h-24 w-auto rounded-2xl bg-blanco object-contain p-1"
-              width={96}
+              className="h-24 w-auto max-w-[220px] object-contain drop-shadow-[0_4px_18px_rgba(0,0,0,0.35)]"
+              width={128}
               height={96}
             />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-arena">
@@ -122,16 +123,12 @@ export function FooterContacto() {
             <Badge variant="oro" className="mt-3">
               {proyecto.estatus ?? 'Proyecto disponible'}
             </Badge>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-arena/30">
-              <iframe
-                title={`Mapa de ${sitio.nombre}`}
-                src={`https://www.google.com/maps?q=${consulta}&z=15&output=embed`}
-                className="h-56 w-full border-0"
-                loading="lazy"
-                allowFullScreen
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
+            <MapaGoogle
+              consulta={sitio.mapaQuery}
+              titulo={`Mapa de ${sitio.nombre}`}
+              className="mt-4 h-56 w-full rounded-2xl border border-arena/30"
+              controlesZoom={false}
+            />
             <p className="mt-2 text-xs text-arena/60">
               Mapa interactivo · requiere conexión a internet.
             </p>
@@ -144,10 +141,27 @@ export function FooterContacto() {
           <p>
             © {new Date().getFullYear()} {sitio.nombre}. Todos los derechos reservados.
           </p>
-          <p>
-            {sitio.direccion.split(',').slice(-3, -1).join(', ')} ·{' '}
-            <span className="text-oro">{sitio.telefonoMostrar}</span>
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+            <Link to="/timeline" className="transition-colors hover:text-oro hover:underline">
+              Línea de tiempo
+            </Link>
+            <span aria-hidden="true" className="text-arena/30">
+              ·
+            </span>
+            <a
+              href="/politica-de-privacidad"
+              className="transition-colors hover:text-oro hover:underline"
+            >
+              Política de privacidad
+            </a>
+            <span aria-hidden="true" className="text-arena/30">
+              ·
+            </span>
+            <p>
+              {sitio.direccion.split(',').slice(-3, -1).join(', ')} ·{' '}
+              <span className="text-oro">{sitio.telefonoMostrar}</span>
+            </p>
+          </div>
         </div>
       </div>
     </footer>

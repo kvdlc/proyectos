@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useRouterState } from '@tanstack/react-router'
 import { ChevronRight, Menu, X, Phone } from 'lucide-react'
 import { assets } from '~/data/assets'
 import { lotes } from '~/data/lotes'
@@ -35,6 +36,15 @@ export function Navbar() {
   const [progreso, setProgreso] = useState(0)
   const [activo, setActivo] = useState('')
   const enlaces = construirEnlaces()
+  // En rutas secundarias (p. ej. la política de privacidad) los enlaces del menú
+  // deben volver al inicio antes de saltar al ancla.
+  const enInicio = useRouterState({ select: (estado) => estado.location.pathname === '/' })
+  const prefijo = enInicio ? '' : '/'
+  // Fondo oscuro (hero o menú móvil) → logo claro. Fondo claro (navbar sobre
+  // una página interna o con scroll) → logo principal oscuro.
+  const sobreHero = enInicio && !scrolled && !menuAbierto
+  // El menú móvil abre un overlay oscuro: el logo debe seguir en su variante clara.
+  const logo = menuAbierto || sobreHero ? assets.logos.blanco : assets.logos.verde
 
   useEffect(() => {
     const onScroll = () => {
@@ -80,9 +90,9 @@ export function Navbar() {
         'fixed inset-x-0 top-0 z-40 transition-all duration-300',
         menuAbierto
           ? 'bg-verde-oscuro'
-          : scrolled
-            ? 'border-b border-oro/30 bg-blanco/85 shadow-lg shadow-verde-oscuro/5 backdrop-blur-xl'
-            : 'border-b border-blanco/10 bg-gradient-to-b from-verde-oscuro/60 to-transparent',
+          : sobreHero
+            ? 'border-b border-blanco/10 bg-gradient-to-b from-verde-oscuro/60 to-transparent'
+            : 'border-b border-oro/30 bg-blanco/85 shadow-lg shadow-verde-oscuro/5 backdrop-blur-xl',
       )}
     >
       <div className="absolute inset-x-0 top-0 h-0.5 bg-oro/20" aria-hidden="true">
@@ -93,12 +103,16 @@ export function Navbar() {
       </div>
 
       <div className="relative mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="#inicio" className="flex items-center gap-2" onClick={() => setMenuAbierto(false)}>
+        <a
+          href={`${prefijo}#inicio`}
+          className="flex items-center gap-2"
+          onClick={() => setMenuAbierto(false)}
+        >
           <img
-            src={assets.logos.blanco}
+            src={logo}
             alt={`${sitio.nombre} — logo`}
-            className="h-14 w-auto rounded-full bg-blanco object-contain p-0.5"
-            width={56}
+            className="h-12 w-auto object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.25)] transition-opacity duration-300 sm:h-14"
+            width={75}
             height={56}
           />
         </a>
@@ -109,14 +123,14 @@ export function Navbar() {
             return (
               <a
                 key={enlace.href}
-                href={enlace.href}
+                href={`${prefijo}${enlace.href}`}
                 className={cn(
                   'relative rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   esActivo
                     ? 'text-oro'
-                    : scrolled
-                      ? 'text-carbono/80 hover:text-oro'
-                      : 'text-blanco/90 hover:text-oro',
+                    : sobreHero
+                      ? 'text-blanco/90 hover:text-oro'
+                      : 'text-carbono/80 hover:text-oro',
                   esActivo &&
                     'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-oro after:content-[""]',
                 )}
@@ -130,7 +144,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <Button
             asChild
-            variant={scrolled ? 'primario' : 'outlineBlanco'}
+            variant={sobreHero ? 'outlineBlanco' : 'primario'}
             size="sm"
             className="h-10 rounded-full px-4"
           >
@@ -145,7 +159,7 @@ export function Navbar() {
           type="button"
           className={cn(
             'rounded-lg p-2 transition-colors lg:hidden',
-            menuAbierto ? 'text-blanco' : scrolled ? 'text-verde' : 'text-blanco',
+            menuAbierto ? 'text-blanco' : sobreHero ? 'text-blanco' : 'text-verde',
           )}
           onClick={() => setMenuAbierto((v) => !v)}
           aria-label={menuAbierto ? 'Cerrar menú' : 'Abrir menú'}
@@ -169,7 +183,7 @@ export function Navbar() {
               return (
                 <a
                   key={enlace.href}
-                  href={enlace.href}
+                  href={`${prefijo}${enlace.href}`}
                   onClick={() => setMenuAbierto(false)}
                   style={{ transitionDelay: `${i * 30}ms` }}
                   className={cn(

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useSearch } from '@tanstack/react-router'
-import { MapPinned, Ruler } from 'lucide-react'
+import { BadgeCheck, Layers, MapPinned, Ruler, Tag } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { assets } from '~/data/assets'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { buscarLote, lotes, lotesDisponibles, PRECIO_M2, totalLotes } from '~/data/lotes'
 import { useLoteSeleccionado } from '~/hooks/useLoteSeleccionado'
@@ -26,6 +28,12 @@ interface MasterplanSvgProps {
   onHover: (numero: number | undefined) => void
 }
 
+const RELLENO_LOTE = {
+  Vendido: 'rgba(220, 38, 38, 0.45)',
+  Disponible: 'rgba(136, 194, 38, 0.35)',
+  Reservado: 'rgba(245, 158, 11, 0.38)',
+} as const
+
 function MasterplanSvg({
   loteSeleccionado,
   loteHover,
@@ -46,10 +54,10 @@ function MasterplanSvg({
     >
       <title id="masterplan-mb-titulo">{`Masterplan de ${nombre}`}</title>
       <desc id="masterplan-mb-desc">
-        {`Plano real de lotización con ${totalLotes} lotes. Cada lote es un botón: al activarlo se abre su ficha con superficie, precio y contacto por WhatsApp.`}
+        {`Plano aéreo con ${totalLotes} lotes. Los vendidos se pintan en rojo translúcido y los disponibles en verde. Cada lote es un botón: al activarlo se abre su ficha con superficie, precio y contacto por WhatsApp.`}
       </desc>
 
-      {/* Fondo: la imagen real del plano. Los polígonos solo son hotspots. */}
+      {/* Fondo limpio: render aéreo sin números. Los polígonos pintan el estado. */}
       <image
         href={PLANO.src}
         x={0}
@@ -70,6 +78,7 @@ function MasterplanSvg({
         const resaltado = activo || hover || foco
         const puntos = aCadena(geometria.puntos)
         const { centro } = geometria
+        const disponible = lote.estado === 'Disponible'
 
         return (
           <g
@@ -93,35 +102,96 @@ function MasterplanSvg({
           >
             <polygon
               points={puntos}
-              fill="transparent"
-              stroke={debug ? '#00e5ff' : resaltado ? (activo ? '#f5c542' : '#ffffff') : 'transparent'}
-              strokeWidth={debug ? 2 : activo ? 4.5 : 3}
+              fill={RELLENO_LOTE[lote.estado]}
+              stroke={
+                debug
+                  ? '#00e5ff'
+                  : activo
+                    ? '#f5c542'
+                    : resaltado
+                      ? '#ffffff'
+                      : 'rgba(255,255,255,0.04)'
+              }
+              strokeWidth={debug ? 1.6 : activo ? 4.5 : resaltado ? 3 : 0.6}
               strokeLinejoin="round"
-              className="transition-[stroke,stroke-width] duration-150"
+              className="transition-[stroke,stroke-width,fill] duration-150"
               style={{
                 filter:
-                  resaltado && !debug
-                    ? 'drop-shadow(0 0 3px rgba(3, 21, 10, 0.9))'
+                  activo && !debug
+                    ? 'drop-shadow(0 0 4px rgba(245, 197, 66, 0.9))'
                     : undefined,
               }}
             />
 
             {debug && (
+              <g pointerEvents="none">
+                {geometria.puntos.map((punto, indice) => (
+                  <circle
+                    key={indice}
+                    cx={punto.x}
+                    cy={punto.y}
+                    r={2.8}
+                    fill="#ff2d95"
+                    stroke="#03150a"
+                    strokeWidth={0.8}
+                  />
+                ))}
+              </g>
+            )}
+
+            <g pointerEvents="none">
               <text
                 x={centro.x}
-                y={centro.y + 6}
+                y={centro.y + 8}
                 textAnchor="middle"
-                className="pointer-events-none font-display"
+                className="font-display"
                 style={{
-                  fontSize: 24,
+                  fontSize: 28,
                   fontWeight: 800,
-                  fill: '#00e5ff',
-                  stroke: '#03150a',
-                  strokeWidth: 5,
+                  fill: activo ? '#ffe08a' : '#ffffff',
+                  stroke: activo ? '#3a2a00' : '#03150a',
+                  strokeWidth: 6,
+                  strokeLinejoin: 'round',
                   paintOrder: 'stroke',
+                  letterSpacing: -0.5,
                 }}
               >
                 {lote.numero}
+              </text>
+              <text
+                x={centro.x}
+                y={centro.y + 26}
+                textAnchor="middle"
+                style={{
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  fill: 'rgba(255,255,255,0.95)',
+                  stroke: '#03150a',
+                  strokeWidth: 4,
+                  strokeLinejoin: 'round',
+                  paintOrder: 'stroke',
+                }}
+              >
+                {lote.area} m²
+              </text>
+            </g>
+
+            {debug && (
+              <text
+                x={centro.x}
+                y={centro.y + 44}
+                textAnchor="middle"
+                pointerEvents="none"
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  fill: disponible ? '#d9ff5c' : '#ffb3b3',
+                  stroke: '#03150a',
+                  strokeWidth: 3.5,
+                  paintOrder: 'stroke',
+                }}
+              >
+                {lote.numero === loteSeleccionado ? 'SELECCIONADO' : lote.estado}
               </text>
             )}
           </g>
@@ -136,23 +206,54 @@ function Leyenda() {
     <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-carbono/70">
       <li className="flex items-center gap-2">
         <span
-          className="size-4 rounded-[4px] border border-verde-oscuro/15 bg-lima"
+          className="size-4 rounded-[4px] border border-lima-oscuro/40"
+          style={{ backgroundColor: 'rgba(136, 194, 38, 0.35)' }}
           aria-hidden="true"
         />
         Disponible
       </li>
       <li className="flex items-center gap-2">
         <span
-          className="size-4 rounded-[4px] border border-verde-oscuro/15 bg-vendido"
-          style={{
-            backgroundImage:
-              'repeating-linear-gradient(45deg, rgba(255,255,255,0.38) 0 2px, transparent 2px 5px)',
-          }}
+          className="size-4 rounded-[4px] border border-vendido-oscuro/40"
+          style={{ backgroundColor: 'rgba(220, 38, 38, 0.45)' }}
           aria-hidden="true"
         />
         Vendido
       </li>
+      <li className="text-xs text-carbono/45">Números y m² calculados sobre el plano</li>
     </ul>
+  )
+}
+
+function DatoLote({
+  icono: Icono,
+  etiqueta,
+  valor,
+  acento,
+}: {
+  icono: LucideIcon
+  etiqueta: string
+  valor: string
+  acento?: string
+}) {
+  return (
+    <div className="rounded-2xl border border-arena/70 bg-blanco/85 p-3.5 shadow-sm shadow-verde-oscuro/5">
+      <div className="flex items-center gap-2">
+        <span
+          className={cn(
+            'flex size-7 items-center justify-center rounded-lg',
+            acento ?? 'bg-verde/10 text-verde',
+          )}
+          aria-hidden="true"
+        >
+          <Icono className="size-3.5" />
+        </span>
+        <dt className="text-[10px] font-semibold uppercase tracking-wide text-carbono/50">
+          {etiqueta}
+        </dt>
+      </div>
+      <dd className="mt-1.5 font-display text-lg font-bold leading-tight text-verde">{valor}</dd>
+    </div>
   )
 }
 
@@ -162,6 +263,7 @@ function PanelLoteMontebello({ numero }: { numero: number }) {
 
   const { nombre, telefonoWa } = getProyectoActivo()
   const disponible = lote.estado === 'Disponible'
+  const reservado = lote.estado === 'Reservado'
   const precio = lote.area * PRECIO_M2
 
   const mensaje = disponible
@@ -169,73 +271,150 @@ function PanelLoteMontebello({ numero }: { numero: number }) {
     : `Hola 👋, me interesa un lote similar al lote ${lote.numero} de ${nombre}. ¿Qué lotes tienen disponibles?`
   const whatsapp = `https://wa.me/${telefonoWa}?text=${encodeURIComponent(mensaje)}`
 
+  const claseEstado = disponible
+    ? 'border-lima-oscuro/40 bg-lima text-verde-oscuro'
+    : reservado
+      ? 'border-reservado/50 bg-reservado text-verde-oscuro'
+      : 'border-vendido-oscuro/40 bg-vendido text-blanco'
+
   return (
-    <SheetContent side="right" className="sm:max-w-md">
-      <SheetHeader className="pr-12">
-        <div className="flex flex-wrap items-center gap-2">
-          <SheetTitle className="text-2xl">Lote {lote.numero}</SheetTitle>
-          <Badge
-            className={
-              disponible
-                ? 'border-lima-oscuro/40 bg-lima text-verde-oscuro'
-                : 'border-vendido-oscuro/40 bg-vendido text-blanco'
-            }
-          >
-            {lote.estado}
-          </Badge>
+    <SheetContent
+      side="right"
+      overlayClassName="bg-verde-oscuro/55 backdrop-blur-md"
+      className="gap-0 overflow-hidden border-l border-oro/25 bg-arena-tenue p-0 sm:max-w-[460px]"
+    >
+      {/* Portada: foto del proyecto, número grande y estado. */}
+      <div className="relative h-44 shrink-0 overflow-hidden bg-verde-oscuro sm:h-52">
+        <img
+          src={assets.hero[0]}
+          alt={`Vista aérea de ${nombre}`}
+          className={cn(
+            'absolute inset-0 h-full w-full object-cover',
+            disponible ? 'opacity-80' : 'opacity-60 grayscale',
+          )}
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-verde-oscuro via-verde-oscuro/55 to-verde-oscuro/10"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-verde-oscuro/80 via-verde-oscuro/20 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-oro via-lima-claro to-oro"
+          aria-hidden="true"
+        />
+
+        <Badge className={cn('absolute right-14 top-4 shadow-lg backdrop-blur', claseEstado)}>
+          {lote.estado}
+        </Badge>
+
+        <div className="absolute bottom-4 left-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-oro">Lote</p>
+          <p className="font-display text-6xl font-extrabold leading-[0.85] tracking-tight text-blanco drop-shadow-[0_2px_14px_rgba(0,0,0,0.55)]">
+            {lote.numero}
+          </p>
         </div>
+
+        <div className="absolute bottom-5 right-5 text-right">
+          <p className="font-display text-lg font-bold text-blanco">{lote.area} m²</p>
+          <p className="text-[11px] uppercase tracking-wide text-arena">Bloque {lote.bloque}</p>
+        </div>
+      </div>
+
+      <SheetHeader className="shrink-0 gap-1 px-6 pb-1 pt-5">
+        <SheetTitle className="text-2xl">
+          Lote {lote.numero}{' '}
+          <span className="text-base font-medium text-carbono/45">· Bloque {lote.bloque}</span>
+        </SheetTitle>
         <SheetDescription>
-          Bloque {lote.bloque} · {nombre} · {totalLotes} lotes en total
+          {lote.area} m² en {nombre} · {totalLotes} lotes en total
         </SheetDescription>
       </SheetHeader>
 
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pb-8 pt-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 pb-8 pt-4">
+        {/* Precio destacado */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-verde to-verde-oscuro p-5 text-blanco shadow-lg shadow-verde/25 ring-1 ring-inset ring-blanco/10">
+          <div
+            className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-oro/25 blur-2xl"
+            aria-hidden="true"
+          />
+          <div className="relative">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-oro">
+                Precio del lote
+              </p>
+              <span className="inline-flex items-center gap-1 rounded-full bg-blanco/10 px-2.5 py-1 text-[10px] font-medium text-arena">
+                <BadgeCheck className="size-3 text-oro" aria-hidden="true" />
+                Precio referencial
+              </span>
+            </div>
+            <p className="mt-1.5 font-display text-4xl font-extrabold tracking-tight text-oro">
+              {formatoMoneda(precio)}
+            </p>
+            <p className="mt-1 text-xs text-arena">
+              {lote.area} m² × {formatoMoneda(PRECIO_M2)}/m²
+            </p>
+          </div>
+        </div>
+
+        {/* Detalles en tarjetas */}
+        <dl className="grid grid-cols-2 gap-3">
+          <DatoLote icono={Ruler} etiqueta="Superficie" valor={`${lote.area} m²`} />
+          <DatoLote icono={Tag} etiqueta="Precio por m²" valor={formatoMoneda(PRECIO_M2)} />
+          <DatoLote icono={Layers} etiqueta="Bloque" valor={String(lote.bloque)} />
+          <DatoLote
+            icono={BadgeCheck}
+            etiqueta="Estado"
+            valor={lote.estado}
+            acento={
+              disponible
+                ? 'bg-lima/20 text-lima-oscuro'
+                : reservado
+                  ? 'bg-reservado/20 text-reservado'
+                  : 'bg-vendido/10 text-vendido'
+            }
+          />
+        </dl>
+
         <div
           className={cn(
-            'rounded-xl border p-4 text-sm',
+            'flex gap-3 rounded-2xl border p-4 text-sm',
             disponible
               ? 'border-lima-oscuro/30 bg-lima/10 text-verde-oscuro'
               : 'border-vendido/25 bg-vendido/10 text-carbono/75',
           )}
         >
-          <p className="font-display font-bold">
-            {disponible ? 'Lote disponible' : 'Lote vendido'}
-          </p>
-          <p className="mt-1 text-xs">
-            {disponible
-              ? 'Puedes separarlo con el equipo comercial y coordinar una visita al proyecto.'
-              : 'Este lote ya no está en venta. Te ayudamos a encontrar una alternativa disponible.'}
-          </p>
+          <span
+            className={cn(
+              'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full',
+              disponible ? 'bg-lima text-verde-oscuro' : 'bg-vendido/15 text-vendido',
+            )}
+            aria-hidden="true"
+          >
+            <BadgeCheck className="size-4" />
+          </span>
+          <div>
+            <p className="font-display font-bold">
+              {disponible ? 'Listo para separar' : 'Lote no disponible'}
+            </p>
+            <p className="mt-0.5 text-xs leading-relaxed">
+              {disponible
+                ? 'Puedes separarlo con el equipo comercial y coordinar una visita al proyecto.'
+                : 'Este lote ya no está en venta. Te ayudamos a encontrar una alternativa disponible.'}
+            </p>
+          </div>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-arena/60 bg-blanco p-3">
-            <dt className="text-[11px] font-semibold uppercase tracking-wide text-carbono/50">
-              Superficie
-            </dt>
-            <dd className="mt-1 font-display text-xl font-bold text-verde">{lote.area} m²</dd>
-          </div>
-          <div className="rounded-xl border border-arena/60 bg-blanco p-3">
-            <dt className="text-[11px] font-semibold uppercase tracking-wide text-carbono/50">
-              Precio por m²
-            </dt>
-            <dd className="mt-1 font-display text-xl font-bold text-verde">
-              {formatoMoneda(PRECIO_M2)}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="rounded-2xl bg-verde p-5 text-blanco">
-          <p className="text-xs uppercase tracking-wide text-arena">Precio del lote</p>
-          <p className="mt-1 font-display text-3xl font-bold text-oro">{formatoMoneda(precio)}</p>
-          <p className="mt-1 text-xs text-arena">
-            Calculado: {lote.area} m² × {formatoMoneda(PRECIO_M2)}/m²
-          </p>
-        </div>
-
-        <Button asChild variant="wa" size="lg" className="w-full">
+        <Button
+          asChild
+          variant="wa"
+          size="lg"
+          className="group w-full rounded-2xl shadow-lg shadow-wa/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-wa/40"
+        >
           <a href={whatsapp} target="_blank" rel="noopener noreferrer">
-            <WhatsAppIcon className="size-5" />
+            <WhatsAppIcon className="size-5 transition-transform duration-300 group-hover:scale-110" />
             {disponible ? 'Consultar este lote por WhatsApp' : 'Consultar lotes disponibles'}
           </a>
         </Button>
@@ -269,8 +448,9 @@ export function MasterplanMontebello() {
           </Badge>
           <h2 className="titulo-seccion texto-balanceado text-verde">Elige tu lote en {nombre}</h2>
           <p className="mt-4 text-lg leading-relaxed text-carbono/70">
-            Toca cualquier lote del plano para ver su superficie, el precio calculado y contactar al
-            equipo comercial. Las áreas verdes no se comercializan.
+            Cada lote está pintado según su estado: verde si está disponible y rojo translúcido si
+            ya se vendió. Toca cualquiera para ver su superficie, el precio calculado y contactar
+            al equipo comercial. Las áreas verdes no se comercializan.
           </p>
         </div>
 

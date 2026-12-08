@@ -39,21 +39,24 @@ const sheetVariants = cva(
 
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  /** Clases extra para el fondo (por ejemplo, un blur más marcado). */
+  overlayClassName?: string
+}
 
 const SheetContent = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Content>,
   SheetContentProps
->(({ side = 'right', className, children, ...props }, ref) => (
+>(({ side = 'right', className, overlayClassName, children, ...props }, ref) => (
   <SheetPortal>
-    <SheetOverlay />
+    <SheetOverlay className={overlayClassName} />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(sheetVariants({ side }), 'w-full sm:max-w-md', className)}
       {...props}
     >
-      <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-arena-oscura/50 sm:hidden" />
-      <DialogPrimitive.Close className="absolute right-3 top-3 z-10 flex size-9 items-center justify-center rounded-full bg-arena/40 text-carbono/70 transition-colors hover:bg-arena hover:text-carbono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro sm:bg-transparent sm:hover:bg-arena/40">
+      <div className="absolute left-1/2 top-2 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-blanco/60 sm:hidden" />
+      <DialogPrimitive.Close className="absolute right-3 top-3 z-30 flex size-9 items-center justify-center rounded-full bg-blanco/85 text-carbono/80 shadow-sm backdrop-blur transition-colors hover:bg-blanco hover:text-carbono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro">
         <X className="size-4" />
         <span className="sr-only">Cerrar</span>
       </DialogPrimitive.Close>

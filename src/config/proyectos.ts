@@ -40,7 +40,7 @@ export interface CaracteristicaProyecto {
 }
 
 export interface PuntoUbicacion {
-  icono?: 'mercado' | 'escuela' | 'via' | 'servicios' | 'parque'
+  icono?: 'mercado' | 'escuela' | 'via' | 'servicios' | 'parque' | 'vista'
   titulo: string
   texto: string
   minutos?: string
@@ -56,6 +56,15 @@ export interface DocumentoProyecto {
   nombre: string
   resumen: string
   url: string
+}
+
+export interface FotoCarrusel {
+  /** Ruta pública de la imagen. */
+  src: string
+  /** Título o leyenda visible sobre la foto; también se usa como texto alternativo. */
+  titulo: string
+  /** Texto alternativo opcional cuando el título no describe bien la imagen. */
+  alt?: string
 }
 
 export interface PanoramicaProyecto {
@@ -85,8 +94,12 @@ export interface Proyecto {
   /** WhatsApp en formato internacional sin "+" ni espacios: 5939XXXXXXXX. */
   telefonoWa: string
   colores: ColoresProyecto
-  /** Ruta pública del logo (idealmente cuadrado o con fondo transparente). */
+  /** Ruta pública del logo principal (idealmente con fondo transparente). */
   logo: string
+  /** Variante clara/blanca del logo para fondos oscuros. Si falta, se usa `logo`. */
+  logoClaro?: string
+  /** Variante principal (oscura) del logo para fondos claros. Si falta, se usa `logo`. */
+  logoPrincipal?: string
   /** Ruta pública de la imagen principal del hero. */
   hero: string
   /** Rutas públicas de las fotos de galería. */
@@ -138,8 +151,23 @@ export interface Proyecto {
   /** Títulos de las fotos de galería; si faltan se usa un texto genérico. */
   galeriaTitulos?: string[]
 
+  /** Carrusel de avance de obra. El orden del array es el orden del slider. */
+  obras?: FotoCarrusel[]
+  /** Carrusel de clientes. Sin autoplay; cada foto lleva una leyenda corta. */
+  clientes?: FotoCarrusel[]
+
   /** Equipo desarrollador (nombre, rol y foto). */
   desarrolladores?: Array<{ nombre: string; rol: string; foto: string }>
+
+  /** Empresas desarrolladoras del proyecto (franja "Desarrollado por"). */
+  empresas?: Array<{
+    nombre: string
+    rol: string
+    descripcion?: string
+    /** Logo opcional; si falta se usa un monograma con las iniciales. */
+    logo?: string
+    web?: string
+  }>
 
   /** Video del proyecto (URL de embed; se muestra en iframe). */
   video?: string
@@ -167,7 +195,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     dominio: 'montebello.ec',
     titulo: 'Montebello · Lotes en Ambato, Tungurahua',
     descripcion:
-      'Urbanización privada de 37 lotes desde 300 m² en Ambato. Áreas verdes, canchas deportivas, vías adoquinadas y crédito directo sin intereses. Lotes a $120 el m², desde $36.000.',
+      'Urbanización privada de 37 lotes desde 300 m² en Ambato. Excelentes vistas, entorno natural y aire puro, con vista a la ciudad y a las montañas; vías adoquinadas y financiamiento directo sin intereses. Lotes a $120/m², desde $36.000.',
     ubicacion: 'Ismael Pérez Pasmiño, Ambato, Tungurahua, Ecuador',
     // WhatsApp tomado del sitio anterior de Montebello (wa.me/593939011068).
     // El teléfono público que se muestra es 099 5075 828.
@@ -178,7 +206,9 @@ export const PROYECTOS: Record<string, Proyecto> = {
       primario: '#024053',
       secundario: '#88c226',
     },
-    logo: `${IMG}/logo.png`,
+    logo: `${IMG}/logos/logo-principal.png`,
+    logoClaro: `${IMG}/logos/logo-principal-fondo-oscuro.png`,
+    logoPrincipal: `${IMG}/logos/logo-principal.png`,
     hero: `${IMG}/hero.jpg`,
     galeria: [
       `${IMG}/galeria-01.jpg`,
@@ -190,11 +220,11 @@ export const PROYECTOS: Record<string, Proyecto> = {
       `${IMG}/galeria-07.jpg`,
     ],
     seo: {
-      titulo: 'Montebello Ambato Club House · 37 lotes a $120/m² en Ambato',
+      titulo: 'Montebello Ambato Club House · 37 lotes desde 300 m² en Ambato',
       descripcion:
-        '37 lotes desde 300 m² a $120/m² en una urbanización privada de Ambato: áreas verdes, canchas deportivas, vías adoquinadas y crédito directo sin intereses. Agenda tu visita.',
+        '37 lotes desde 300 m² a $120/m² en una urbanización privada de Ambato: excelentes vistas, entorno natural y aire puro, con vista a la ciudad y a las montañas. Entrega en noviembre de 2027. Agenda tu visita.',
       keywords:
-        'lotes ambato, terrenos ambato, montebello ambato, urbanización privada ambato, lotes tungurahua, inversión inmobiliaria ambato, lotes con escritura ambato',
+        'lotes ambato, terrenos ambato, montebello ambato, urbanización privada ambato, lotes tungurahua, lotes con vista ambato, inversión inmobiliaria ambato, lotes con escritura ambato',
       imagen: `${IMG}/og.jpg`,
     },
     estatus: 'En preventa',
@@ -213,27 +243,32 @@ export const PROYECTOS: Record<string, Proyecto> = {
     // en otras ciudades y Google Maps resolvía a Machala.
     mapaQuery: '-1.281375,-78.645316',
 
-    heroBadge: '37 lotes · entrega estimada enero 2027',
+    heroBadge: '37 lotes · entrega noviembre 2027',
     heroTitulo: { superior: 'Tu futuro está en', destacado: 'Montebello' },
     heroSubtitulo:
-      'Una urbanización privada en Ambato con lotes desde 300 m² a $120/m², áreas verdes, canchas deportivas y crédito directo sin intereses.',
-    heroChips: ['Crédito directo sin intereses', 'Vías adoquinadas', 'Escrituras individuales'],
+      'Una urbanización privada en Ambato con lotes desde 300 m² a $120/m², excelentes vistas, entorno natural y aire puro. Entrega en noviembre de 2027.',
+    heroChips: [
+      'Entrada del 50%',
+      'Cuotas hasta octubre 2027',
+      'Vías adoquinadas',
+      'Escrituras individuales',
+    ],
     datosDestacados: [
       { valor: '37', etiqueta: 'lotes en total' },
-      { valor: 'Desde $36.000', etiqueta: 'precio de entrada' },
-      { valor: '300 m²', etiqueta: 'área promedio' },
-      { valor: 'Ene 2027', etiqueta: 'entrega estimada' },
+      { valor: 'Desde $36.000', etiqueta: 'precio por lote' },
+      { valor: 'Desde 300 m²', etiqueta: 'superficie de cada lote' },
+      { valor: 'Nov 2027', etiqueta: 'entrega estimada' },
     ],
     precioDesde: 36000,
     marquesina: [
       '37 lotes',
+      'Desde 300 m²',
       'Desde $36.000',
+      'Entrada del 50%',
+      'Cuotas hasta octubre 2027',
+      'Excelentes vistas',
       'Ambato · Tungurahua',
-      'Crédito directo sin intereses',
-      'Vías adoquinadas',
-      'Áreas verdes y canchas',
-      'Escrituras individuales',
-      'Entrega enero 2027',
+      'Entrega noviembre 2027',
     ],
 
     caracteristicas: [
@@ -248,7 +283,8 @@ export const PROYECTOS: Record<string, Proyecto> = {
       {
         icono: 'privada',
         titulo: 'Urbanización privada',
-        texto: 'Accesos controlados, áreas verdes y un entorno tranquilo dentro de Ambato.',
+        texto:
+          'Accesos controlados, áreas verdes y un entorno natural y tranquilo dentro de Ambato.',
       },
       {
         icono: 'servicios',
@@ -257,13 +293,15 @@ export const PROYECTOS: Record<string, Proyecto> = {
       },
       {
         icono: 'areas',
-        titulo: 'Áreas deportivas y parques',
-        texto: 'Canchas deportivas, parques y jardines para compartir en familia.',
+        titulo: 'Vistas privilegiadas',
+        texto:
+          'Excelentes vistas a la ciudad y a las montañas, en un entorno natural con aire puro.',
       },
       {
         icono: 'credito',
         titulo: 'Crédito directo sin intereses',
-        texto: 'Financiamiento directo con cuotas accesibles, sin bancos ni intermediarios.',
+        texto:
+          'Entrada del 50% y cuotas flexibles según tu capacidad de pago, hasta octubre de 2027. El remanente se cancela a la firma de la escritura definitiva.',
       },
       {
         icono: 'escritura',
@@ -274,10 +312,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
 
     puntos: [
       {
-        icono: 'parque',
-        titulo: 'Sector Ismael Pérez Pasmiño',
-        texto: 'Un sector residencial consolidado, dentro de Ambato y cerca de todo.',
-        minutos: 'Ambato',
+        icono: 'vista',
+        titulo: 'Vistas a la ciudad y las montañas',
+        texto: 'Excelentes vistas, entorno natural y aire puro, a minutos del centro de Ambato.',
+        minutos: 'Entorno natural',
       },
       {
         icono: 'mercado',
@@ -305,20 +343,28 @@ export const PROYECTOS: Record<string, Proyecto> = {
         a: 'Montebello Ambato Club House tiene 37 lotes para primera vivienda, dentro de una urbanización privada en Ambato.',
       },
       {
-        q: '¿Desde qué precio puedo comprar?',
+        q: '¿Cuál es la superficie de los lotes?',
+        a: 'Los lotes parten desde 300 m². Cada uno tiene su área exacta según el plano y el precio se calcula sobre esa superficie.',
+      },
+      {
+        q: '¿Cuánto cuesta un lote?',
         a: 'Los lotes se cotizan a $120 por m²: un lote de 300 m² cuesta $36.000. El precio final depende del área exacta del lote; el equipo comercial te comparte la disponibilidad actualizada.',
       },
       {
-        q: '¿Qué incluye el proyecto?',
-        a: 'Servicios básicos (agua, luz y alcantarillado), vías adoquinadas con aceras y bordillos, áreas verdes, parques, jardines y canchas deportivas.',
+        q: '¿Cómo funciona el financiamiento?',
+        a: 'La entrada es del 50% del valor del lote y el saldo se paga en cuotas flexibles según tu capacidad de pago, hasta octubre de 2027; el remanente se cancela a la firma de la escritura definitiva. Es crédito directo, sin intereses ni intermediarios.',
       },
       {
-        q: '¿Cómo funciona el financiamiento?',
-        a: 'Ofrecemos crédito directo sin intereses, sin bancos ni intermediarios. El plan de pagos se define con el equipo comercial según el lote y la forma de pago.',
+        q: '¿Qué incluye el proyecto?',
+        a: 'Servicios básicos (agua, luz y alcantarillado), vías adoquinadas con aceras y bordillos, áreas verdes y jardines. El gran valor del proyecto es su entorno: excelentes vistas, aire puro y vista a la ciudad y a las montañas.',
       },
       {
         q: '¿Cuándo se entrega el proyecto?',
-        a: 'La entrega estimada de obras es enero de 2027. Las fechas y condiciones exactas se confirman por escrito al momento de la reserva.',
+        a: 'La entrega está prevista para noviembre de 2027. Las fechas y condiciones exactas se confirman por escrito al momento de la reserva.',
+      },
+      {
+        q: '¿Los lotes tienen escritura individual?',
+        a: 'Sí. Cada lote se escritura a nombre del comprador a la firma de la escritura definitiva, una vez cumplido el plan de pago acordado.',
       },
       {
         q: '¿Dónde queda Montebello?',
@@ -327,6 +373,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
       {
         q: '¿Puedo visitar el proyecto?',
         a: 'Sí. Agenda una visita por WhatsApp y el equipo comercial te acompaña para recorrer el terreno y resolver tus dudas.',
+      },
+      {
+        q: '¿Cuántos lotes están disponibles?',
+        a: 'Al día de hoy quedan 7 lotes disponibles. La disponibilidad cambia con las reservas, así que el equipo comercial te comparte el estado actualizado al momento de tu consulta.',
       },
     ],
 
@@ -340,18 +390,84 @@ export const PROYECTOS: Record<string, Proyecto> = {
       'Vista general',
     ],
 
+    // Avance de obra: el orden de este array es el orden del carrusel.
+    // Para agregar una foto, cópiala en public/img/montebello/obras/ y suma
+    // su entrada aquí con el título que se muestra sobre la imagen.
+    obras: [
+      { src: `${IMG}/obras/01.jpg`, titulo: 'Llegada de maquinaria' },
+      { src: `${IMG}/obras/02.jpg`, titulo: 'Apertura de vías' },
+      { src: `${IMG}/obras/03.jpg`, titulo: 'Limpieza de terreno' },
+      { src: `${IMG}/obras/04.jpg`, titulo: 'Excavación' },
+      { src: `${IMG}/obras/05.jpg`, titulo: 'Movimiento de tierras' },
+      { src: `${IMG}/obras/06.jpg`, titulo: 'Adecuación terminada' },
+      { src: `${IMG}/obras/07.jpg`, titulo: 'Delimitando linderos' },
+    ],
+
+    // Clientes: misma mecánica, sin autoplay. La leyenda es corta y descriptiva.
+    clientes: [
+      { src: `${IMG}/clientes/01.jpg`, titulo: 'Firmando su contrato' },
+      { src: `${IMG}/clientes/02.jpg`, titulo: 'Bienvenida a Montebello' },
+      { src: `${IMG}/clientes/03.jpg`, titulo: 'Visitando su lote' },
+      { src: `${IMG}/clientes/04.jpg`, titulo: 'Recibiendo su bienvenida' },
+      { src: `${IMG}/clientes/05.jpg`, titulo: 'Entrega de documentos' },
+      { src: `${IMG}/clientes/06.jpg`, titulo: 'Nuevos propietarios' },
+      { src: `${IMG}/clientes/07.jpg`, titulo: 'Familias Montebello' },
+      { src: `${IMG}/clientes/08.jpg`, titulo: 'Firmando su reserva' },
+      { src: `${IMG}/clientes/09.jpg`, titulo: 'Clientes Montebello' },
+    ],
+
     desarrolladores: [
       { nombre: 'Kevin Valdez', rol: 'Desarrollador', foto: `${IMG}/equipo-kevin.jpg` },
       { nombre: 'Franklin Licta', rol: 'Desarrollador', foto: `${IMG}/equipo-franklin.jpg` },
       { nombre: 'Jorge Ramos', rol: 'Desarrollador', foto: `${IMG}/equipo-jorge.jpg` },
     ],
 
+    // Empresas tomadas de la sección "Empresas Desarrolladoras" del sitio anterior
+    // (montebello.ec). No hay logos oficiales disponibles: la franja usa monogramas.
+    // Pendiente: confirmar razón social exacta en Ecuador (el sitio anterior decía
+    // "Blis Corp SAC") y el rol formal de cada empresa en el proyecto.
+    empresas: [
+      {
+        nombre: 'Blis Corp',
+        rol: 'Desarrollo y estructuración inmobiliaria',
+        descripcion:
+          'Desarrollo inmobiliario con enfoque en innovación digital y servicios de acompañamiento legal.',
+      },
+      {
+        nombre: 'Licta Inmobiliaria',
+        rol: 'Desarrollo de urbanizaciones',
+        descripcion:
+          'Desarrolla proyectos de urbanización propios desde 2016, con enfoque en vivienda accesible.',
+      },
+      {
+        nombre: 'Altic Proyectos Inmobiliarios',
+        rol: 'Proyectos inmobiliarios',
+        descripcion:
+          'Equipo de proyectos inmobiliarios que forma parte del desarrollo de Montebello.',
+      },
+    ],
+
     video: 'https://adilo.bigcommand.com/watch/nN1FhNou',
 
     panoramicas: [
-      { id: 'avenida-1', nombre: 'Avenida principal · tramo 1', src: `${IMG}/pano-01.jpg`, marcadores: [] },
-      { id: 'avenida-2', nombre: 'Avenida principal · tramo 2', src: `${IMG}/pano-02.jpg`, marcadores: [] },
-      { id: 'avenida-3', nombre: 'Avenida principal · tramo 3', src: `${IMG}/pano-03.jpg`, marcadores: [] },
+      {
+        id: 'avenida-1',
+        nombre: 'Avenida principal · tramo 1',
+        src: `${IMG}/pano-01.jpg`,
+        marcadores: [],
+      },
+      {
+        id: 'avenida-2',
+        nombre: 'Avenida principal · tramo 2',
+        src: `${IMG}/pano-02.jpg`,
+        marcadores: [],
+      },
+      {
+        id: 'avenida-3',
+        nombre: 'Avenida principal · tramo 3',
+        src: `${IMG}/pano-03.jpg`,
+        marcadores: [],
+      },
     ],
 
     mensajes: {
