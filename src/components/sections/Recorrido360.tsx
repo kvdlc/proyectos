@@ -37,7 +37,7 @@ export function Recorrido360() {
         <PanoViewer src={panorama.src} marcadores={panorama.marcadores} />
 
         {/* Selector de vistas: solo iconos */}
-        <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-oro/30 bg-verde-oscuro/80 p-1.5 shadow-lg backdrop-blur">
+        <div className="absolute bottom-16 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-oro/30 bg-verde-oscuro/80 p-1.5 shadow-lg backdrop-blur">
           {assets.panoramicas.map((p, i) => (
             <button
               key={p.id}
@@ -58,7 +58,7 @@ export function Recorrido360() {
           ))}
         </div>
 
-        <span className="pointer-events-none absolute bottom-5 right-5 rounded-full bg-verde-oscuro/60 px-3 py-1 text-xs text-arena backdrop-blur">
+        <span className="pointer-events-none absolute bottom-16 right-5 rounded-full bg-verde-oscuro/60 px-3 py-1 text-xs text-arena backdrop-blur">
           {panorama.nombre}
         </span>
       </Reveal>
