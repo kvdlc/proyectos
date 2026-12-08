@@ -138,6 +138,12 @@ export interface Proyecto {
   /** Títulos de las fotos de galería; si faltan se usa un texto genérico. */
   galeriaTitulos?: string[]
 
+  /** Equipo desarrollador (nombre, rol y foto). */
+  desarrolladores?: Array<{ nombre: string; rol: string; foto: string }>
+
+  /** Video del proyecto (URL de embed; se muestra en iframe). */
+  video?: string
+
   /** Documentos descargables (planos, aprobaciones). Si está vacío, se oculta la sección. */
   documentos?: DocumentoProyecto[]
   /** Panoramas 360°. Si está vacío, se oculta el recorrido. */
@@ -333,6 +339,14 @@ export const PROYECTOS: Record<string, Proyecto> = {
       'Movimiento de tierras',
       'Vista general',
     ],
+
+    desarrolladores: [
+      { nombre: 'Kevin Valdez', rol: 'Desarrollador', foto: `${IMG}/equipo-kevin.jpg` },
+      { nombre: 'Franklin Licta', rol: 'Desarrollador', foto: `${IMG}/equipo-franklin.jpg` },
+      { nombre: 'Jorge Ramos', rol: 'Desarrollador', foto: `${IMG}/equipo-jorge.jpg` },
+    ],
+
+    video: 'https://adilo.bigcommand.com/watch/nN1FhNou',
 
     mensajes: {
       visita: 'Hola 👋, quiero agendar una visita a Montebello en Ambato.',

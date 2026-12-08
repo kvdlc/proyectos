@@ -4,6 +4,7 @@ import { lotes } from '~/data/lotes'
 import { Anteproyecto } from '~/components/sections/Anteproyecto'
 import { Calculadora } from '~/components/sections/Calculadora'
 import { Caracteristicas } from '~/components/sections/Caracteristicas'
+import { Desarrolladores } from '~/components/sections/Desarrolladores'
 import { CtaFinal } from '~/components/sections/CtaFinal'
 import { Faq } from '~/components/sections/Faq'
 import { Galeria } from '~/components/sections/Galeria'
@@ -57,6 +58,7 @@ function Home() {
       <Divisor />
       <Galeria />
       <Divisor />
+      <Desarrolladores />
       <Faq />
       <CtaFinal />
     </main>
