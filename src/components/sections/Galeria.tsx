@@ -48,7 +48,7 @@ export function Galeria() {
                   alt={item.caption}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="h-full w-full bg-verde-oscuro/10 object-contain transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-verde-oscuro/90 to-transparent p-4">
                   <span className="text-sm font-semibold text-blanco">{item.caption}</span>

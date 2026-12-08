@@ -325,13 +325,13 @@ export const PROYECTOS: Record<string, Proyecto> = {
     ],
 
     galeriaTitulos: [
-      'Ingreso de vías',
-      'Vías aperturadas',
-      'Apertura de vías',
-      'Topografía del terreno',
-      'Nivelación y limpieza',
-      'Disponibilidad de lotes',
-      'Plano de lotización',
+      'Firma de contrato',
+      'Entrega del proyecto',
+      'Visita al terreno',
+      'Maquinaria en obra',
+      'Ingreso al proyecto',
+      'Movimiento de tierras',
+      'Vista general',
     ],
 
     mensajes: {
