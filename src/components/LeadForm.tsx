@@ -37,7 +37,6 @@ export function LeadForm() {
   const [email, setEmail] = useState('')
   const [motivo, setMotivo] = useState('')
   const [mensaje, setMensaje] = useState('')
-  const [acepta, setAcepta] = useState(false)
   const [estado, setEstado] = useState<Estado>('idle')
   const [error, setError] = useState('')
   const [usoFallback, setUsoFallback] = useState(false)
@@ -51,19 +50,11 @@ export function LeadForm() {
     setEmail('')
     setMotivo('')
     setMensaje('')
-    setAcepta(false)
   }
 
   const enviar = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (estado === 'enviando') return
-
-    if (!acepta) {
-      setUsoFallback(false)
-      setError('Para continuar, acepta el tratamiento de tus datos personales.')
-      setEstado('error')
-      return
-    }
 
     setEstado('enviando')
     setError('')
@@ -257,30 +248,6 @@ export function LeadForm() {
           </div>
         </div>
 
-        <label
-          htmlFor="lead-consentimiento"
-          className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-arena/60 bg-arena-tenue/40 p-3 text-[12px] leading-relaxed text-carbono/70 transition-colors hover:border-oro/50"
-        >
-          <input
-            id="lead-consentimiento"
-            type="checkbox"
-            checked={acepta}
-            onChange={(e) => setAcepta(e.target.checked)}
-            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-oro"
-          />
-          <span>
-            Acepto el{' '}
-            <a
-              href="/politica-de-privacidad"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-verde underline decoration-oro/60 underline-offset-2 hover:text-oro"
-            >
-              tratamiento de mis datos personales
-            </a>{' '}
-            para que {sitio.nombre} me contacte sobre este proyecto.
-          </span>
-        </label>
 
         {estado === 'error' && (
           <div
