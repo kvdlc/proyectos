@@ -385,11 +385,12 @@
         color: #fff;
       }
 
-      .ubi-map { height: 50mm; }
+      .ubi-map { height: 50mm; overflow: hidden; }
 
-      .ubi-map svg {
+      .ubi-map img {
         width: 100%;
         height: 100%;
+        object-fit: cover;
         display: block;
       }
 
@@ -1342,42 +1343,7 @@
 
         <div class="ubi">
           <div class="ubi-map">
-            <svg viewBox="0 0 170 110" aria-hidden="true">
-              <rect width="170" height="110" fill="#07495a" />
-              <g stroke="#0d5c6d" stroke-width="0.6" fill="none" opacity="0.75">
-                <path d="M-10 22c30-8 52 6 84 2s58-14 106-6" />
-                <path d="M-10 44c34-10 56 8 90 3s56-12 100-4" />
-                <path d="M-10 68c30-9 50 5 82 4s60-12 108-4" />
-                <path d="M-10 90c36-9 54 6 88 4s56-10 102-4" />
-              </g>
-              <g fill="#0d5768" opacity="0.95">
-                <rect x="8" y="24" width="26" height="16" rx="1.5" />
-                <rect x="42" y="24" width="20" height="16" rx="1.5" />
-                <rect x="72" y="26" width="30" height="14" rx="1.5" />
-                <rect x="112" y="24" width="24" height="16" rx="1.5" />
-                <rect x="24" y="70" width="28" height="16" rx="1.5" />
-                <rect x="64" y="72" width="22" height="14" rx="1.5" />
-                <rect x="96" y="70" width="30" height="16" rx="1.5" />
-                <rect x="132" y="72" width="24" height="14" rx="1.5" />
-              </g>
-              <g stroke="#16707f" stroke-width="4" fill="none" stroke-linecap="round">
-                <path d="M-6 58h96c14 0 22 8 22 20v34" />
-                <path d="M74 -4v54c0 10 6 16 16 16h86" />
-              </g>
-              <g stroke="#8fd3e0" stroke-width="0.5" stroke-dasharray="2 3" fill="none" opacity="0.45">
-                <path d="M-6 58h96c14 0 22 8 22 20v34" />
-              </g>
-              <g transform="translate(154 14)" opacity="0.6">
-                <path d="M0 8V-4" stroke="#9ec6ce" stroke-width="0.8" />
-                <path d="M0-6l-2.6 3.6h5.2z" fill="#9ec6ce" />
-              </g>
-              <g transform="translate(96 50)">
-                <circle r="13" fill="#88c226" opacity="0.16" />
-                <circle r="8" fill="#88c226" opacity="0.24" />
-                <path d="M0-6.4c-2.6 0-4.7 2.1-4.7 4.7C-4.7 2.2 0 7.4 0 7.4s4.7-5.2 4.7-9.1C4.7-4.3 2.6-6.4 0-6.4z" fill="#88c226" />
-                <circle cy="-1.7" r="1.7" fill="#024053" />
-              </g>
-            </svg>
+            <img src="assets/img/ubicacion-mapa.jpg" alt="Ubicación de Montebello en Google Maps" />
           </div>
           <div class="ubi-info">
             <div class="lbl">Ubicación</div>
