@@ -18,7 +18,7 @@ import {
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 import { formatoMoneda } from '~/lib/format'
 import { cn } from '~/lib/utils'
-import { aCadena, etiquetaLote, geometriaLote, PLANO } from './masterplan-montebello/geo'
+import { aCadena, contraer, etiquetaLote, geometriaLote, PLANO } from './masterplan-montebello/geo'
 
 interface MasterplanSvgProps {
   loteSeleccionado?: number
@@ -77,6 +77,7 @@ function MasterplanSvg({
         const foco = lote.numero === loteFoco
         const resaltado = activo || hover || foco
         const puntos = aCadena(geometria.puntos)
+        const puntosRelleno = aCadena(contraer(geometria.puntos, 0.94))
         const { centro } = geometria
         const etiqueta = etiquetaLote(lote.numero, lote.area)
 
@@ -101,8 +102,14 @@ function MasterplanSvg({
             onBlur={() => setLoteFoco(undefined)}
           >
             <polygon
-              points={puntos}
+              points={puntosRelleno}
               fill={RELLENO_LOTE[lote.estado]}
+              stroke="none"
+              pointerEvents="none"
+            />
+            <polygon
+              points={puntos}
+              fill="transparent"
               stroke={
                 debug
                   ? '#00e5ff'

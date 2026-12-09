@@ -452,3 +452,16 @@ export function etiquetaLote(numero: number, area: number): EtiquetaLote | undef
     tamArea,
   }
 }
+
+/**
+ * Encoge un polígono hacia su centroide. Se usa solo para el RELLENO: así el
+ * color no cubre la mitad del seto y no aparecen filos entre lotes. El área
+ * clicable sigue siendo el polígono completo.
+ */
+export function contraer(puntos: Punto[], factor = 0.94): Punto[] {
+  const c = centroide(puntos)
+  return puntos.map((pt) => ({
+    x: c.x + (pt.x - c.x) * factor,
+    y: c.y + (pt.y - c.y) * factor,
+  }))
+}
