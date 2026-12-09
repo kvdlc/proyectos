@@ -465,9 +465,9 @@ export const PROYECTOS: Record<string, Proyecto> = {
     ],
 
     desarrolladores: [
-      { nombre: 'Kevin Valdez', rol: 'Desarrollador', foto: `${IMG}/equipo-kevin.jpg` },
-      { nombre: 'Franklin Licta', rol: 'Desarrollador', foto: `${IMG}/equipo-franklin.jpg` },
-      { nombre: 'Jorge Ramos', rol: 'Desarrollador', foto: `${IMG}/equipo-jorge.jpg` },
+      { nombre: 'Kevin Valdez', rol: 'Gerente Comercial', foto: `${IMG}/equipo-kevin.jpg` },
+      { nombre: 'Franklin Licta', rol: 'Gerente General', foto: `${IMG}/equipo-franklin.jpg` },
+      { nombre: 'Jorge Ramos', rol: 'Gerente de Proyecto', foto: `${IMG}/equipo-jorge.jpg` },
     ],
 
     // Empresas tomadas de la sección "Empresas Desarrolladoras" del sitio anterior
