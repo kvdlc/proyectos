@@ -1,0 +1,19 @@
+{
+  "name": "brochure-montebello",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brochure PDF de Montebello Ambato Club House (HTML + Chromium)",
+  "type": "module",
+  "scripts": {
+    "build": "node build-assets.mjs && node build.mjs",
+    "assets": "node build-assets.mjs",
+    "pdf": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/manrope": "^5.3.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0"
+  }
+}
