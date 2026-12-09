@@ -18,7 +18,7 @@ import {
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 import { formatoMoneda } from '~/lib/format'
 import { cn } from '~/lib/utils'
-import { aCadena, etiquetaLote, geometriaLote, PLANO } from './masterplan-montebello/geo'
+import { aCadena, geometriaLote, PLANO } from './masterplan-montebello/geo'
 
 interface MasterplanSvgProps {
   loteSeleccionado?: number
@@ -29,15 +29,14 @@ interface MasterplanSvgProps {
 }
 
 /**
- * Colores del relleno de cada lote. Se comparten con la leyenda para que el
- * swatch y el plano nunca se desincronicen. El rojo es intenso (se lee como
- * "vendido" de un vistazo) y el verde disponible es un lima más luminoso; el
- * relleno va siempre dentro del seto (ver `contraer` en geo.ts).
+ * Colores de estado tal como se ven en el plano oficial: rojo vivo para los
+ * vendidos y verde oliva para los disponibles. La imagen ya trae los lotes
+ * pintados; estos colores solo alimentan los swatches de la leyenda.
  */
-const RELLENO_LOTE = {
-  Vendido: 'rgba(239, 35, 35, 0.56)',
-  Disponible: 'rgba(163, 230, 53, 0.52)',
-  Reservado: 'rgba(245, 158, 11, 0.55)',
+const COLOR_ESTADO = {
+  Vendido: '#e0231b',
+  Disponible: '#8aa53c',
+  Reservado: '#f59e0b',
 } as const
 
 function MasterplanSvg({
@@ -60,10 +59,14 @@ function MasterplanSvg({
     >
       <title id="masterplan-mb-titulo">{`Masterplan de ${nombre}`}</title>
       <desc id="masterplan-mb-desc">
-        {`Plano aéreo con ${totalLotes} lotes. Los vendidos se pintan en rojo translúcido y los disponibles en verde. Cada lote es un botón: al activarlo se abre su ficha con superficie, precio y contacto por WhatsApp.`}
+        {`Plano aéreo con ${totalLotes} lotes, cada uno con su número y sus m² impresos. Cada lote es un botón: al activarlo se abre su ficha con superficie, precio y contacto por WhatsApp.`}
       </desc>
 
-      {/* Fondo limpio: render aéreo sin números. Los polígonos pintan el estado. */}
+      {/*
+        La imagen es el plano oficial del cliente: trae los números, los m² y
+        los estados ya pintados. Encima van solo los 37 polígonos invisibles
+        que capturan el clic, el hover y el foco.
+      */}
       <image
         href={PLANO.src}
         x={0}
@@ -83,8 +86,6 @@ function MasterplanSvg({
         const foco = lote.numero === loteFoco
         const resaltado = activo || hover || foco
         const puntos = aCadena(geometria.puntos)
-        const { centro } = geometria
-        const etiqueta = etiquetaLote(lote.numero, lote.area)
 
         return (
           <g
@@ -107,31 +108,20 @@ function MasterplanSvg({
             onBlur={() => setLoteFoco(undefined)}
           >
             {/*
-              Relleno directo: los polígonos ya están calculados sobre el borde
-              del arbusto (segmentación del plano + dilatación de 6 px), así que
-              el color llega al seto por los cuatro lados sin máscara de inset.
+              Polígono transparente: deja ver la imagen tal cual (colores,
+              números y m²) y solo dibuja contorno al pasar el mouse, al
+              enfocar con teclado o al abrir la ficha. `?debug=1` muestra los
+              37 contornos en cian.
             */}
-            <polygon
-              points={puntos}
-              fill={RELLENO_LOTE[lote.estado]}
-              stroke="none"
-              pointerEvents="none"
-            />
             <polygon
               points={puntos}
               fill="transparent"
               stroke={
-                debug
-                  ? '#00e5ff'
-                  : activo
-                    ? '#f5c542'
-                    : resaltado
-                      ? '#ffffff'
-                      : 'rgba(255,255,255,0.04)'
+                debug ? '#00e5ff' : activo ? '#f5c542' : resaltado ? '#ffffff' : 'transparent'
               }
-              strokeWidth={debug ? 1.6 : activo ? 4.5 : resaltado ? 3 : 0.6}
+              strokeWidth={debug ? 1.6 : activo ? 4 : resaltado ? 2.6 : 0}
               strokeLinejoin="round"
-              className="transition-[stroke,stroke-width,fill] duration-150"
+              className="transition-[stroke,stroke-width] duration-150"
               style={{
                 filter:
                   activo && !debug ? 'drop-shadow(0 0 4px rgba(245, 197, 66, 0.9))' : undefined,
@@ -153,43 +143,6 @@ function MasterplanSvg({
                 ))}
               </g>
             )}
-
-            <g pointerEvents="none">
-              <text
-                x={etiqueta?.x ?? centro.x}
-                y={etiqueta?.yNumero ?? centro.y + 10}
-                textAnchor="middle"
-                className="font-display"
-                style={{
-                  fontSize: etiqueta?.tamNumero ?? 34,
-                  fontWeight: 800,
-                  fill: activo ? '#ffe08a' : '#ffffff',
-                  stroke: activo ? '#3a2a00' : '#03150a',
-                  strokeWidth: (etiqueta?.tamNumero ?? 34) * 0.18,
-                  strokeLinejoin: 'round',
-                  paintOrder: 'stroke',
-                  letterSpacing: -0.5,
-                }}
-              >
-                {lote.numero}
-              </text>
-              <text
-                x={etiqueta?.x ?? centro.x}
-                y={etiqueta?.yArea ?? centro.y + 31}
-                textAnchor="middle"
-                style={{
-                  fontSize: etiqueta?.tamArea ?? 14.5,
-                  fontWeight: 600,
-                  fill: 'rgba(255,255,255,0.95)',
-                  stroke: '#03150a',
-                  strokeWidth: (etiqueta?.tamArea ?? 14.5) * 0.28,
-                  strokeLinejoin: 'round',
-                  paintOrder: 'stroke',
-                }}
-              >
-                {etiqueta?.area ?? `${lote.area} m²`}
-              </text>
-            </g>
           </g>
         )
       })}
@@ -203,7 +156,7 @@ function Leyenda() {
       <li className="flex items-center gap-2">
         <span
           className="size-4 rounded-[4px] border border-lima-oscuro/40"
-          style={{ backgroundColor: RELLENO_LOTE.Disponible }}
+          style={{ backgroundColor: COLOR_ESTADO.Disponible }}
           aria-hidden="true"
         />
         Disponible
@@ -211,12 +164,12 @@ function Leyenda() {
       <li className="flex items-center gap-2">
         <span
           className="size-4 rounded-[4px] border border-vendido-oscuro/40"
-          style={{ backgroundColor: RELLENO_LOTE.Vendido }}
+          style={{ backgroundColor: COLOR_ESTADO.Vendido }}
           aria-hidden="true"
         />
         Vendido
       </li>
-      <li className="text-xs text-carbono/45">Números y m² calculados sobre el plano</li>
+      <li className="text-xs text-carbono/45">Números y m² impresos en el plano oficial</li>
     </ul>
   )
 }
@@ -444,9 +397,9 @@ export function MasterplanMontebello() {
           </Badge>
           <h2 className="titulo-seccion texto-balanceado text-verde">Elige tu lote en {nombre}</h2>
           <p className="mt-4 text-lg leading-relaxed text-carbono/70">
-            Cada lote está pintado según su estado: verde si está disponible y rojo translúcido si
-            ya se vendió. Toca cualquiera para ver su superficie, el precio calculado y contactar al
-            equipo comercial. Las áreas verdes no se comercializan.
+            Cada lote está pintado según su estado: verde si está disponible y rojo si ya se vendió.
+            Toca cualquiera para ver su superficie, el precio calculado y contactar al equipo
+            comercial. Las áreas verdes no se comercializan.
           </p>
         </div>
 

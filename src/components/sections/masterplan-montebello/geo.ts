@@ -9,34 +9,195 @@ export interface LoteGeometria {
   centro: Punto
 }
 
-/** Tipografía del rótulo de cada lote, ya ajustada al hueco real del polígono. */
-export interface EtiquetaLote {
-  numero: number
-  area: string
-  x: number
-  yNumero: number
-  yArea: number
-  tamNumero: number
-  tamArea: number
-}
-
 /**
- * Imagen base del masterplan: render aéreo limpio, sin números ni rótulos.
+ * Imagen base del masterplan: la referencia exacta del cliente (1600 × 879).
  *
- * El archivo se genera con sharp desde el original a 1600 px de ancho, calidad
- * 80 (~300 KB). El viewBox del SVG debe coincidir exactamente con estas
- * dimensiones; si se reemplaza la imagen, actualiza ancho/alto y vuelve a
- * calcar los polígonos.
+ * Es un render aéreo con los números y los m² ya impresos; el único retoque es
+ * el borrado del rótulo "38" de la esquina inferior derecha (era una etiqueta
+ * gráfica, no un lote). Por eso el SVG NO vuelve a dibujar números: solo
+ * superpone los polígonos transparentes de hover, foco y clic.
+ *
+ * El viewBox del SVG debe coincidir exactamente con `ancho` × `alto`; si se
+ * reemplaza la imagen, vuelve a segmentar los lotes.
  */
 export const PLANO = {
-  src: '/img/montebello/plano-limpio.jpg',
+  src: '/img/montebello/masterplan-final.jpg',
   ancho: 1600,
-  alto: 1065,
+  alto: 879,
 } as const
 
 const p = (x: number, y: number): Punto => ({ x, y })
 
-function centroide(puntos: Punto[]): Punto {
+/**
+ * Los 37 lotes, en píxeles de la imagen (1600 × 879).
+ *
+ * Cada polígono se obtuvo segmentando por color el plano final: máscara de
+ * rojo (vendido) y de verde (disponible), componentes conexos de 4 vecinos,
+ * relleno de los huecos que dejan los rótulos, contorno de píxel y ajuste de
+ * rectas por mínimos cuadrados con intersección de esquinas.
+ *
+ * El resultado son polígonos de **4 a 10 vértices** (bordes rectos, sin formas
+ * irregulares) que caen sobre el borde del relleno: el seto entre lotes queda
+ * siempre visible y cada lote conserva su separación.
+ */
+export const FORMAS_LOTES: Record<number, Punto[]> = {
+  // ── Bloque 1 · lotes 1–7 (columna izquierda) ─────────────────────────────────────────────
+  1: [p(127.1, 331.7), p(145.6, 205.4), p(250.4, 199.7), p(232.5, 332.1)],
+  2: [
+    p(239.5, 331.9),
+    p(260.3, 199.2),
+    p(336.5, 195.5),
+    p(352.3, 202.9),
+    p(356.1, 223.8),
+    p(342.9, 334),
+  ],
+  3: [p(117.6, 403.6), p(126.6, 341.9), p(342.6, 344.3), p(336.2, 406.1)],
+  4: [p(106.6, 478.9), p(117.5, 413.5), p(335.5, 415.7), p(327.7, 482.5)],
+  5: [p(95.8, 557.1), p(105, 489), p(326.7, 493), p(319.5, 559)],
+  6: [p(82.1, 636.5), p(93.8, 565), p(318.7, 568.7), p(311.5, 629.3), p(305.3, 638.2)],
+  7: [
+    p(87.8, 692.2),
+    p(95.1, 657.2),
+    p(284.9, 659),
+    p(270.1, 736.5),
+    p(129.3, 734.6),
+    p(96.5, 716.4),
+  ],
+
+  // ── Bloque 2 · lotes 8–21 (columnas centrales) ─────────────────────────────────────────────
+  8: [
+    p(431.5, 314.2),
+    p(439, 218.8),
+    p(447.4, 199.8),
+    p(474.9, 186.2),
+    p(541.1, 184.9),
+    p(532.7, 315.3),
+  ],
+  9: [p(538.2, 314.9), p(548.8, 182), p(651.6, 177.2), p(645.2, 315.8)],
+  10: [p(432.1, 388.7), p(440.9, 333.9), p(635.6, 335), p(648.6, 338.7), p(645.7, 392.7)],
+  11: [
+    p(431.2, 459.5),
+    p(436.1, 406.4),
+    p(640.9, 408.5),
+    p(644.8, 416.8),
+    p(642.6, 467.1),
+    p(434.5, 466.5),
+  ],
+  12: [p(408.1, 540.1), p(416.3, 474), p(638.8, 474.1), p(636.6, 543.8)],
+  13: [
+    p(417.7, 616.3),
+    p(418.9, 558.5),
+    p(637.4, 561.7),
+    p(635.8, 617.9),
+    p(630.6, 623.2),
+    p(420.9, 620.9),
+  ],
+  14: [
+    p(416.3, 638.5),
+    p(609, 638.8),
+    p(631.6, 642.4),
+    p(631.6, 710.9),
+    p(481.2, 725.4),
+    p(446.5, 724),
+    p(420.4, 653.8),
+  ],
+  15: [p(655.6, 298.2), p(660, 175.6), p(762.7, 163.9), p(760.2, 297.9)],
+  16: [
+    p(766.9, 298.1),
+    p(770.5, 162.1),
+    p(844.4, 151.2),
+    p(861.8, 154.8),
+    p(869, 171.1),
+    p(869.6, 298.2),
+  ],
+  17: [p(653.4, 369.8), p(654.3, 305.6), p(871.4, 306), p(872.5, 370.3)],
+  18: [p(648.3, 445.6), p(651.7, 382), p(871.4, 380.9), p(869.9, 448.2)],
+  19: [p(647.2, 519.7), p(649.3, 453.7), p(871.2, 455.4), p(872.5, 518.8), p(864.1, 521.7)],
+  20: [p(657, 602.6), p(659.2, 539.4), p(871.5, 542.5), p(873.4, 568.1), p(843.8, 604.4)],
+  21: [p(636.4, 708.8), p(641.1, 610.3), p(837, 612.8), p(850.6, 692.8)],
+
+  // ── Bloque 3 · lotes 22–37 (bloque derecho y bahía) ─────────────────────────────────────────────
+  22: [
+    p(951.4, 148.8),
+    p(958.3, 131.7),
+    p(980.5, 121.4),
+    p(1050.6, 105.1),
+    p(1056.6, 247.9),
+    p(952.9, 248.5),
+  ],
+  23: [p(1058.2, 101), p(1157.7, 78.7), p(1171.3, 248.9), p(1065.7, 248.3)],
+  24: [p(954.6, 258.3), p(1173.1, 260.9), p(1177.9, 318.1), p(955.9, 317.1)],
+  25: [
+    p(967.2, 336.5),
+    p(1182.1, 340),
+    p(1185.9, 391),
+    p(1183.4, 394.6),
+    p(973.8, 391.9),
+    p(970.5, 388.7),
+  ],
+  26: [p(957.5, 398.6), p(1182.5, 403.6), p(1188.2, 468), p(958.4, 466.7)],
+  27: [p(958, 475.4), p(1188.5, 478.8), p(1194.5, 546.8), p(959.9, 544.8)],
+  28: [p(958.9, 553.1), p(1196.4, 556.3), p(1201.1, 628.1), p(997.6, 628), p(961.6, 571.9)],
+  29: [
+    p(923.3, 776.4),
+    p(922.9, 724.5),
+    p(960.8, 711.9),
+    p(978.7, 696.9),
+    p(994.8, 671.7),
+    p(1000.2, 635.2),
+    p(1201.4, 636),
+    p(1208.3, 748.9),
+    p(1090.7, 745.6),
+    p(992.3, 773.8),
+  ],
+  30: [
+    p(1167.2, 75.8),
+    p(1316.3, 40.2),
+    p(1338.6, 43.5),
+    p(1350.4, 58.7),
+    p(1358.7, 125.7),
+    p(1170.5, 132.5),
+  ],
+  31: [p(1172.1, 143.8), p(1361.3, 135.4), p(1369.8, 196.4), p(1176.9, 206.4)],
+  32: [p(1178.3, 216.3), p(1372.2, 205.4), p(1382, 272.1), p(1183.5, 282.8)],
+  33: [p(1183.5, 291.4), p(1382.9, 280.6), p(1393.1, 349.8), p(1189.2, 360.4)],
+  34: [p(1189.4, 369.8), p(1395.5, 356.4), p(1406.2, 426.4), p(1195.2, 439.6)],
+  35: [
+    p(1410.7, 434),
+    p(1407.6, 463.8),
+    p(1397.1, 484.1),
+    p(1375.3, 500.2),
+    p(1285, 508.1),
+    p(1282.6, 530.3),
+    p(1203, 538.5),
+    p(1196, 449.1),
+  ],
+  36: [
+    p(1210.4, 648.3),
+    p(1203.3, 546.5),
+    p(1291.9, 536.4),
+    p(1294.4, 515.1),
+    p(1353.6, 512.8),
+    p(1369.4, 617.4),
+  ],
+  37: [
+    p(1218.1, 746.7),
+    p(1212, 665),
+    p(1214.4, 656.6),
+    p(1379.2, 629),
+    p(1373.3, 583.7),
+    p(1517.5, 578.6),
+    p(1534.9, 685.6),
+    p(1435.1, 721.9),
+    p(1357.7, 720.8),
+    p(1270.2, 746.3),
+  ],
+}
+
+const cache = new Map<number, LoteGeometria>()
+
+/** Centroide real del polígono (área con signo); útil para el tooltip y los tests. */
+export function centroide(puntos: Punto[]): Punto {
   let area = 0
   let cx = 0
   let cy = 0
@@ -61,303 +222,6 @@ function centroide(puntos: Punto[]): Punto {
   return { x: cx / (6 * area), y: cy / (6 * area) }
 }
 
-/** Recta horizontal del seto: `y = a·x + b`. */
-interface RectaH {
-  a: number
-  b: number
-}
-/** Recta vertical (o casi vertical) del seto: `x = c·y + d`. */
-interface RectaV {
-  c: number
-  d: number
-}
-
-const H = (a: number, b: number): RectaH => ({ a, b })
-const V = (c: number, d: number): RectaV => ({ c, d })
-
-/**
- * Cruce exacto de una línea de fila con una divisoria.
- *
- * Todos los lotes contiguos usan la MISMA recta y el MISMO cruce, así que el
- * borde de un lote y el del vecino comparten los vértices al milímetro: no
- * quedan huecos ni solapes entre filas o columnas.
- */
-function cruce(fila: RectaH, divisoria: RectaV): Punto {
-  const x = (divisoria.c * fila.b + divisoria.d) / (1 - divisoria.c * fila.a)
-  return p(x, fila.a * x + fila.b)
-}
-
-/** Lote recto entre dos filas y dos divisorias (4 vértices compartidos). */
-function franja(sup: RectaH, inf: RectaH, izq: RectaV, der: RectaV): Punto[] {
-  return [cruce(sup, izq), cruce(sup, der), cruce(inf, der), cruce(inf, izq)]
-}
-
-/*
- * CALIBRACIÓN (diciembre 2026, segunda pasada)
- *
- * Cada línea se ajustó por mínimos cuadrados sobre el centro del seto,
- * escaneando el mínimo de luminancia con ventana ±9 px y recorte de outliers.
- * Residual mediano < 0,2 px y p90 < 1 px en todas las filas rectas.
- *
- * Las filas NO se escriben lote por lote: cada bloque declara una sola recta
- * por fila y todos los lotes de esa fila la comparten. Las divisorias también
- * son únicas (y algunas están inclinadas por la perspectiva), de modo que el
- * borde derecho de un lote es exactamente el borde izquierdo del siguiente.
- *
- * Los arranques de seto medidos a mano (x=200, x=500 y x=1000) caen dentro de
- * la franja de cada línea; el polígono cae en el centro del seto.
- */
-
-// ── Bloque 1 (lotes 1–7) ────────────────────────────────────────────────────
-const b1 = {
-  h1: H(-0.0676, 311.07), // borde superior
-  h2: H(0.0068, 435.57), // 1-2 / 3
-  h3: H(0.0091, 507.88), // 3 / 4
-  h4: H(0.0109, 582.69), // 4 / 5
-  h5: H(0.0152, 659.22), // 5 / 6
-  h6: H(0.0113, 740.54), // 6 / 7
-  h7: H(0.0167, 834.88), // borde inferior
-  izq: V(-0.2098, 250.6),
-  div12: V(-0.141, 303.42),
-  der: V(-0.1034, 391.76), // cordón de la calle
-}
-
-// ── Bloque central (lotes 8–21) ─────────────────────────────────────────────
-// La mitad izquierda y la derecha tienen filas propias: el seto central hace
-// un escalón de ~18 px entre 9 y 15. Cada fila sigue siendo una sola recta.
-const c = {
-  cl0: H(-0.0567, 308.28), // borde superior izquierdo
-  cl1: H(0.0047, 418.23), // 8-9 / 10
-  cl2: H(0.0096, 488.27), // 10 / 11
-  cl3: H(0.0108, 562.41), // 11 / 12
-  cl4: H(0.013, 637.7), // 12 / 13
-  cl5: H(0.0126, 717.58), // 13 / 14
-  cl6: H(-0.0766, 862.16), // borde inferior izquierdo
-  cr0: H(-0.1125, 342.17), // borde superior derecho
-  cr1: H(0.0077, 397.61), // 15-16 / 17
-  cr2: H(0.0136, 465.03), // 17 / 18
-  cr3: H(0.008, 543.51), // 18 / 19
-  cr4: H(0.0092, 619.23), // 19 / 20
-  cr5: H(0.0127, 696.46), // 20 / 21
-  cr6: H(-0.069, 856.19), // borde inferior derecho
-  izq: V(-0.0873, 467.62),
-  div89: V(-0.054, 564.96),
-  div915: V(-0.0415, 673.02),
-  div1516: V(-0.017, 776.87),
-  divMedio: V(-0.0444, 675.42),
-  der: V(0.0021, 877.62),
-}
-
-// ── Bloque derecho (lotes 22–37) ────────────────────────────────────────────
-const d = {
-  dl1: H(0.0135, 338.61), // 22-23 / 24
-  dl2: H(0.008, 415.13), // 24 / 25
-  dl3: H(0.0126, 483.24), // 25 / 26
-  dl4: H(0.0109, 559.97), // 26 / 27
-  dl5: H(0.0096, 639.77), // 27 / 28
-  dl6: H(0.0076, 723.27), // 28 / 29
-  dr1: H(-0.0485, 294.78), // 30 / 31
-  dr2: H(-0.05, 370.47), // 31 / 32
-  dr3: H(-0.052, 448.35), // 32 / 33
-  dr4: H(-0.0564, 531.35), // 33 / 34
-  dr5: H(-0.0632, 619.35), // 34 / 35
-  dr6: H(-0.0899, 748.44), // 35 / 36 (tramo izquierdo)
-  dr7: H(-0.0858, 851.98), // 36 / 37
-  izq: V(0.0218, 948.47),
-  div2223: V(0.0519, 1050.75),
-  div: V(0.0774, 1156.26), // divisoria inclinada entre columnas
-}
-
-/** Borde superior del bloque derecho: recta hasta 1200 y luego curva suave. */
-const topDerecho = (x: number): number =>
-  x <= 1200 ? 220 - 0.24 * (x - 960) : 162.4 - 0.11 * (x - 1200)
-
-// Bloque 1: filas compartidas y curvas de la rotonda.
-const b1h6Izq = cruce(b1.h6, b1.izq)
-const b1h6Der = cruce(b1.h6, b1.der)
-const b1h5Izq = cruce(b1.h5, b1.izq)
-const b1h5Der = cruce(b1.h5, b1.der)
-
-/** Sin inset: el relleno llega al borde del seto. */
-export const INSET_RELLENO = 0
-
-export const FORMAS_LOTES: Record<number, Punto[]> = {
-  1: franja(b1.h1, b1.h2, b1.izq, b1.div12),
-  2: franja(b1.h1, b1.h2, b1.div12, b1.der),
-  3: franja(b1.h2, b1.h3, b1.izq, b1.der),
-  4: franja(b1.h3, b1.h4, b1.izq, b1.der),
-  5: franja(b1.h4, b1.h5, b1.izq, b1.der),
-  6: [b1h5Izq, b1h5Der, p(325, 700), p(320, 718), p(310, 733), p(300, 744), b1h6Izq],
-  7: [
-    b1h6Izq,
-    p(300, 744),
-    p(292, 760),
-    p(280, 780),
-    p(272, 802),
-    p(276, 822),
-    p(285, 838),
-    cruce(b1.h7, b1.izq),
-  ],
-
-  // Bloque central. La fila 8-9 comparte la recta cl1; 10-14 y 17-21 usan la
-  // divisoria central, que también es única.
-  8: franja(c.cl0, c.cl1, c.izq, c.div89),
-  9: [
-    cruce(c.cl0, c.div89),
-    cruce(c.cl0, c.div915),
-    cruce(c.cr1, c.divMedio),
-    cruce(c.cl1, c.divMedio),
-    cruce(c.cl1, c.div89),
-  ],
-  10: franja(c.cl1, c.cl2, c.izq, c.divMedio),
-  11: franja(c.cl2, c.cl3, c.izq, c.divMedio),
-  12: franja(c.cl3, c.cl4, c.izq, c.divMedio),
-  13: franja(c.cl4, c.cl5, c.izq, c.divMedio),
-  14: [
-    cruce(c.cl5, c.izq),
-    cruce(c.cl5, c.divMedio),
-    p(638, 760),
-    p(636, 800),
-    p(636, 812),
-    p(560, 819),
-    p(500, 824),
-    p(470, 826),
-    p(430, 822),
-    p(418, 815),
-    p(414, 803),
-    p(416, 788),
-    p(422, 772),
-    p(426, 758),
-    p(415, 744),
-    p(406, 733),
-  ],
-  15: [
-    cruce(c.cl0, c.div915),
-    cruce(c.cl0, c.div1516),
-    cruce(c.cr1, c.div1516),
-    cruce(c.cr1, c.divMedio),
-  ],
-  16: [cruce(c.cl0, c.div1516), cruce(c.cl0, c.der), cruce(c.cr1, c.der), cruce(c.cr1, c.div1516)],
-  17: franja(c.cr1, c.cr2, c.divMedio, c.der),
-  18: franja(c.cr2, c.cr3, c.divMedio, c.der),
-  19: franja(c.cr3, c.cr4, c.divMedio, c.der),
-  20: [
-    cruce(c.cr4, c.divMedio),
-    cruce(c.cr4, c.der),
-    p(877, 646),
-    p(873, 664),
-    p(867, 682),
-    p(858, 696),
-    p(850, 707.3),
-    p(750, 706),
-    cruce(c.cr5, c.divMedio),
-  ],
-  21: [
-    cruce(c.cr5, c.divMedio),
-    p(850, 707.3),
-    p(845, 720),
-    p(842, 740),
-    p(844, 760),
-    p(850, 778),
-    p(855, 790),
-    p(858, 797),
-    p(850, 799),
-    p(800, 801),
-    p(750, 805),
-    p(700, 809),
-    p(650, 811),
-  ],
-
-  // Bloque derecho. La divisoria entre columnas está inclinada (1172→1220):
-  // 27 y 35 comparten esa línea y por eso ya no se pisan.
-  22: [p(956, 220), p(1063, 195.5), cruce(d.dl1, d.div2223), cruce(d.dl1, d.izq)],
-  23: [p(1063, 195.5), p(1169.4, 169.8), cruce(d.dl1, d.div), cruce(d.dl1, d.div2223)],
-  24: franja(d.dl1, d.dl2, d.izq, d.div),
-  25: franja(d.dl2, d.dl3, d.izq, d.div),
-  26: franja(d.dl3, d.dl4, d.izq, d.div),
-  27: franja(d.dl4, d.dl5, d.izq, d.div),
-  28: [
-    cruce(d.dl5, d.izq),
-    cruce(d.dl5, d.div),
-    cruce(d.dl6, d.div),
-    p(1008, 731),
-    p(1000, 724),
-    p(992, 715),
-    p(985, 705),
-    p(978, 694),
-    p(970, 682),
-    p(964, 668),
-    p(962, 660),
-  ],
-  29: [
-    p(1008, 731),
-    cruce(d.dl6, d.div),
-    p(1220, 844),
-    p(1170, 845),
-    p(1100, 852),
-    p(1050, 864),
-    p(1000, 876),
-    p(972, 860),
-    p(990, 851),
-    p(1006, 838),
-    p(1018, 822),
-    p(1023, 806),
-    p(1023, 790),
-    p(1020, 768),
-    p(1014, 748),
-  ],
-
-  // Columna derecha 30–37. El bay de la calle recorta 35 y 36 con la misma
-  // arista (x=1300): 35 termina en y=605 y 36 arranca en y=680, sin invadirse.
-  30: [
-    p(1169.4, 169.8),
-    p(1300, 151.5),
-    p(1328, 154),
-    p(1352, 162),
-    p(1368, 178),
-    p(1372, 200),
-    p(1372, 220),
-    p(1373, 228),
-    cruce(d.dr1, d.div),
-  ],
-  31: [cruce(d.dr1, d.div), p(1373, 228), p(1376, 302), cruce(d.dr2, d.div)],
-  32: [cruce(d.dr2, d.div), p(1376, 302), p(1375, 377), cruce(d.dr3, d.div)],
-  33: [cruce(d.dr3, d.div), p(1375, 377), p(1373, 454), cruce(d.dr4, d.div)],
-  34: [cruce(d.dr4, d.div), p(1373, 454), p(1371, 533), cruce(d.dr5, d.div)],
-  35: [
-    cruce(d.dr5, d.div),
-    p(1371, 533),
-    p(1404, 540),
-    p(1406, 605),
-    p(1300, 605),
-    p(1300, 632),
-    cruce(d.dr6, d.div),
-  ],
-  36: [
-    cruce(d.dr6, d.div),
-    p(1300, 632),
-    p(1300, 680),
-    p(1382, 680),
-    p(1390, 700),
-    p(1392, 731),
-    cruce(d.dr7, d.div),
-  ],
-  37: [
-    cruce(d.dr7, d.div),
-    p(1392, 731),
-    p(1400, 755),
-    p(1412, 780),
-    p(1428, 802),
-    p(1438, 815),
-    p(1380, 820),
-    p(1330, 832),
-    p(1280, 842),
-    p(1220, 845),
-  ],
-}
-
-const cache = new Map<number, LoteGeometria>()
-
 export function geometriaLote(numero: number): LoteGeometria | undefined {
   const puntos = FORMAS_LOTES[numero]
   if (!puntos) return undefined
@@ -372,86 +236,4 @@ export function geometriaLote(numero: number): LoteGeometria | undefined {
 
 export function aCadena(puntos: Punto[]): string {
   return puntos.map((punto) => `${punto.x},${punto.y}`).join(' ')
-}
-
-/** Ancho del polígono en la horizontal que pasa por `y`. */
-function anchoEnY(puntos: Punto[], y: number): number {
-  const cortes: number[] = []
-  for (let i = 0; i < puntos.length; i++) {
-    const a = puntos[i]
-    const b = puntos[(i + 1) % puntos.length]
-    if (a.y === b.y) continue
-    const dentro = (a.y <= y && b.y >= y) || (b.y <= y && a.y >= y)
-    if (!dentro) continue
-    cortes.push(a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y))
-  }
-  if (cortes.length < 2) return 0
-  return Math.max(...cortes) - Math.min(...cortes)
-}
-
-/** Alto del polígono en la vertical que pasa por `x`. */
-function altoEnX(puntos: Punto[], x: number): number {
-  const cortes: number[] = []
-  for (let i = 0; i < puntos.length; i++) {
-    const a = puntos[i]
-    const b = puntos[(i + 1) % puntos.length]
-    if (a.x === b.x) continue
-    const dentro = (a.x <= x && b.x >= x) || (b.x <= x && a.x >= x)
-    if (!dentro) continue
-    cortes.push(a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x))
-  }
-  if (cortes.length < 2) return 0
-  return Math.max(...cortes) - Math.min(...cortes)
-}
-
-/**
- * Rótulo centrado en el centroide real y escalado al hueco disponible.
- *
- * Se mide el ancho del polígono a la altura del centroide y el alto a su
- * vertical; si el número o los m² no caben con margen, se reduce la tipografía
- * en lugar de dejar que invadan el seto o el lote vecino.
- */
-export function etiquetaLote(numero: number, area: number): EtiquetaLote | undefined {
-  const geometria = geometriaLote(numero)
-  if (!geometria) return undefined
-
-  const { puntos, centro } = geometria
-  const xs = puntos.map((punto) => punto.x)
-  const ys = puntos.map((punto) => punto.y)
-  const anchoCaja = Math.max(...xs) - Math.min(...xs)
-  const altoCaja = Math.max(...ys) - Math.min(...ys)
-  const ancho = Math.min(anchoEnY(puntos, centro.y), anchoCaja)
-  const alto = Math.min(altoEnX(puntos, centro.x), altoCaja)
-
-  const textoArea = `${area} m²`
-  const digitos = String(numero).length
-  const anchoNumero = 0.62 * digitos // por unidad de tamaño de fuente
-  const anchoArea = 0.56 * textoArea.length
-
-  let tamNumero = Math.min(34, alto * 0.46, (ancho - 12) / anchoNumero)
-  let tamArea = Math.min(14.5, tamNumero * 0.46, (ancho - 12) / anchoArea)
-
-  const total = () => tamNumero + 2 + tamArea * 1.25
-  const maxAlto = Math.max(24, alto - 8)
-  if (total() > maxAlto) {
-    const factor = maxAlto / total()
-    tamNumero *= factor
-    tamArea *= factor
-  }
-
-  tamNumero = Math.max(13, tamNumero)
-  tamArea = Math.max(8, tamArea)
-
-  const altoTotal = tamNumero + 2 + tamArea * 1.25
-  const top = centro.y - altoTotal / 2
-
-  return {
-    numero,
-    area: textoArea,
-    x: centro.x,
-    yNumero: top + tamNumero * 0.8,
-    yArea: top + tamNumero + 2 + tamArea * 0.95,
-    tamNumero,
-    tamArea,
-  }
 }

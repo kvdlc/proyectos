@@ -44,7 +44,7 @@ bloque con los lotes 1–37: la etiqueta "38" de la esquina del plano es gráfic
 | `src/data/lotes.ts` | Catálogo de los 37 lotes de Montebello: área, estado y precio derivado (`area × PRECIO_M2`). |
 | `src/data/financiamiento.ts` | Reglas de pago: entrada del 50%, cuotas hasta octubre 2027 y remanente a la firma. |
 | `src/components/sections/MasterplanMontebello.tsx` | Masterplan SVG interactivo: polígonos, hover/foco, panel de lote, leyenda y WhatsApp. |
-| `src/components/sections/masterplan-montebello/geo.ts` | Polígonos de los 37 lotes en coordenadas de `plano-limpio.jpg` (1600 × 1065). |
+| `src/components/sections/masterplan-montebello/geo.ts` | Polígonos de los 37 lotes en coordenadas de `masterplan-final.jpg` (1600 × 879). |
 | `src/components/sections/Faq.tsx` | Acordeón de preguntas frecuentes en dos columnas (Radix). |
 | `src/components/LeadForm.tsx` | Formulario de leads: tarjeta, iconos, consentimiento y fallback a WhatsApp. |
 | `src/routes/politica-de-privacidad.tsx` | Política de tratamiento de datos personales (LOPDP). |
@@ -172,98 +172,93 @@ aplica en runtime. Las clases siguen siendo `bg-verde`, `text-oro`, `border-aren
   92 px, recortado con `scale-[1.35]`) junto a "Diseñado para construir tu futuro". Se edita con
   `logoHero`, `heroPanelTitulo` y `heroPanelTexto` en el config.
 
-## Masterplan de Montebello (plano limpio + capa SVG)
+## Masterplan de Montebello (referencia del cliente + capa SVG)
 
-El fondo es **`public/img/montebello/plano-limpio.jpg`** (1600 × 1065): un render aéreo de los
-lotes **sin números ni rótulos**, generado con `sharp` desde el original a 1600 px de ancho y
-calidad 80 (~300 KB). El SVG usa `viewBox="0 0 1600 1065"` y
-`<image href="/img/montebello/plano-limpio.jpg" width="1600" height="1065">`. Encima van
-**37 `<polygon>` clicables** que pintan el estado y dibujan el número y los m² de cada lote.
+El fondo es **`public/img/montebello/masterplan-final.jpg`** (1600 × 879): la **referencia exacta
+del cliente**, copiada con `sharp` a calidad 85. Es un render aéreo con los **números, los m² y los
+estados ya impresos**, así que el SVG no vuelve a dibujar nada encima. El único retoque es el
+borrado del rótulo **"38"** de la esquina inferior derecha (era una etiqueta gráfica, no un lote):
+se clonó un parche de rojo limpio del mismo lote 37 con una máscara alfa que respeta el seto.
+Verificado a 8× y con diff de píxeles: no queda rastro.
 
-- **Estados pintados en la capa SVG**:
-  - Vendido → rojo vivo `rgba(239, 35, 35, 0.56)`.
-  - Disponible → lima luminoso `rgba(163, 230, 53, 0.52)`.
-  - Reservado → ámbar `rgba(245, 158, 11, 0.55)` (el tipo existe, hoy no se usa).
-  - El relleno llega al **borde del arbusto**: `INSET_RELLENO = 0` y el componente pinta el
-    polígono directamente, sin máscara de inset. Los polígonos se segmentaron sobre el plano (ver
-    "Geometría"), así que el color cubre toda la franja de césped del lote y toca el seto por los
-    cuatro lados. El borde clicable sigue siendo el polígono completo. Hover/foco: contorno
-    blanco. Seleccionado: contorno oro `#f5c542` y número en oro claro. `?debug=1`: contorno
-    cian, vértices magenta y estado escrito.
-- **Números y m²**: cada lote dibuja dos `<text>` centrados con halo (`paint-order: stroke`,
-  trazo oscuro) para que se lean sobre el césped: número 34 px y área 14,5 px en coordenadas del
-  viewBox. No hay números impresos en la imagen.
-- **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Son **37 polígonos con
-  658 vértices** (12–20 por lote, media 17,8), en píxeles de `plano-limpio.jpg`. Cada polígono se
-  obtuvo por segmentación del render: barrera de seto por luminancia (cuerpo en sombra `L < 35` +
-  borde superior iluminado `L > 162`) y por color (calle/asfalto/piscina), flood fill BFS
-  4-vecinos desde el césped del lote, partición por vecino más cercano (el borde compartido cae
-  en el centro del seto), relleno de huecos, dilatación de 6 px, erosión de 2 px y contorno
-  marching squares + RDP (ε ≈ 2 px). Los lotes **35, 36 y 37** usan una celda manual en la bahía.
-- **Precisión**: el relleno llega al borde del seto en los cuatro lados; verificado con capturas
-  2× de los lotes 27, 36 y 37 y del plano completo (`preview-plano-precision.jpg` y
-  `preview-plano-27-36-37.jpg`). Los polígonos no se solapan entre sí y no invaden la calle ni el
-  césped exterior. `src/data/lotes.test.ts` valida 37 polígonos, 4–20 vértices, sin solapes,
-  separación < 12 px entre vecinos y `INSET_RELLENO = 0`.
-- **Sin lote 38**: el "38" de la imagen vieja era una etiqueta gráfica, no un lote. El catálogo,
-  la geometría, la leyenda y los textos solo manejan los lotes 1–37.
+El SVG usa `viewBox="0 0 1600 879"` y
+`<image href="/img/montebello/masterplan-final.jpg" width="1600" height="879">`.
+
+- **Polígonos transparentes**: 37 `<polygon>` con `fill="transparent"`. Solo dibujan contorno al
+  hover y al foco (blanco), al seleccionar (oro `#f5c542`) y en `?debug=1` (cian + vértices
+  magenta). Así se ve la imagen tal cual: colores, números, m² y el arbusto entre lotes.
+- **Números y m²**: vienen impresos en la imagen; el SVG no contiene ningún `<text>`.
+- **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Son **37 polígonos de
+  4–10 vértices** (bordes rectos, sin formas irregulares) en píxeles de la imagen. Se obtuvieron
+  segmentando por color el plano final: máscara HSV de rojo (vendido) y verde (disponible),
+  componentes conexos de 4 vecinos, relleno de los huecos que dejan los rótulos, contorno de
+  píxel, suavizado, ajuste de rectas por mínimos cuadrados y esquinas por intersección de rectas.
+  Los lotes **29, 35, 36 y 37** conservan su polígono con la muesca real de la bahía
+  (calle/piscina); el resto usa el casco convexo del contorno, que elimina las muescas que dejan
+  los números pequeños del plano.
+- **Precisión y separación**: el contorno cae en el borde del relleno, no en el centro del seto,
+  así que el arbusto queda visible entre lotes (6–14 px; en la curva de la rotonda, 6/7, se
+  ensancha a ~20 px). `src/data/lotes.test.ts` valida 37 polígonos, 4–10 vértices, aristas rectas
+  (sin vértices colineales ni lados < 4 px), sin solapes, separación 2–26 px entre vecinos, los 7
+  verdes (7, 10, 11, 13, 14, 20 y 25) y que ningún centro caiga en otro lote.
+- **Verificación**: 37/37 clics en el centro de cada polígono abren la ficha con su número
+  correcto; `?lote=N` y `?debug=1` siguen funcionando. Capturas: `preview-final-seccion.jpg`,
+  `preview-final-comparacion.jpg` (referencia | resultado) y `preview-final-38.jpg` (detalle del
+  borrado).
+- **Sin lote 38**: el "38" era una etiqueta gráfica, no un lote. El catálogo, la geometría, la
+  leyenda y los textos solo manejan los lotes 1–37.
 - **Datos comerciales**: `src/data/lotes.ts`. Cada fila de `DATOS` es
   `[número, área en m², estado]` y el precio se deriva con `precioTotal = area × PRECIO_M2`
   (`PRECIO_M2 = 120`). Hoy hay **37 lotes** y **7 disponibles** (7, 10, 11, 13, 14, 20 y 25).
 - **Interacción**: cada lote es `role="button"`, `tabIndex=0` y tiene `aria-label`; Enter o
   Espacio abren el panel lateral (`Sheet`) con superficie, precio por m², precio calculado y el
   botón de WhatsApp (`getProyectoActivo().telefonoWa`). El lote abierto queda en `?lote=N`, así
-  que el enlace se puede compartir. Si otro cambio rediseña el panel, la capa SVG no depende de
-  su markup: solo usa `lotes`, `geometriaLote` y los callbacks.
+  que el enlace se puede compartir. La capa SVG no depende del markup del panel: solo usa
+  `lotes`, `geometriaLote` y los callbacks.
 - **Leyenda y resumen**: el encabezado muestra `37 lotes · desde $120/m²`, `7 disponibles` y la
-  leyenda Disponible / Vendido con las mismas transparencias del plano.
-- **Imagen anterior**: `masterplan.jpg` y `masterplan-grid.jpg` quedan solo como referencia
-  histórica. **No** se usan en el render y sus coordenadas no sirven para la imagen nueva.
+  leyenda Disponible / Vendido con los colores del plano (`#e0231b` y `#8aa53c`).
+- **Imágenes anteriores**: `masterplan.jpg`, `masterplan-grid.jpg` y `plano-limpio.jpg` quedan
+  solo como referencia histórica. **No** se usan en el render y sus coordenadas no sirven para la
+  imagen nueva.
 
-### Cómo recalibrar los polígonos (sharp + segmentación)
+### Cómo recalibrar los polígonos (sharp + segmentación por color)
 
-Los polígonos se generan con `scripts/recalibrar-lotes.mjs` (usa `sharp`, ya instalado):
+1. Si cambia la referencia, reemplaza `masterplan-final.jpg` y borra cualquier rótulo suelto con
+   un parche del mismo material (rojo o verde) enmascarado al relleno del lote, para no tocar el
+   seto. Comprueba con un zoom 8× y con la diferencia de píxeles.
+2. Clasifica cada píxel en HSV: rojo `H < 22° | H > 338°`, `S > 0.55`, `V > 0.33`; verde
+   `H 60–95°`, `S > 0.50`, `V 0.48–0.78`. Etiqueta componentes conexos de 4 vecinos y quédate con
+   los de más de 3.000 px: salen **30 rojos + 7 verdes = 37**.
+3. Rellena los huecos que dejan los números y los m², extrae el contorno de píxel, suavízalo,
+   aplica RDP (ε ≈ 4 px), ajusta cada lado por mínimos cuadrados e interseca las rectas para
+   obtener esquinas. En los lotes de la bahía (29, 35, 36, 37) conserva el polígono ajustado; en
+   el resto usa el casco convexo.
+4. Vuelca los polígonos a `FORMAS_LOTES` en `geo.ts` (formato `p(x, y)`, coordenadas de la imagen
+   de 1600 × 879) y corre `node scripts/preview-masterplan.mjs`, que escribe
+   `preview-plano-poligonos.jpg` con el contorno y el número de cada lote.
+5. Valida con `npx vitest run src/data/lotes.test.ts`, abre `?debug=1` y confirma que los 37 lotes
+   siguen abriendo su ficha.
 
-1. `node --experimental-strip-types scripts/recalibrar-lotes.mjs` lee
-   `public/img/montebello/plano-limpio.jpg`, calcula la luminancia y arma la barrera de seto
-   (cuerpo en sombra + borde superior iluminado) y la de calle/asfalto/piscina por color.
-2. Siembra el flood fill con todos los píxeles de césped dentro de `FORMAS_LOTES` vigente, crece
-   por BFS 4-vecinos acotado por lote, parte los solapes por vecino más cercano, rellena huecos,
-   dilata 6 px, erosiona 2 px (separación entre vecinos) y extrae el contorno con marching squares
-   + RDP (ε ≈ 2 px, 4–20 vértices).
-3. El script imprime vértices, área y bbox por lote y escribe `.tmp-lotes/poligonos.json` con los
-   polígonos definitivos. Vuelca ese bloque a `FORMAS_LOTES` en `geo.ts` (el formato es
-   `[p(x, y), …]`).
-4. Para revisar el resultado: `node --experimental-strip-types scripts/preview-masterplan.mjs`
-   regenera `preview-plano-precision.jpg` (plano completo) y `preview-plano-27-36-37.jpg` (zoom
-   2×) con el relleno real de la app.
-5. Abre la página con `?debug=1` para ver contornos, vértices y estado, y confirma que los 37
-   lotes siguen abriendo su ficha.
+**Notas:**
 
-**Ajustes que suelen hacer falta:**
-
-- Si un lote queda con una franja sin pintar, revisa el umbral de brillo: el césped al sol de la
-  bahía llega a L≈156, así que `brillo` debe quedar por encima (~162); el seto iluminado está en
-  170–220.
-- Las sombras de árbol se confunden con seto con umbrales altos; `oscuro` en ~35 deja pasar la
-  sombra sin abrir huecos en el seto (el cuerpo del seto está en 20–35).
-- Los lotes **35–37** de la bahía están en `CELDAS` dentro del script: el flood fill solo crece
-  dentro de esas celdas para no escaparse al aparcamiento, a la piscina o al césped exterior.
-- La barrera también incluye gris de calle/cordón y azul de piscina; si se cambia el render,
-  revisa esos umbrales antes de tocar los polígonos.
-- Si cambias la imagen base, actualiza `PLANO.ancho/alto` y vuelve a correr el script.
+- `scripts/recalibrar-lotes.mjs` corresponde al plano viejo `plano-limpio.jpg` (1600 × 1065); no
+  aplica a la imagen final.
+- Los números pequeños en rojo oscuro del plano (1, 9, 10, 11…) están impresos sobre el relleno y
+  no son lotes: solo generan huecos que el relleno de contorno elimina.
+- Si un polígono queda con una muesca de 5–10 px, casi siempre es un rótulo pegado al borde;
+  súbelo al casco convexo o sube el ε del RDP.
 
 ### Cómo actualizar un lote
 
 1. Cambia el estado o el área en `DATOS` (`src/data/lotes.ts`). El precio, el resumen y la
    leyenda se recalculan solos.
 2. Si cambia la forma, posición o tamaño en el plano, edita su polígono en `FORMAS_LOTES`
-   (`masterplan-montebello/geo.ts`), en coordenadas de la imagen (1600 × 1065).
+   (`masterplan-montebello/geo.ts`), en coordenadas de la imagen (1600 × 879).
 3. Para recalibrar, sigue los pasos de arriba y valida con `?debug=1`.
 4. No repitas cifras en el componente: usa `lotes`, `totalLotes`, `lotesDisponibles`,
    `PRECIO_M2` y `buscarLote`.
 5. Revisa `src/data/lotes.test.ts` (espera 37 lotes, 7 disponibles, precios a $120/m², 37
-   polígonos dentro de 1600 × 1065 y sin lote 38).
+   polígonos dentro de 1600 × 879 y sin lote 38).
 
 ## Supabase (opcional)
 
