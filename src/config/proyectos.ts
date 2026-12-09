@@ -34,8 +34,15 @@ export interface CaracteristicaProyecto {
   icono?: 'area' | 'ubicacion' | 'servicios' | 'credito' | 'escritura' | 'privada' | 'areas'
   titulo: string
   texto: string
-  /** Imagen de fondo para la tarjeta destacada (opcional). */
+  /** Imagen a sangre de la tarjeta destacada (opcional). */
   imagen?: string
+  /** Texto alternativo de `imagen`; si falta se usa el título. */
+  imagenAlt?: string
+  /**
+   * Marco azul con resplandor y brillo sutil para las tarjetas con logo.
+   * Sin esta bandera, la imagen se muestra a sangre con un degradado tenue.
+   */
+  marcoGlow?: boolean
   destacada?: boolean
 }
 
@@ -159,9 +166,6 @@ export interface Proyecto {
   datosDestacados?: { valor: string; etiqueta: string }[]
   /** Cifra de referencia para "Lotes desde ...". */
   precioDesde?: number
-  /** Rangos del select de presupuesto del formulario de leads. */
-  presupuestos?: string[]
-
   /** Textos de la marquesina infinita bajo el hero. */
   marquesina?: string[]
 
@@ -240,9 +244,10 @@ export const PROYECTOS: Record<string, Proyecto> = {
       primario: '#024053',
       secundario: '#88c226',
     },
-    logo: `${IMG}/logos/logo-principal.png`,
-    logoClaro: `${IMG}/logos/logo-principal-fondo-oscuro.png`,
-    logoPrincipal: `${IMG}/logos/logo-principal.png`,
+    logo: `${IMG}/logos/logo-horizontal.png`,
+    // Logo horizontal oficial: blanco sobre fondo oscuro, color sobre fondo claro.
+    logoClaro: `${IMG}/logos/logo-horizontal-blanco.png`,
+    logoPrincipal: `${IMG}/logos/logo-horizontal.png`,
     // Logo circular del cliente para el panel azul del hero.
     logoHero: `${IMG}/logos/logo-hero.png`,
     // Logo circular (fondo blanco con puntos) de la banda de marca tras el hero.
@@ -329,6 +334,8 @@ export const PROYECTOS: Record<string, Proyecto> = {
         texto:
           'Terrenos amplios para diseñar la casa que buscas, en una urbanización privada pensada para familias.',
         imagen: `${IMG}/logos/logo-blanco.jpg`,
+        imagenAlt: 'Logo de Montebello Ambato Club House',
+        marcoGlow: true,
         destacada: true,
       },
       {

@@ -43,7 +43,7 @@ export function Logros() {
             const meta = etiquetas[doc.id] ?? { tipo: 'Documento', logro: 'Respaldado' }
             return (
               <StaggerItem key={doc.id}>
-                <article className="group flex h-full flex-col rounded-3xl border border-oro/50 bg-blanco p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-oro/60 hover:shadow-xl hover:shadow-oro/10">
+                <article className="group flex h-full flex-col rounded-3xl border border-oro/50 bg-blanco p-6 shadow-sm transition-all duration-500 ease-out hover:-translate-y-1 hover:border-oro/60 hover:shadow-xl hover:shadow-oro/10">
                   <div className="flex items-start justify-between">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-oro text-verde">
                       <Icono className="size-6" />

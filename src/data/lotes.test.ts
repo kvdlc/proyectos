@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lotes, lotesDisponibles, PRECIO_M2, totalLotes } from './lotes'
+import { lotes, lotesDisponibles, lotesVendidos, PRECIO_M2, totalLotes } from './lotes'
 import {
   FORMAS_LOTES,
   geometriaLote,
@@ -41,6 +41,11 @@ describe('catálogo de lotes de Montebello', () => {
     expect(lotes.filter((lote) => lote.estado === 'Disponible').map((lote) => lote.numero)).toEqual(
       [7, 10, 11, 13, 14, 20, 25],
     )
+  })
+
+  it('cuenta 30 lotes vendidos: es la cifra de "historias reales"', () => {
+    expect(lotesVendidos).toBe(30)
+    expect(lotesVendidos + lotesDisponibles).toBe(totalLotes)
   })
 
   it('no existe el lote 38: el "38" del plano era una etiqueta, no un lote', () => {

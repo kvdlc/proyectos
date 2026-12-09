@@ -388,6 +388,76 @@
   .sheen:hover::after {
     transform: translateX(130%) skewX(-20deg);
   }
+
+  /*
+   * Tarjeta destacada del logo en "Características".
+   *
+   * El marco usa el azul de marca (`--color-verde` = #024053 en Montebello)
+   * con un resplandor suave y un brillo que recorre la tarjeta cada 9 s.
+   * El resplandor respira muy lento para no distraer; con
+   * `prefers-reduced-motion` las animaciones quedan desactivadas por la
+   * regla global del final del archivo.
+   */
+  .tarjeta-logo-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-verde) 35%, transparent),
+      0 0 24px -6px color-mix(in srgb, var(--color-verde) 45%, transparent),
+      0 22px 48px -26px color-mix(in srgb, var(--color-verde) 70%, transparent);
+    animation: tarjeta-logo-resplandor 7s ease-in-out infinite;
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: box-shadow;
+  }
+
+  .tarjeta-logo-glow:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-verde) 45%, transparent),
+      0 0 34px -4px color-mix(in srgb, var(--color-verde) 55%, transparent),
+      0 26px 56px -26px color-mix(in srgb, var(--color-verde) 80%, transparent);
+  }
+
+  .tarjeta-logo-glow__brillo {
+    position: absolute;
+    inset: -60% -30%;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 44%,
+      color-mix(in srgb, var(--color-blanco) 26%, transparent) 50%,
+      transparent 56%
+    );
+    opacity: 0.5;
+    transform: translateX(-70%);
+    animation: tarjeta-logo-brillo 9s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+
+  @keyframes tarjeta-logo-resplandor {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-verde) 32%, transparent),
+        0 0 18px -8px color-mix(in srgb, var(--color-verde) 38%, transparent),
+        0 22px 48px -26px color-mix(in srgb, var(--color-verde) 65%, transparent);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--color-verde) 42%, transparent),
+        0 0 30px -6px color-mix(in srgb, var(--color-verde) 52%, transparent),
+        0 24px 52px -26px color-mix(in srgb, var(--color-verde) 75%, transparent);
+    }
+  }
+
+  @keyframes tarjeta-logo-brillo {
+    0%,
+    55% {
+      transform: translateX(-72%);
+    }
+    85%,
+    100% {
+      transform: translateX(72%);
+    }
+  }
 }
 
 @layer utilities {

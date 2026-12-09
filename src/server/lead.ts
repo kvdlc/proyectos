@@ -1,10 +1,15 @@
 import { createServerFn } from '@tanstack/react-start'
+import { normalizarPresupuesto, normalizarTelefonoEc } from '~/lib/lead'
 
 /**
  * Envío de leads a la API central de Blis Corp.
  *
  * Endpoint: POST https://blis-corp.com/api/leads
  * Body: { nombre, telefono, email, presupuesto, proyecto, mensaje }
+ *
+ * El formulario principal ya no pregunta el presupuesto: el motivo del
+ * contacto viaja dentro de `mensaje` y `presupuesto` se envía como
+ * "No definido" para no romper el contrato de la API de Blis Corp.
  *
  * Se hace desde el servidor (server function) para evitar CORS y para no
  * exponer la URL interna en el bundle. Si la API falla, el componente
@@ -32,7 +37,8 @@ export interface LeadData {
   telefono: string
   /** Opcional: las landing de campaña piden solo nombre, celular y motivo. */
   email?: string
-  presupuesto: string
+  /** Ya no se pregunta en el formulario; si falta se envía "No definido". */
+  presupuesto?: string
   proyecto: string
   mensaje: string
 }
@@ -46,20 +52,6 @@ export interface LeadResponse {
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const RE_TELEFONO = /^[0-9+()\s-]{7,20}$/
-
-/**
- * Normaliza el teléfono a E.164 con código de Ecuador (+593).
- * El formulario pide formato local (`09X XXX XXXX`); la API de Blis Corp
- * interpreta los números sin código de país como Perú, así que se envía
- * siempre con `593` para no guardar el lead con un país equivocado.
- */
-function normalizarTelefonoEc(raw: string): string {
-  const digits = raw.replace(/\D/g, '')
-  if (digits.startsWith('593')) return digits
-  // Móvil o fijo local: 09XXXXXXXX / 0XXXXXXXX → 593XXXXXXXXX
-  if (/^0\d{8,9}$/.test(digits)) return `593${digits.slice(1)}`
-  return digits
-}
 
 export const enviarLead = createServerFn({ method: 'POST' })
   .validator((dato: unknown): LeadData => {
@@ -96,7 +88,7 @@ export const enviarLead = createServerFn({ method: 'POST' })
       nombre: nombre.trim(),
       telefono: normalizarTelefonoEc(telefono.trim()),
       email: emailLimpio.toLowerCase(),
-      presupuesto: (presupuesto ?? '').trim(),
+      presupuesto: normalizarPresupuesto(presupuesto),
       proyecto: proyecto.trim(),
       mensaje: (mensaje ?? '').trim(),
     }

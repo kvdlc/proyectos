@@ -7,7 +7,10 @@ import { Reveal } from '~/components/ui/reveal'
 
 /**
  * Avance de obra de Montebello: carrusel horizontal con las etapas en orden.
- * Si el proyecto no define `obras`, la sección no se renderiza.
+ *
+ * El autoplay arranca solo cuando la sección entra en pantalla (cada 3,5 s),
+ * se detiene al salir del viewport y se pausa con hover o foco. Si el
+ * proyecto no define `obras`, la sección no se renderiza.
  */
 export function Obras() {
   const fotos = assets.obras
@@ -67,6 +70,8 @@ export function Obras() {
               etiqueta={`Avances de obra de ${sitio.nombre}`}
               tema="oscuro"
               permitirAutoplay
+              intervalo={3500}
+              intervaloPrimero={3500}
             />
           </Reveal>
         </div>

@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ChevronDown,
+  HelpCircle,
   Loader2,
   Mail,
   MessageSquare,
@@ -10,22 +11,17 @@ import {
   Send,
   ShieldCheck,
   User,
-  Wallet,
 } from 'lucide-react'
 import { enviarLead } from '~/server/lead'
+import {
+  componerMensajeLead,
+  MOTIVOS_CONTACTO,
+  normalizarPresupuesto,
+} from '~/lib/lead'
 import { mensajeInfo, sitio, urlWhatsapp } from '~/data/site'
-import { getProyectoActivo } from '~/data/proyecto-activo'
 import { trackLead } from '~/lib/analytics'
 import { Button } from '~/components/ui/button'
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
-
-const PRESUPUESTOS_POR_DEFECTO = [
-  'Menos de $40.000',
-  'Entre $40.000 y $60.000',
-  'Entre $60.000 y $90.000',
-  'Más de $90.000',
-  'Aún no lo defino',
-]
 
 const CAMPO =
   'h-12 w-full rounded-xl border border-arena/70 bg-arena-tenue/50 pl-10 pr-3.5 text-sm text-carbono shadow-sm transition-all duration-200 placeholder:text-carbono/35 focus:border-oro focus:bg-blanco focus:outline-none focus:ring-4 focus:ring-oro/15'
@@ -39,14 +35,12 @@ export function LeadForm() {
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
   const [email, setEmail] = useState('')
-  const [presupuesto, setPresupuesto] = useState('')
+  const [motivo, setMotivo] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [acepta, setAcepta] = useState(false)
   const [estado, setEstado] = useState<Estado>('idle')
   const [error, setError] = useState('')
   const [usoFallback, setUsoFallback] = useState(false)
-
-  const opciones = getProyectoActivo().presupuestos ?? PRESUPUESTOS_POR_DEFECTO
 
   const reiniciar = () => {
     setEstado('idle')
@@ -55,7 +49,7 @@ export function LeadForm() {
     setNombre('')
     setTelefono('')
     setEmail('')
-    setPresupuesto('')
+    setMotivo('')
     setMensaje('')
     setAcepta(false)
   }
@@ -79,8 +73,10 @@ export function LeadForm() {
       nombre: nombre.trim(),
       telefono: telefono.trim(),
       email: email.trim(),
-      presupuesto: presupuesto || 'No definido',
-      mensaje: mensaje.trim(),
+      // La API histórica exige `presupuesto`; aquí va el valor neutro y el
+      // motivo real se concatena al mensaje.
+      presupuesto: normalizarPresupuesto(),
+      mensaje: componerMensajeLead(motivo, mensaje),
       proyecto: sitio.slug,
     }
 
@@ -146,7 +142,7 @@ export function LeadForm() {
   const textoWhatsapp = [
     `Hola 👋, soy ${nombre || 'un interesado'}.`,
     `Me interesa ${sitio.nombre}.`,
-    presupuesto ? `Presupuesto: ${presupuesto}.` : '',
+    motivo ? `Motivo: ${motivo}.` : '',
     mensaje ? `Mensaje: ${mensaje}.` : '',
     telefono ? `Mi teléfono es ${telefono}.` : '',
   ]
@@ -219,20 +215,20 @@ export function LeadForm() {
         </div>
 
         <div>
-          <label htmlFor="lead-presupuesto" className={ETIQUETA}>
-            <Wallet className="size-3.5 text-oro" />
-            Presupuesto
+          <label htmlFor="lead-motivo" className={ETIQUETA}>
+            <HelpCircle className="size-3.5 text-oro" />
+            Motivo del contacto
           </label>
           <div className="relative">
-            <Wallet className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-carbono/30" />
+            <HelpCircle className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-carbono/30" />
             <select
-              id="lead-presupuesto"
-              value={presupuesto}
-              onChange={(e) => setPresupuesto(e.target.value)}
+              id="lead-motivo"
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
               className={`${CAMPO} cursor-pointer appearance-none pr-10`}
             >
-              <option value="">Selecciona un rango (opcional)</option>
-              {opciones.map((opcion) => (
+              <option value="">Selecciona un motivo (opcional)</option>
+              {MOTIVOS_CONTACTO.map((opcion) => (
                 <option key={opcion} value={opcion}>
                   {opcion}
                 </option>

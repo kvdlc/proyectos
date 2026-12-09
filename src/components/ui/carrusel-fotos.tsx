@@ -9,9 +9,9 @@ import {
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import type { FotoCarrusel } from '~/config/proyectos'
+import { intervaloFoto } from '~/lib/carrusel'
 import { cn } from '~/lib/utils'
 
-const INTERVALO_AUTOPLAY = 7000
 const UMBRAL_SWIPE = 45
 
 type Tema = 'claro' | 'oscuro'
@@ -24,8 +24,16 @@ interface CarruselFotosProps {
   etiqueta: string
   /** Paleta de los controles. */
   tema?: Tema
-  /** Muestra el botón de reproducción automática (desactivada por defecto). */
+  /**
+   * Activa el autoplay cuando el carrusel entra en pantalla. Arranca
+   * encendido, se detiene al salir del viewport y se pausa con hover, foco
+   * o pestaña oculta.
+   */
   permitirAutoplay?: boolean
+  /** Milisegundos entre fotos (por defecto 3000). */
+  intervalo?: number
+  /** Milisegundos de la primera foto del ciclo (por defecto `intervalo`). */
+  intervaloPrimero?: number
 }
 
 /**
@@ -33,8 +41,9 @@ interface CarruselFotosProps {
  *
  * - Navegación con flechas, dots, teclado (← →, Inicio, Fin) y swipe táctil.
  * - Una foto por vista, sin deformar: contenedor cuadrado y `object-cover`.
- * - El autoplay es opcional, arranca apagado y se pausa al pasar el cursor,
- *   al enfocar un control o cuando la pestaña queda oculta.
+ * - Con `permitirAutoplay`, el carrusel **no avanza hasta que entra en
+ *   pantalla** (IntersectionObserver). Al salir se detiene y vuelve a
+ *   arrancar cuando regresa. Se pausa con hover, foco o pestaña oculta.
  */
 export function CarruselFotos({
   id,
@@ -42,13 +51,18 @@ export function CarruselFotos({
   etiqueta,
   tema = 'claro',
   permitirAutoplay = false,
+  intervalo = 3000,
+  intervaloPrimero,
 }: CarruselFotosProps) {
   const total = fotos.length
   const [indice, setIndice] = useState(0)
-  const [reproduciendo, setReproduciendo] = useState(false)
+  const [reproduciendo, setReproduciendo] = useState(permitirAutoplay)
   const [pausado, setPausado] = useState(false)
+  const [enPantalla, setEnPantalla] = useState(false)
+  const [pestanaVisible, setPestanaVisible] = useState(true)
   const reducido = useReducedMotion()
 
+  const contenedorRef = useRef<HTMLDivElement>(null)
   const inicioX = useRef<number | null>(null)
   const inicioY = useRef<number | null>(null)
   const arrastrando = useRef(false)
@@ -63,14 +77,55 @@ export function CarruselFotos({
   const siguiente = useCallback(() => ir(indice + 1), [ir, indice])
   const anterior = useCallback(() => ir(indice - 1), [ir, indice])
 
+  // El autoplay solo corre cuando el carrusel está realmente a la vista.
+  useEffect(() => {
+    if (!permitirAutoplay) return
+    const nodo = contenedorRef.current
+    if (!nodo) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setEnPantalla(true)
+      return
+    }
+    const observador = new IntersectionObserver(
+      ([entrada]) => {
+        setEnPantalla(Boolean(entrada?.isIntersecting) && (entrada?.intersectionRatio ?? 0) >= 0.35)
+      },
+      { threshold: [0, 0.35, 0.6, 1] },
+    )
+    observador.observe(nodo)
+    return () => observador.disconnect()
+  }, [permitirAutoplay])
+
+  // Pausa real cuando la pestaña queda oculta; al volver se reprograma.
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const actualizar = () => setPestanaVisible(!document.hidden)
+    actualizar()
+    document.addEventListener('visibilitychange', actualizar)
+    return () => document.removeEventListener('visibilitychange', actualizar)
+  }, [])
+
   useEffect(() => {
     if (!permitirAutoplay || !reproduciendo || pausado || reducido) return
-    const temporizador = window.setInterval(() => {
-      if (document.hidden) return
+    if (!enPantalla || !pestanaVisible) return
+    // La primera foto del ciclo dura `intervaloPrimero`; el resto, `intervalo`.
+    const espera = intervaloFoto(indice, intervalo, intervaloPrimero)
+    const temporizador = window.setTimeout(() => {
       setIndice((actual) => (actual + 1) % total)
-    }, INTERVALO_AUTOPLAY)
-    return () => window.clearInterval(temporizador)
-  }, [permitirAutoplay, reproduciendo, pausado, reducido, total])
+    }, espera)
+    return () => window.clearTimeout(temporizador)
+  }, [
+    permitirAutoplay,
+    reproduciendo,
+    pausado,
+    reducido,
+    enPantalla,
+    pestanaVisible,
+    indice,
+    total,
+    intervalo,
+    intervaloPrimero,
+  ])
 
   function alTeclado(evento: KeyboardEvent<HTMLDivElement>) {
     if (evento.key === 'ArrowLeft') {
@@ -132,6 +187,7 @@ export function CarruselFotos({
 
   return (
     <div
+      ref={contenedorRef}
       id={id}
       role="region"
       aria-roledescription="carrusel"
@@ -164,7 +220,7 @@ export function CarruselFotos({
         )}
       >
         <div
-          className="flex touch-pan-y select-none transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="flex touch-pan-y select-none transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           style={{ transform: `translate3d(-${indice * 100}%, 0, 0)` }}
           onPointerDown={alBajar}
           onPointerUp={alSubir}
@@ -218,7 +274,7 @@ export function CarruselFotos({
           onClick={anterior}
           aria-label="Foto anterior"
           className={cn(
-            'absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro focus-visible:ring-offset-2 sm:left-5 sm:size-12',
+            'absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur transition-all duration-500 ease-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro focus-visible:ring-offset-2 sm:left-5 sm:size-12',
             oscuro ? 'focus-visible:ring-offset-verde-oscuro' : 'focus-visible:ring-offset-blanco',
             claseFlecha,
           )}
@@ -230,7 +286,7 @@ export function CarruselFotos({
           onClick={siguiente}
           aria-label="Siguiente foto"
           className={cn(
-            'absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur transition-all hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro focus-visible:ring-offset-2 sm:right-5 sm:size-12',
+            'absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border shadow-lg backdrop-blur transition-all duration-500 ease-out hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro focus-visible:ring-offset-2 sm:right-5 sm:size-12',
             oscuro ? 'focus-visible:ring-offset-verde-oscuro' : 'focus-visible:ring-offset-blanco',
             claseFlecha,
           )}

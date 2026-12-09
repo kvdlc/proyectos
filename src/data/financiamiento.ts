@@ -9,7 +9,9 @@ import { buscarLote } from './lotes'
  * - `PRECIO_M2` vive en `./lotes` (precio = área × PRECIO_M2).
  * - `DESCUENTO_CONTADO` = 3% de descuento por pago de contado.
  * - `ENTRADA_PORCENTAJE` = 50% de entrada en el plan de cuotas.
- * - `CUOTA_MINIMA` = cuota mensual mínima aceptada.
+ * - `CUOTA_MINIMA` = cuota mensual mínima aceptada. Por defecto la calculadora
+ *   NO usa el mínimo: arranca con la **cuota de equilibrio**, la que deja el
+ *   saldo a la firma de la escritura en $0.
  * - `DIA_PAGO_MIN` / `DIA_PAGO_MAX` = días de pago elegibles (1–28).
  * - `ULTIMO_ANIO_CUOTA` / `ULTIMO_MES_CUOTA` = último mes con cuotas.
  *
@@ -94,7 +96,7 @@ export function validarCuotaMensual(cuota: number): string | null {
     return 'Ingresa un valor de cuota válido.'
   }
   if (cuota < CUOTA_MINIMA) {
-    return `La cuota mensual mínima es de $${CUOTA_MINIMA}. Ajusta el valor para continuar.`
+    return `La cuota mínima es $${CUOTA_MINIMA}. Ajusta el valor para continuar.`
   }
   return null
 }
@@ -113,6 +115,35 @@ export function numeroCuotasHastaLimite(fechaCompra: Date = new Date()): number 
   const indicePrimera = indiceCompra + 1
   const indiceLimite = ULTIMO_ANIO_CUOTA * 12 + (ULTIMO_MES_CUOTA - 1)
   return Math.max(0, indiceLimite - indicePrimera + 1)
+}
+
+/**
+ * Cuota de equilibrio: la cuota mensual entera que hace que el saldo a la
+ * firma de la escritura quede exactamente en 0.
+ *
+ * Fórmula:
+ *
+ *     cuotaEquilibrio = max(CUOTA_MINIMA, ceil(saldoFinanciado / numeroCuotas))
+ *
+ * donde `saldoFinanciado = precio × (1 − ENTRADA_PORCENTAJE)` y `numeroCuotas`
+ * son los meses desde el mes siguiente a la compra hasta octubre de 2027.
+ * Es la cuota que la calculadora muestra por defecto (no la mínima) y se
+ * recalcula al cambiar de lote.
+ *
+ * Devuelve `null` si el lote no existe o si el plazo de cuotas ya venció.
+ */
+export function calcularCuotaEquilibrio(
+  loteNumero: number,
+  fechaCompra: Date = new Date(),
+): number | null {
+  const lote = buscarLote(loteNumero)
+  if (!lote) return null
+
+  const numeroCuotas = numeroCuotasHastaLimite(fechaCompra)
+  if (numeroCuotas === 0) return null
+
+  const saldoFinanciado = lote.precioTotal * (1 - ENTRADA_PORCENTAJE)
+  return Math.max(CUOTA_MINIMA, Math.ceil(saldoFinanciado / numeroCuotas))
 }
 
 /** Precio de contado: 3% de descuento sobre el precio del lote. */

@@ -69,19 +69,19 @@ export function Desarrolladores() {
                   {empresas.map((empresa) => (
                     <article
                       key={empresa.nombre}
-                      className="group flex flex-col items-center bg-azul px-6 py-9 text-center transition-colors duration-300 hover:bg-azul-claro/40 sm:py-10"
+                      className="group flex flex-col items-center bg-azul px-6 py-10 text-center transition-colors duration-500 ease-out hover:bg-azul-claro/40 sm:py-12"
                     >
-                      <div className="flex h-20 items-center justify-center sm:h-24">
+                      <div className="flex h-[132px] items-center justify-center sm:h-[212px]">
                         {empresa.logo ? (
                           <img
                             src={empresa.logo}
                             alt={`Logo de ${empresa.nombre}`}
                             loading="lazy"
                             decoding="async"
-                            className="h-16 w-auto max-w-[220px] object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] sm:h-20"
+                            className="h-[120px] w-auto max-w-[260px] object-contain drop-shadow-[0_4px_18px_rgba(0,0,0,0.4)] transition-transform duration-500 ease-out group-hover:scale-[1.03] sm:h-[190px] sm:max-w-[300px]"
                           />
                         ) : (
-                          <span className="flex size-16 items-center justify-center rounded-2xl border border-oro/30 bg-oro/10 font-display text-xl font-bold text-oro transition-colors duration-300 group-hover:bg-oro group-hover:text-azul sm:size-20">
+                          <span className="flex size-20 items-center justify-center rounded-2xl border border-oro/30 bg-oro/10 font-display text-2xl font-bold text-oro transition-colors duration-500 ease-out group-hover:bg-oro group-hover:text-azul sm:size-28 sm:text-3xl">
                             {iniciales(empresa.nombre)}
                           </span>
                         )}

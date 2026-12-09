@@ -39,7 +39,7 @@ function Pregunta({
   return (
     <AccordionPrimitive.Item
       value={valor}
-      className="group/card overflow-hidden rounded-2xl border border-arena/60 bg-blanco shadow-[0_2px_14px_-8px_rgba(2,64,83,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:border-oro/50 hover:shadow-[0_18px_40px_-24px_rgba(2,64,83,0.45)] data-[state=open]:border-oro/60 data-[state=open]:shadow-[0_20px_45px_-26px_rgba(2,64,83,0.5)]"
+      className="group/card overflow-hidden rounded-2xl border border-arena/60 bg-blanco shadow-[0_2px_14px_-8px_rgba(2,64,83,0.3)] transition-all duration-500 ease-out hover:-translate-y-0.5 hover:border-oro/50 hover:shadow-[0_18px_40px_-24px_rgba(2,64,83,0.45)] data-[state=open]:border-oro/60 data-[state=open]:shadow-[0_20px_45px_-26px_rgba(2,64,83,0.5)]"
     >
       <AccordionPrimitive.Header className="flex">
         <AccordionPrimitive.Trigger className="group flex w-full items-center justify-between gap-4 px-5 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-oro">

@@ -640,9 +640,9 @@ desde **300 m²**, **$120/m²**, desde **$36.000**, **entrada del 50%**, cuotas 
 - **`/f1`:** el gancho, los chips y los textos del formulario están en `f1.tsx`. Los motivos se
   editan en `MOTIVOS` y los códigos de país en `CODIGOS`.
 - **`/timeline`:** los hitos están en `src/data/timeline.ts` (fecha, etapa, título, descripción).
-  Desde 2026-12-09 reproducen **literalmente** la línea de tiempo del sitio viejo
-  (`/tmp/old_timeline.html`): mismas fechas, mismo orden y **sin** cierre inventado en 2027. El
-  detalle del cambio está en la sección "Línea de tiempo real y logos verticales (2026-12-09)".
+  Es una **selección curada de 9 hitos** (2025 → noviembre de 2027), no la cronología completa ni
+  las fechas viejas de 2023/2024. El detalle está en "Cronología curada y logos verticales
+  (2026-12-09)".
 
 ### Formulario de `/f1`
 
@@ -678,10 +678,10 @@ desde **300 m²**, **$120/m²**, desde **$36.000**, **entrada del 50%**, cuotas 
 - `public/sitemap.xml` incluye `/f1` y `/timeline`; `/gracias` queda fuera por ser `noindex`.
 - El enlace **Línea de tiempo** se agregó al footer. El footer completo (con su formulario) se
   oculta en `/f1` y `/gracias` para no duplicar la captación; el navbar se mantiene.
-- `src/data/timeline.test.ts` verifica que los hitos tengan fecha/título/descripción, que
-  conserven el **orden y las fechas literales** del sitio viejo (2025 antes que 2023, sin ordenar
-  por año), que cierren con "Próximamente en Septiembre 2024", que existan las 5 proyecciones de
-  2024, los 3 hitos destacados y que no reaparezcan referencias a Pujilí/Montana/Ventura.
+- `src/data/timeline.test.ts` verifica que los 9 hitos tengan fecha/título/descripción, que estén
+  en **orden cronológico ascendente**, que arranquen en 2025 (sin 2023/2024), que cierren con la
+  entrega de noviembre de 2027, que los 3 destacados sean los esperados y que no reaparezcan
+  Pujilí/Montana/Ventura.
 
 ### Verificación de este cambio
 
@@ -734,7 +734,7 @@ descargados de la carpeta **Empresas** de la nube de Blis Corp:
 Los archivos en color quedan como referencia histórica; el config usa los verticales blancos. La
 franja ya no es una tarjeta blanca: muestra el logo vertical grande (64–80 px de alto) directamente
 sobre la franja oscura y cae al monograma si falta `empresa.logo`. El detalle está en
-"Línea de tiempo real y logos verticales (2026-12-09)".
+"Cronología curada y logos verticales (2026-12-09)".
 
 ### Verificación
 
@@ -742,54 +742,50 @@ sobre la franja oscura y cae al monograma si falta `empresa.logo`. El detalle es
 - Capturas: `preview-secciones-nuevas.jpg` (página completa, orden), `preview-logo-banda.jpg`
   (banda de marca) y `preview-desarrolladores.jpg` (equipo + franja de empresas).
 
-## Línea de tiempo real y logos verticales (2026-12-09)
+## Cronología curada y logos verticales (2026-12-09)
 
-Cambios pedidos por el cliente: la cronología debía ser **la del sitio viejo** y los logos de las
-empresas debían verse **más grandes, verticales y en blanco**. Sin push ni deploy.
+Cambios pedidos por el cliente: la cronología debía mostrar **solo los hitos importantes desde
+2025** y los logos de las empresas debían verse **más grandes, verticales y en blanco**. Sin push
+ni deploy.
 
-### Hitos reales (`src/data/timeline.ts`)
+### Hitos curados (`src/data/timeline.ts`)
 
-Fuente: `montebello.ec/timeline` (copia local `/tmp/old_timeline.html`, idéntica a la versión
-online salvo nonces de WordPress). Se parsearon los 24 ítems `dipi_timeline_item` del HTML y se
-reprodujeron **las fechas y el orden literales**, sin ordenar por año ni inventar cierres:
+El proyecto arranca en **2025**. La cronología ya **no** reproduce los 23 hitos del sitio viejo:
+es una **selección curada de 9 hitos principales**, todos de 2025 en adelante y en orden
+cronológico ascendente. Fechas tomadas del cronograma del cliente (Notion, "Cronograma de
+Desarrollo Montebello") y de las que ya estaban en el repo; **no se inventó ninguna**:
 
-- 15 y 20 de diciembre del 2025 (evaluación de compra; marca, nombre y web).
-- 14, 29 y 30 de enero del 2025 (negociaciones, topografía, inicio del plano).
-- 01, 02, 04 y 06 de febrero del 2025 (plano oficial, linderos, equipo comercial y primera
-  venta, apertura de vías).
-- 06, 04, 11, 12, 13 y 20 de abril del 2023 (banderines, escritura, factibilidades de energía,
-  telefonía, luz y CNT).
-- 04 de julio del 2023 (agua potable y alcantarillado).
-- 04 de octubre del 2023 (ingreso a georreferenciación del anteproyecto).
-- **Próximamente en** enero, marzo, mayo, junio y septiembre de 2024 (aprobación del anteproyecto,
-  estudios, presentación del proyecto final, entrega del proyecto final y inicio/entrega de obras).
+| Fecha | Hito | Etapa |
+|---|---|---|
+| 14 de enero de 2025 | Negociación y compra del terreno (promesa de compra venta) | Origen |
+| 29–30 de enero de 2025 | Levantamiento topográfico | Planificación |
+| 30 de enero de 2025 | Desarrollo de la cabida arquitectónica | Planificación |
+| 1 de febrero de 2025 | Entrega y aprobación del plano oficial | Planificación |
+| 1 de febrero de 2025 | Inicio de ventas y primera venta | Comercialización |
+| 3–10 de febrero de 2025 | Apertura de vías | Obras |
+| 10–25 de febrero de 2025 | Limpieza y preparación del terreno | Obras |
+| 20 de diciembre de 2025 | Lanzamiento de la web y la marca | Comercialización |
+| Noviembre de 2027 | Entrega del proyecto | Entrega |
 
-Total: **23 hitos**. El orden del arreglo es el del HTML: **2025 → 2023 → proyecciones 2024**, que
-no es cronológico; el test lo verifica a propósito. Los 5 hitos "Próximamente" llevan
-`proyeccion: true` y se dibujan con borde discontinuo y la etiqueta "Proyección". `hitosDestacados`
-expone los 3 marcados con `destacado` (primera venta, apertura de vías y escritura de la
-propiedad) para el resumen de la landing.
+Reglas para no volver a inflar la cronología:
 
-**Descartado:** 1 hito, el del **05 de julio del 2023**, "A la espera de la presentación del
-anteproyecto residencial montana". Su descripción era un aviso de la pausa del anteproyecto de
-**Residencial Ventura** en el municipio de **Pujilí**: otro proyecto. Los demás ítems que nombraban
-a "Residencial Montana" o Pujilí (04/10/2023 y las proyecciones de 2024) se conservaron porque su
-hito sí aplica; solo se limpió el nombre del proyecto ajeno en la descripción. El test prohíbe que
-reaparezcan "pujilí", "montana" o "ventura" en el texto.
-
-**Ojo:** las proyecciones de 2024 se conservan tal como se publicaron, aunque algunas (por ejemplo
-"entrega de escrituras" en junio de 2024) chocan con la entrega comercial vigente de noviembre de
-2027. Son parte de la cronología histórica; si el cliente quiere, se actualizan solo en
-`timeline.ts`.
+1. **Solo hitos importantes**, entre 8 y 10. No copiar el cronograma completo de Notion.
+2. **Todos desde 2025**: nada de 2023/2024 ni de las proyecciones "Próximamente".
+3. **Orden cronológico ascendente**; `timeline.test.ts` lo valida con un parser que entiende
+   rangos como "3–10 de febrero de 2025".
+4. **Cierre obligatorio en noviembre de 2027** (etapa `Entrega`).
+5. `hitosDestacados` expone 3 (`negociacion-compra-terreno`, `primera-venta`,
+   `entrega-proyecto`) para el resumen de la landing.
+6. Sin referencias a Pujilí, Montana ni Ventura: el test las prohíbe.
 
 ### Landing vs. página completa
 
 `TimelineSeccion` acepta `modo: 'resumen' | 'completo'`:
 
 - `modo="resumen"` (landing, `src/routes/index.tsx`): bloque **"Conoce la historia del proyecto"**
-  con 3 cifras (23 hitos, 2023–2025, 7 lotes disponibles), 3 hitos destacados y el botón
+  con 3 cifras (**9 hitos, 2025–2027, 7 lotes disponibles**), 3 hitos destacados y el botón
   **"Ver la línea de tiempo completa"** que lleva a `/timeline`. No renderiza la lista completa.
-- `modo="completo"` (por defecto, `/timeline`): los 23 hitos en la línea vertical alternada, con
+- `modo="completo"` (por defecto, `/timeline`): los 9 hitos en la línea vertical alternada, con
   `conCierre` para el bloque comercial final.
 
 El test de orden de secciones (`src/config/proyectos.test.ts`) ahora busca `<TimelineSeccion` y
@@ -816,14 +812,15 @@ centrados. Si falta `empresa.logo`, cae al monograma.
 ### Verificación
 
 - `npm run build` ✅ (`vite build` + `tsc --noEmit`).
-- `npm test` ✅ **62 tests** (4 archivos), incluidos los 8 de `timeline.test.ts`.
+- `npm test` ✅ **84 tests** (6 archivos), incluidos los 9 de `timeline.test.ts`.
 - SSR comprobado: `/` contiene "Conoce la historia del proyecto", el CTA a `/timeline` y los dos
-  logos verticales; `/timeline` renderiza 23 hitos, las fechas de 2025 y las proyecciones de 2024.
+  logos verticales; `/timeline` renderiza los **9 hitos**, desde enero de 2025 hasta noviembre de
+  2027, sin fechas de 2023/2024.
 - Navegador (Playwright local, 1440 px y 390 px): sin errores de consola, sin desborde horizontal
   (`scrollWidth === clientWidth`), logos a 80 px de alto y CTA visible.
-- Capturas: `preview-timeline-seccion.jpg` (bloque informativo con CTA),
-  `preview-timeline-pagina.jpg` (`/timeline` completa, 1440×6566) y
-  `preview-empresas-logos.jpg` (franja "Desarrollado por").
+- Capturas: `preview-timeline-curado.jpg` (`/timeline` completa con los 9 hitos),
+  `preview-timeline-seccion.jpg` (bloque informativo con CTA), `preview-timeline-pagina.jpg`
+  (referencia anterior) y `preview-empresas-logos.jpg` (franja "Desarrollado por").
 
 ## Calculadora de inversión con dos modalidades (2026-12-09)
 
@@ -844,16 +841,22 @@ modalidades seleccionables: **Contado** y **En cuotas**. La lógica vive en
 | N.º de cuotas | meses desde el **mes siguiente a la compra** hasta **octubre de 2027**, ambos incluidos | `ULTIMO_ANIO_CUOTA`, `ULTIMO_MES_CUOTA` |
 | Total en cuotas | `cuotaMensual × numeroCuotas` | — |
 | Saldo a la firma | `max(0, precio − entrada − totalCuotas)` | — |
-| Cuota sugerida | `ceil(saldoFinanciado / numeroCuotas)`, solo si el saldo a la firma es > 0 | `calcularPlanCuotas` |
-| Cuota mínima | $500; con menos no se calcula ni se muestra el plan | `CUOTA_MINIMA` |
+| Cuota de equilibrio (por defecto) | `max(CUOTA_MINIMA, ceil(saldoFinanciado / numeroCuotas))`; deja el saldo a la firma en **0** | `calcularCuotaEquilibrio` |
+| Opciones fijas de cuota | 500 · 800 · 1000 · 1500 · 2000; queda marcada la que coincide o, si no, la inmediata superior a la de equilibrio | `CUOTAS_RAPIDAS` en `Calculadora.tsx` |
+| Cuota mínima | $500; con menos se muestra "La cuota mínima es $500" y no se calcula el plan (no se usa como default) | `CUOTA_MINIMA` |
 | Día de pago | 1–28; cada cuota cae ese día de su mes | `DIA_PAGO_MIN`, `DIA_PAGO_MAX` |
 
 - La compra es "hoy" cuando se monta el componente (`useState(() => new Date())`). Las pruebas
   inyectan `fechaCompra` para no depender del día de ejecución.
+- **Cuota por defecto = cuota de equilibrio.** Al abrir la modalidad "En cuotas" (o al cambiar de
+  lote) el input ya trae `calcularCuotaEquilibrio(lote, fechaCompra)` y el saldo a la firma se
+  muestra en **$0**. No se fomenta el mínimo de $500: si el usuario escribe menos, el plan no se
+  calcula y aparece el error. El default se recalcula solo al cambiar el lote seleccionado.
 - Ejemplo (lote 7, 300 m², $36.000, compra 9-dic-2026): entrada $18.000, 10 cuotas (ene–oct
-  2027), con $1.000/mes el total en cuotas es $10.000 y el saldo a la firma $8.000; la cuota
-  mínima para llegar a 0 es $1.800. Con $1.800 o más el saldo se muestra en **0** con el aviso
-  "Tu cuota cubre todo el saldo".
+  2027). La cuota de equilibrio es **$1.800** (`18.000 / 10`) y deja el saldo en **$0**. Con
+  $1.000/mes el saldo a la firma sería $8.000. La opción fija marcada por defecto es **$2.000**
+  (la inmediata superior, porque $1.800 no está en la lista); al pulsarla se recalcula con
+  $2.000.
 - Si la compra ocurre después de octubre de 2027, no hay cuotas: el plan muestra el saldo completo
   y un aviso de plazo cerrado.
 - El saldo nunca se muestra negativo y el mensaje sugiere la cuota calculada, no un valor fijo.
@@ -864,14 +867,21 @@ modalidades seleccionables: **Contado** y **En cuotas**. La lógica vive en
 2. **Descuento de contado:** `DESCUENTO_CONTADO` en `src/data/financiamiento.ts`. El texto
    ("3%") se genera desde la constante.
 3. **Entrada:** `ENTRADA_PORCENTAJE` (0.5 = 50%).
-4. **Cuota mínima:** `CUOTA_MINIMA`; el input, el mensaje de error y los atajos se ajustan solos.
-5. **Plazo:** `ULTIMO_ANIO_CUOTA` / `ULTIMO_MES_CUOTA` para el cálculo y `FECHA_LIMITE_CUOTAS`
+4. **Cuota de equilibrio:** `calcularCuotaEquilibrio` aplica
+   `max(CUOTA_MINIMA, ceil(saldoFinanciado / numeroCuotas))`. Es el default de la calculadora.
+   Si cambia la entrada o el plazo, el valor se recalcula solo.
+5. **Cuota mínima:** `CUOTA_MINIMA`; el input, el mensaje de error y las opciones fijas se ajustan
+   solos. El mínimo solo limita, no es el valor por defecto.
+6. **Opciones fijas:** `CUOTAS_RAPIDAS` en `Calculadora.tsx`. La marcada se calcula con
+   `opcionCuotaMarcada`: coincidencia exacta con el input o, si no, la inmediata superior a la
+   cuota de equilibrio. Si el equilibrio supera la opción más alta, no se marca ninguna.
+7. **Plazo:** `ULTIMO_ANIO_CUOTA` / `ULTIMO_MES_CUOTA` para el cálculo y `FECHA_LIMITE_CUOTAS`
    para el texto visible. Si cambia el plazo, actualiza también los números esperados en
    `financiamiento.test.ts` (10 cuotas desde dic-2026, 21 desde ene-2026, etc.).
-6. **Día de pago:** `DIA_PAGO_MIN` / `DIA_PAGO_MAX` (1–28 porque así existe en todos los meses).
-7. **Entrega / escritura:** `FECHA_ENTREGA_PROYECTO` y `FECHA_ENTREGA_ESCRITURAS`. La ficha HTML
+8. **Día de pago:** `DIA_PAGO_MIN` / `DIA_PAGO_MAX` (1–28 porque así existe en todos los meses).
+9. **Entrega / escritura:** `FECHA_ENTREGA_PROYECTO` y `FECHA_ENTREGA_ESCRITURAS`. La ficha HTML
    (`src/lib/ficha.ts`), el anteproyecto y la timeline también usan estas constantes.
-8. Al terminar: `npm test` y `npm run build`.
+10. Al terminar: `npm test` y `npm run build`.
 
 La imagen del sorteo es `public/img/montebello/sorteo-swm-g01.jpg` (800 × 600). Es una **foto real
 de un SWM G01** (no placeholder), descargada de Wikimedia Commons:
@@ -885,8 +895,11 @@ del cliente, actualiza el crédito y el `alt`.
   cambiar de modalidad; foco visible con `focus-within:ring-2`.
 - Contado: precio de lista, descuento del 3%, precio final, ahorro y tarjeta destacada del sorteo
   con foto, "Solo 3 participantes" y CTA de WhatsApp.
-- En cuotas: input de cuota con `inputMode="numeric"` (solo admite dígitos), mínimo $500, error
-  con `aria-live="polite"` + `aria-invalid`, atajos ($500–$2.000) y selector de día 1–28.
+- En cuotas: el input arranca con la **cuota de equilibrio** (ej. $1.800 para el lote 7) y el
+  saldo a la firma se ve en **$0**. Es `inputMode="numeric"`, editable a mano; con menos de $500
+  aparece "La cuota mínima es $500" y no se calcula el plan.
+- Opciones fijas **500 · 800 · 1000 · 1500 · 2000**: queda marcada la que coincide con el input o,
+  si no, la inmediata superior a la cuota de equilibrio. Al cambiar de lote se recalcula el default.
 - Resultados: entrada, número de cuotas, primera y última fecha (formato largo en español),
   total en cuotas y saldo a la firma. Si la cuota no alcanza, aviso con el saldo restante y botón
   para aplicar la cuota sugerida.
@@ -896,14 +909,151 @@ del cliente, actualiza el crédito y el `alt`.
 
 ### Verificación
 
-- `npm test`: **62 tests** en 4 archivos; los 15 nuevos cubren descuento del 3%, cuota mínima,
-  número de cuotas hasta octubre 2027, primera/última fecha con día elegido, entrada del 50%,
-  saldo a la firma, saldo 0 cuando la cuota cubre todo, cuota sugerida y plazo vencido.
-- `npm run build` ✅ (Vite + Nitro + `tsc --noEmit`) y `npm run lint` ✅.
-- Navegador local (Chromium + Playwright): con cuota 400 no aparece el plan y sí el error; con
-  2.000 se muestra el aviso de saldo cubierto; el botón "Usar $1.800" aplica la cuota sugerida;
-  las fechas muestran "5 de enero de 2027" y "5 de octubre de 2027"; sin errores de consola.
-- Capturas: `preview-calculadora-contado.jpg` y `preview-calculadora-cuotas.jpg` (1440 px), más
-  las variantes móviles `preview-calculadora-contado-390.jpg` y
-  `preview-calculadora-cuotas-390.jpg` (390 px). En las capturas se oculta la barra fija para
-  encuadrar la sección completa.
+- `npm test`: **84 tests** en 6 archivos (20 de `financiamiento.test.ts` y 9 de
+  `timeline.test.ts`). Los casos nuevos cubren la cuota de equilibrio con saldo 0, el recálculo
+  por lote/plazo, el piso de $500 y el mínimo como error.
+- `npm run build` ✅ (Vite + Nitro + `tsc --noEmit`).
+- Navegador local (Chromium + Playwright, `/?lote=7` → "En cuotas"): el input trae **$1.800**, el
+  saldo a la firma muestra **$0**, la opción **$2.000** queda marcada, y con 400 aparece el error
+  sin plan; sin errores de consola.
+- Capturas: `preview-calculadora-default.jpg` (default con saldo $0), `preview-calculadora-contado.jpg`
+  y `preview-calculadora-cuotas.jpg` (1440 px), más las variantes móviles
+  `preview-calculadora-contado-390.jpg` y `preview-calculadora-cuotas-390.jpg` (390 px). En las
+  capturas se oculta la barra fija para encuadrar la sección completa.
+
+## Ajustes de estética, sliders y formulario (2026-12-09)
+
+Segunda tanda de ajustes del cliente sobre la landing. Sin push ni deploy. Verificado con
+`npm run build`, `npm run lint` y `npm test` (84 tests en 6 archivos).
+No se tocaron la calculadora, `financiamiento.ts`, el masterplan, el hero estático, la línea de
+tiempo ni el panel del lote.
+
+### 1. Tarjeta del logo en "Características"
+
+`src/components/sections/Caracteristicas.tsx` + entrada `caracteristicas` de
+`src/config/proyectos.ts`.
+
+- La imagen del logo (`logos/logo-blanco.jpg`) va **a sangre**: `absolute inset-0 h-full w-full
+  object-cover`. Ya no se encoge al 70 % ni queda un marco gris alrededor.
+- **Sin overlay azul** sobre la imagen. Solo queda un degradado inferior (`h-[40%]`, de
+  `--color-verde` a transparente) para que el texto blanco se lea sobre el fondo claro del logo.
+- **Marco azul `#024053`** (`border-2 border-verde`, el token `--color-verde` es el primario del
+  proyecto) con **resplandor** y un **brillo muy sutil** que recorre la tarjeta cada 9 s. Las
+  clases están en `src/styles.css`: `.tarjeta-logo-glow`, `.tarjeta-logo-glow__brillo` y los
+  keyframes `tarjeta-logo-resplandor` (7 s) y `tarjeta-logo-brillo`. Respetan
+  `prefers-reduced-motion` por la regla global.
+- El texto (título y descripción) va sobre la franja inferior del degradado, con `text-shadow`
+  suave. El icono pasa a un chip dorado con `backdrop-blur`.
+
+**Dónde se edita:** en la tarjeta destacada del config:
+
+```ts
+{
+  icono: 'area',
+  titulo: 'Lotes desde 300 m²',
+  texto: '…',
+  imagen: `${IMG}/logos/logo-blanco.jpg`,
+  imagenAlt: 'Logo de Montebello Ambato Club House',
+  marcoGlow: true,   // marco azul + resplandor + brillo
+  destacada: true,
+}
+```
+
+`imagenAlt` y `marcoGlow` son campos nuevos de `CaracteristicaProyecto`. Sin `marcoGlow`, una
+tarjeta con imagen usa borde neutro y el mismo comportamiento a sangre.
+
+### 2. Transiciones más fluidas
+
+- `src/components/ui/reveal.tsx`: la entrada baja a **600 ms** con `easeOut` de la casa
+  (`[0.22, 1, 0.36, 1]`), desplazamientos más cortos (`y: 24`, `x: 28`, `scale: 0.94`) y
+  desenfoque de 6 px. `StaggerItem` también a 600 ms. Antes eran 700/550 ms con movimientos de
+  36/56 px.
+- Hovers de tarjetas grandes (características, FAQ, logros, logos de empresas) a **500 ms** con
+  `ease-out`; botones flotantes (WhatsApp, volver arriba) a 500 ms. Los micro-controles (dots,
+  chevrons, links) siguen entre 200 y 300 ms para no sentirse lentos.
+- El desplazamiento del carrusel pasa de 900 ms a **600 ms** con la misma curva suave. No hay
+  rebotes ni `spring`.
+
+### 3. Testimonios (`Clientes.tsx`)
+
+- El autoplay **no arranca hasta que el carrusel entra en pantalla**. `CarruselFotos` crea un
+  `IntersectionObserver` sobre su contenedor con umbral 0.35: al salir se detiene y al volver se
+  reprograma.
+- Al entrar, la **primera foto dura 4 s** y las siguientes **2 s** (`intervaloPrimero={4000}`,
+  `intervalo={2000}`). El intervalo se calcula con `intervaloFoto` de `src/lib/carrusel.ts`.
+- Se pausa con hover, con foco dentro del carrusel, con `prefers-reduced-motion` y cuando la
+  pestaña queda oculta. El botón Pausar/Reanudar sigue disponible.
+- **Contador variable:** muestra `lotesVendidos` (hoy **30**, derivado del catálogo de
+  `src/data/lotes.ts`) en lugar del número de fotos. El texto es
+  `30 historias reales · 30 lotes vendidos` (cifra grande + leyenda). Al cambiar el estado de un
+  lote en `DATOS`, el contador se actualiza solo.
+
+**Cómo conectarlo al panel de blis-corp:** hoy `blis-corp` **no expone un endpoint público de
+inventario de lotes de Montebello** (el panel maneja proyectos, cobranza y leads, no este
+catálogo), así que la cifra se deriva del catálogo local. Cuando exista el dato remoto:
+
+1. Publicar en blis-corp un endpoint de solo lectura, por ejemplo
+   `GET https://blis-corp.com/api/proyectos/montebello/lotes` que devuelva
+   `{ total, vendidos, disponibles }` (o la tabla de lotes con su estado).
+2. Consumirlo desde una **server function** nueva (`src/server/lotes.ts`) o desde Supabase,
+   igual que `src/server/proyecto.ts`, para no exponer credenciales en el bundle.
+3. Reemplazar en `Clientes.tsx` la constante `lotesVendidos` por el valor remoto (con el
+   catálogo local como respaldo si la llamada falla).
+4. Mientras tanto, la fuente de verdad es `DATOS` en `src/data/lotes.ts`; los tests
+   (`src/data/lotes.test.ts`) fijan los 30 vendidos y los 7 disponibles.
+
+### 4. Slider de obras (`Obras.tsx`)
+
+- Misma lógica de visibilidad: no avanza hasta estar en pantalla y se detiene al salir.
+- Autoplay cada **3,5 s** (`intervalo={3500}`), pausa con hover, foco o pestaña oculta. El botón
+  manual Pausar/Reanudar se mantiene.
+
+### 5. Logos de empresas más grandes (`Desarrolladores.tsx`)
+
+- Logo vertical blanco: **190 px de alto en desktop** (antes 80) y **120 px en móvil** (antes 64),
+  con `max-w` de 300/260 px.
+- El contenedor crece a 212 px (desktop) y 132 px (móvil); el nombre y el rol siguen debajo,
+  centrados. Hover suave de 500 ms con escala 1.03.
+- Si falta `empresa.logo`, el monograma también crece (`size-28` en desktop).
+
+### 6. Formulario: "Motivo del contacto" (`LeadForm.tsx` + `src/server/lead.ts`)
+
+- Se reemplazó el select **Presupuesto** por **Motivo del contacto**, con las opciones exactas:
+  `Quiero información por WhatsApp`, `Quiero que me llamen`, `Quiero visitar el lote`.
+- Las opciones viven en `MOTIVOS_CONTACTO` (`src/lib/lead.ts`). El campo es **opcional**: si no se
+  elige, el lead se envía igual.
+- Payload: `presupuesto` viaja como **"No definido"** (`normalizarPresupuesto`) y el motivo se
+  antepone al mensaje: `Motivo del contacto: <motivo>. <mensaje libre>` (`componerMensajeLead`,
+  recortado a 1000 caracteres, el máximo que acepta la API).
+- El fallback de WhatsApp arma `Motivo: <motivo>.` en lugar de `Presupuesto:`.
+- `src/routes/politica-de-privacidad.tsx` ahora menciona "Motivo de tu contacto (opcional)."
+- Se eliminó el campo `presupuestos` de `Proyecto` y el select viejo. `/f1` no cambió: sigue
+  enviando su propio motivo en `mensaje` y `presupuesto: 'No definido'`.
+
+### Tests agregados
+
+| Archivo | Qué cubre |
+|---|---|
+| `src/lib/lead.test.ts` | Las 3 opciones exactas, composición motivo + mensaje, recorte a 1000, "No definido" y normalización del teléfono a `593`. |
+| `src/lib/carrusel.test.ts` | Primera foto 4 s vs. siguientes 2 s, valor por defecto y piso de intervalo. |
+| `src/data/lotes.test.ts` | 30 lotes vendidos + 7 disponibles = 37. |
+| `src/config/proyectos.test.ts` | Logo a sangre con `marcoGlow`, formulario sin presupuesto, contador con `lotesVendidos`, intervalos de ambos sliders y alturas de los logos. |
+
+### Verificación
+
+- `npm run build` ✅ (`vite build` + `tsc --noEmit`), `npm run lint` ✅ y `npm test` ✅ **84 tests**.
+- Navegador (Chromium + Playwright, 1440 px y 390 px):
+  - Testimonios: con la página arriba se queda en `1/9` durante 6 s (no avanza fuera de pantalla);
+    al entrar pasa a `2/9` a los ~4 s y a `3/9` 2 s después; con hover se detiene y al salir sigue.
+  - Obras: al entrar pasa de `1/7` a `2/7` en ~3,5 s.
+  - Tarjeta del logo: `object-fit: cover`, imagen de 596 × 580 en una tarjeta de 600 × 584, borde
+    `rgb(2, 64, 83)` de 2 px, `box-shadow` activo y animación `tarjeta-logo-resplandor`.
+  - Logos de empresas: 190 px de alto en desktop (Blis 137 × 190, Altic 218 × 190).
+  - Formulario: el POST de la server function lleva `presupuesto: "No definido"` y
+    `mensaje: "Motivo del contacto: Quiero visitar el lote. …"`; el fallback de WhatsApp incluye
+    `Motivo: Quiero visitar el lote.`
+  - Móvil 390 px: sin desborde horizontal (`scrollWidth === clientWidth`), logo a sangre.
+  - Sin errores de consola ni de hidratación.
+- Capturas: `preview-tarjeta-logo-glow.jpg`, `preview-testimonios.jpg`, `preview-obras.jpg`,
+  `preview-empresas-grandes.jpg` y `preview-formulario-motivo.jpg` (en las capturas se oculta la
+  barra fija y los botones flotantes para encuadrar la sección).

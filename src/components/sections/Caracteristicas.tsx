@@ -25,6 +25,8 @@ interface Tarjeta {
   texto: string
   clase: string
   imagen?: string
+  imagenAlt?: string
+  marcoGlow?: boolean
   destacada?: boolean
 }
 
@@ -69,36 +71,60 @@ const TARJETAS_POR_DEFECTO: CaracteristicaProyecto[] = [
 
 function TarjetaBento({ tarjeta }: { tarjeta: Tarjeta }) {
   const Icono = tarjeta.icono
+  const conImagen = Boolean(tarjeta.imagen)
+  const conMarco = conImagen && Boolean(tarjeta.marcoGlow)
 
   return (
     <div
       className={cn(
-        'group relative flex h-full flex-col overflow-hidden rounded-3xl border border-arena/50 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-oro/60 hover:shadow-xl hover:shadow-oro/10',
-        tarjeta.imagen ? 'justify-end bg-verde' : 'justify-start bg-arena-suave',
+        'group relative flex h-full flex-col overflow-hidden rounded-3xl p-6 transition-all duration-500 ease-out hover:-translate-y-1',
+        conImagen ? 'justify-end bg-verde' : 'justify-start bg-arena-suave',
+        conMarco
+          ? 'tarjeta-logo-glow border-2 border-verde'
+          : 'border border-arena/50 hover:border-oro/60 hover:shadow-xl hover:shadow-oro/10',
         tarjeta.destacada && 'min-h-[260px]',
       )}
     >
-      {tarjeta.imagen ? (
+      {conImagen ? (
         <>
-          <img
-            src={tarjeta.imagen}
-            alt={tarjeta.titulo}
-            className={
-              tarjeta.imagen.includes('/logos/')
-                ? 'absolute inset-0 m-auto h-[70%] w-[70%] object-contain opacity-95 transition-transform duration-700 group-hover:scale-105'
-                : 'absolute inset-0 h-full w-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-105'
-            }
-            loading="lazy"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-verde-oscuro/95 via-verde/50 to-transparent" />
+          {/*
+            Imagen a sangre: sin marco ni padding.
+            · Móvil: ocupa una franja fija de 320 px y el texto va debajo,
+              sobre el azul sólido, para que el logo no se recorte ni el
+              texto quede encima de la marca.
+            · Desktop: cubre toda la tarjeta (`sm:absolute`) con un degradado
+              inferior mínimo para la legibilidad del texto.
+          */}
+          <div className="relative -mx-6 -mt-6 mb-5 h-[320px] overflow-hidden sm:absolute sm:inset-0 sm:m-0 sm:h-auto">
+            <img
+              src={tarjeta.imagen}
+              alt={tarjeta.imagenAlt ?? tarjeta.titulo}
+              className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              loading="lazy"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 bottom-0 hidden h-[40%] bg-gradient-to-t from-verde via-verde/70 to-transparent sm:block"
+            />
+          </div>
+          {conMarco ? (
+            <span aria-hidden="true" className="tarjeta-logo-glow__brillo" />
+          ) : null}
         </>
       ) : null}
 
-      <div className={cn('relative z-10', tarjeta.destacada ? 'mt-auto' : '')}>
+      <div
+        className={cn(
+          'relative z-10 flex flex-1 flex-col justify-end',
+          tarjeta.destacada && 'sm:mt-auto',
+        )}
+      >
         <span
           className={cn(
             'mb-3 inline-flex size-11 items-center justify-center rounded-xl',
-            tarjeta.imagen ? 'bg-oro/20 text-oro' : 'bg-oro text-verde',
+            conImagen
+              ? 'border border-oro/35 bg-oro/20 text-oro backdrop-blur-sm'
+              : 'bg-oro text-verde',
           )}
         >
           <Icono className="size-5" />
@@ -106,7 +132,7 @@ function TarjetaBento({ tarjeta }: { tarjeta: Tarjeta }) {
         <h3
           className={cn(
             'font-display text-xl font-bold',
-            tarjeta.imagen ? 'text-blanco' : 'text-verde',
+            conImagen ? 'text-blanco [text-shadow:0_1px_10px_rgba(2,64,83,0.55)]' : 'text-verde',
           )}
         >
           {tarjeta.titulo}
@@ -114,7 +140,7 @@ function TarjetaBento({ tarjeta }: { tarjeta: Tarjeta }) {
         <p
           className={cn(
             'mt-2 text-sm leading-relaxed',
-            tarjeta.imagen ? 'text-blanco/85' : 'text-carbono/75',
+            conImagen ? 'text-blanco/90 [text-shadow:0_1px_8px_rgba(2,64,83,0.5)]' : 'text-carbono/75',
           )}
         >
           {tarjeta.texto}
@@ -167,6 +193,8 @@ export function Caracteristicas() {
           ? 'sm:col-span-2 lg:col-span-2'
           : '',
     imagen: item.imagen,
+    imagenAlt: item.imagenAlt,
+    marcoGlow: item.marcoGlow,
     destacada: item.destacada || (i === 0 && Boolean(item.imagen)),
   }))
 
@@ -203,7 +231,7 @@ export function Caracteristicas() {
         {/* Bento desktop */}
         <div className="mt-12 hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:auto-rows-fr">
           {tarjetas.map((tarjeta, i) => (
-            <Reveal key={tarjeta.titulo} delay={i * 0.06} className={tarjeta.clase}>
+            <Reveal key={tarjeta.titulo} delay={i * 0.08} className={tarjeta.clase}>
               <TarjetaBento tarjeta={tarjeta} />
             </Reveal>
           ))}

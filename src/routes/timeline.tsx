@@ -17,7 +17,7 @@ export const Route = createFileRoute('/timeline')({
   head: () => {
     const proyecto = getProyectoActivo()
     const titulo = `Línea de tiempo · ${sitio.nombre} · De la idea a la entrega`
-    const descripcion = `Conoce los hitos de ${sitio.nombre}: factibilidades, planos, primeras ventas y obras, hasta la entrega del proyecto en ${FECHA_ENTREGA_PROYECTO}.`
+    const descripcion = `Conoce los hitos principales de ${sitio.nombre}: la compra del terreno, el plano oficial, la primera venta, la apertura de vías y la entrega del proyecto en ${FECHA_ENTREGA_PROYECTO}.`
     const imagen = `${sitio.dominio}${proyecto.seo.imagen ?? proyecto.hero}`
 
     return {

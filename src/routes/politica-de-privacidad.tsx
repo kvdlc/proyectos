@@ -35,7 +35,7 @@ const secciones: Array<{ titulo: string; parrafos: string[]; lista?: string[] }>
       'Nombre y apellido.',
       'Número de teléfono.',
       'Correo electrónico.',
-      'Rango de presupuesto de referencia (opcional).',
+      'Motivo de tu contacto (opcional).',
       'Mensaje o consulta (opcional).',
     ],
   },

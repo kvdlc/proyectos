@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react'
 import {
+  calcularCuotaEquilibrio,
   calcularPlanContado,
   calcularPlanCuotas,
   CUOTA_MINIMA,
@@ -42,8 +43,24 @@ const DIAS_PAGO = Array.from(
   (_, indice) => DIA_PAGO_MIN + indice,
 )
 
-/** Atajos de cuota mensual, siempre por encima del mínimo. */
+/** Opciones fijas de cuota mensual. La de equilibrio se muestra por defecto. */
 const CUOTAS_RAPIDAS = [500, 800, 1000, 1500, 2000]
+
+/**
+ * Opción fija que queda marcada: la que coincide exactamente con la cuota
+ * escrita o, si no hay coincidencia, la más cercana hacia arriba desde la
+ * cuota de equilibrio. Si la cuota de equilibrio supera $2.000, no se marca
+ * ninguna opción (el usuario debe escribirla a mano).
+ */
+function opcionCuotaMarcada(cuotaTexto: string, cuotaEquilibrio: number | null): number | null {
+  const cuota = cuotaTexto === '' ? null : Number(cuotaTexto)
+  if (cuota != null) {
+    const exacta = CUOTAS_RAPIDAS.find((valor) => valor === cuota)
+    if (exacta != null) return exacta
+  }
+  if (cuotaEquilibrio == null) return null
+  return CUOTAS_RAPIDAS.find((valor) => valor >= cuotaEquilibrio) ?? null
+}
 
 const SORTEO_IMAGEN = '/img/montebello/sorteo-swm-g01.jpg'
 
@@ -72,6 +89,20 @@ export function Calculadora() {
     () => (typeof numeroLote === 'number' ? calcularPlanContado(numeroLote) : undefined),
     [numeroLote],
   )
+
+  const cuotaEquilibrio = useMemo(
+    () =>
+      typeof numeroLote === 'number' ? calcularCuotaEquilibrio(numeroLote, fechaCompra) : null,
+    [numeroLote, fechaCompra],
+  )
+
+  // Por defecto el input trae la cuota de equilibrio (la que deja el saldo a la
+  // firma en $0), no la cuota mínima. Se recalcula al cambiar de lote.
+  useEffect(() => {
+    if (typeof numeroLote !== 'number') return
+    const equilibrio = calcularCuotaEquilibrio(numeroLote, fechaCompra)
+    if (equilibrio != null) setCuotaTexto(String(equilibrio))
+  }, [numeroLote, fechaCompra])
 
   const cuotaMensual = cuotaTexto === '' ? 0 : Number(cuotaTexto)
   const errorCuota = cuotaTexto === '' ? null : validarCuotaMensual(cuotaMensual)
@@ -102,10 +133,14 @@ export function Calculadora() {
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-arena">
               Elige tu lote y compara las dos modalidades: paga de{' '}
-              <strong className="text-oro">contado con {DESCUENTO_CONTADO * 100}% de descuento</strong>{' '}
+              <strong className="text-oro">
+                contado con {DESCUENTO_CONTADO * 100}% de descuento
+              </strong>{' '}
               y participa por un <strong className="text-oro">SWM G01 0 km</strong>, o paga{' '}
-              <strong className="text-oro">en cuotas desde {formatoMoneda(CUOTA_MINIMA)} al mes</strong>{' '}
-              con el {ENTRADA_PORCENTAJE * 100}% de entrada.
+              <strong className="text-oro">
+                en cuotas con el {ENTRADA_PORCENTAJE * 100}% de entrada
+              </strong>{' '}
+              y la cuota mensual que elijas.
             </p>
 
             <ul className="mt-8 space-y-4">
@@ -121,9 +156,9 @@ export function Calculadora() {
                 <PiggyBank className="mt-0.5 size-5 shrink-0 text-oro" />
                 <span>
                   <strong className="text-blanco">En cuotas:</strong> entrada del{' '}
-                  {ENTRADA_PORCENTAJE * 100}% y la cuota mensual que tú elijas, desde{' '}
-                  {formatoMoneda(CUOTA_MINIMA)}. Primera cuota el mes siguiente a la compra y
-                  última en {FECHA_LIMITE_CUOTAS}.
+                  {ENTRADA_PORCENTAJE * 100}% y cuotas flexibles hasta {FECHA_LIMITE_CUOTAS}. La
+                  calculadora arranca con la cuota de equilibrio, la que deja el saldo a la firma en
+                  $0.
                 </span>
               </li>
               <li className="flex items-start gap-3 text-sm text-arena">
@@ -255,7 +290,7 @@ export function Calculadora() {
                     )}
                   </span>
                   <span className="mt-2 block text-[11px] font-medium leading-snug text-carbono/65">
-                    Desde {formatoMoneda(CUOTA_MINIMA)}/mes
+                    Cuota flexible
                   </span>
                   <span className="mt-0.5 block text-[11px] font-semibold leading-snug text-oro">
                     Entrada del {ENTRADA_PORCENTAJE * 100}%
@@ -275,6 +310,7 @@ export function Calculadora() {
                     numeroLote={numeroLote}
                     cuotaTexto={cuotaTexto}
                     setCuotaTexto={setCuotaTexto}
+                    cuotaEquilibrio={cuotaEquilibrio}
                     diaPago={diaPago}
                     setDiaPago={setDiaPago}
                     errorCuota={errorCuota}
@@ -306,9 +342,7 @@ function PanelContado({ plan }: { plan: PlanContadoVista }) {
           <span className="font-semibold text-verde">{formatoMoneda(plan.precioTotal)}</span>
         </div>
         <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-          <span className="text-carbono/70">
-            Descuento de contado ({DESCUENTO_CONTADO * 100}%)
-          </span>
+          <span className="text-carbono/70">Descuento de contado ({DESCUENTO_CONTADO * 100}%)</span>
           <span className="font-semibold text-vendido">−{formatoMoneda(plan.descuento)}</span>
         </div>
         <div className="mt-3 rounded-xl bg-verde p-4">
@@ -385,6 +419,7 @@ interface PanelCuotasProps {
   numeroLote: number
   cuotaTexto: string
   setCuotaTexto: (valor: string) => void
+  cuotaEquilibrio: number | null
   diaPago: number
   setDiaPago: (valor: number) => void
   errorCuota: string | null
@@ -395,11 +430,14 @@ function PanelCuotas({
   numeroLote,
   cuotaTexto,
   setCuotaTexto,
+  cuotaEquilibrio,
   diaPago,
   setDiaPago,
   errorCuota,
   plan,
 }: PanelCuotasProps) {
+  const marcada = opcionCuotaMarcada(cuotaTexto, cuotaEquilibrio)
+
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
@@ -421,14 +459,22 @@ function PanelCuotas({
               autoComplete="off"
               value={cuotaTexto}
               onChange={(e) => setCuotaTexto(e.target.value.replace(/[^\d]/g, ''))}
-              placeholder="500"
+              placeholder={cuotaEquilibrio != null ? String(cuotaEquilibrio) : 'Cuota'}
               aria-invalid={errorCuota !== null}
               aria-describedby="cuota-ayuda cuota-error"
               className="pl-7"
             />
           </div>
-          <p id="cuota-ayuda" className="mt-1 text-[11px] text-carbono/50">
+          <p id="cuota-ayuda" className="mt-1 text-[11px] leading-snug text-carbono/50">
             Mínimo {formatoMoneda(CUOTA_MINIMA)} al mes.
+            {cuotaEquilibrio != null && (
+              <>
+                {' '}
+                Por defecto:{' '}
+                <strong className="text-verde">{formatoMoneda(cuotaEquilibrio)}</strong> (cuota de
+                equilibrio, saldo $0 a la firma).
+              </>
+            )}
           </p>
         </div>
 
@@ -470,10 +516,10 @@ function PanelCuotas({
             key={valor}
             type="button"
             onClick={() => setCuotaTexto(String(valor))}
-            aria-pressed={cuotaTexto === String(valor)}
+            aria-pressed={marcada === valor}
             className={cn(
               'cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro focus-visible:ring-offset-2',
-              cuotaTexto === String(valor)
+              marcada === valor
                 ? 'border-oro bg-oro/20 text-verde'
                 : 'border-arena/70 text-carbono/65 hover:border-oro hover:text-verde',
             )}
@@ -483,7 +529,7 @@ function PanelCuotas({
         ))}
       </div>
 
-      {!plan ? (
+      {errorCuota ? null : !plan ? (
         <div className="rounded-2xl border border-dashed border-arena-oscura/60 bg-arena/15 p-5 text-center text-sm text-carbono/60">
           Escribe cuánto puedes pagar al mes (mínimo {formatoMoneda(CUOTA_MINIMA)}) y te mostramos
           el plan completo.

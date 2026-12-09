@@ -37,8 +37,8 @@ function TimelineResumen() {
   const disponibles = lotes.filter((lote) => lote.estado === 'Disponible').length
 
   const cifras = [
-    { valor: `${hitos.length}`, etiqueta: 'hitos documentados' },
-    { valor: '2023–2025', etiqueta: 'años de trabajo' },
+    { valor: `${hitos.length}`, etiqueta: 'hitos principales' },
+    { valor: '2025–2027', etiqueta: 'del terreno a la entrega' },
     { valor: `${disponibles}`, etiqueta: 'lotes disponibles' },
   ]
 
@@ -64,8 +64,8 @@ function TimelineResumen() {
             Conoce la historia del proyecto
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-carbono/60">
-            Desde la compra del terreno y las factibilidades hasta las primeras ventas y la apertura
-            de vías. Un recorrido por los hitos que hicieron posible {sitio.nombre}.
+            Desde la negociación del terreno y el plano hasta la primera venta, la apertura de vías
+            y la entrega en 2027. Solo los hitos que marcaron el proyecto.
           </p>
         </div>
 
@@ -151,8 +151,8 @@ function TimelineCompleto({ conCierre }: { conCierre: boolean }) {
             Los hitos que hicieron posible {sitio.nombre}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-carbono/60">
-            La cronología publicada del proyecto, con sus fechas originales: factibilidades, planos,
-            linderos, primeras ventas, apertura de vías y las etapas anunciadas.
+            Una selección de los hitos más importantes: la compra del terreno, el plano oficial, la
+            primera venta, la apertura de vías, el lanzamiento de la web y la entrega.
           </p>
         </div>
 
@@ -234,8 +234,8 @@ function TimelineCompleto({ conCierre }: { conCierre: boolean }) {
         </ol>
 
         <p className="mx-auto mt-10 max-w-2xl text-center text-xs leading-relaxed text-carbono/50">
-          Cronología tomada de la línea de tiempo publicada del proyecto. Las fechas se conservan
-          tal como se publicaron, incluidas las etapas anunciadas como &quot;Próximamente&quot;.
+          Cronología curada a partir del cronograma del proyecto: solo los hitos principales, desde
+          2025 hasta la entrega en noviembre de 2027.
         </p>
 
         {conCierre && (

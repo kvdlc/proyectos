@@ -2,41 +2,43 @@ import { describe, expect, it } from 'vitest'
 import { hitos, hitosDestacados } from './timeline'
 
 /**
- * Orden literal de las fechas en `montebello.ec/timeline` (sitio anterior).
- * No está ordenado por año: primero el bloque de 2025, luego el de 2023 y al
- * final las proyecciones de 2024. Se conserva tal cual.
+ * Cronología curada: una selección de 8–10 hitos principales, desde 2025
+ * hasta la entrega de noviembre de 2027. No reproduce los 23 hitos del sitio
+ * viejo ni las fechas de 2023/2024.
  */
-const FECHAS_ORIGEN = [
-  '15 de Diciembre del 2025',
-  '20 de Diciembre del 2025',
-  '14 de Enero del 2025',
-  '29 de Enero del 2025',
-  '30 de Enero del 2025',
-  '01 de Febrero del 2025',
-  '02 de Febrero del 2025',
-  '04 de Febrero del 2025',
-  '04 de Febrero del 2025',
-  '06 de Febrero del 2025',
-  '06 de Abril del 2023',
-  '04 de Abril del 2023',
-  '11 de Abril del 2023',
-  '12 de Abril del 2023',
-  '13 de Abril del 2023',
-  '20 de Abril del 2023',
-  '04 de Julio del 2023',
-  '04 de Octubre del 2023',
-  'Próximamente en Enero 2024',
-  'Próximamente en Marzo 2024',
-  'Próximamente en Mayo 2024',
-  'Próximamente en Junio 2024',
-  'Próximamente en Septiembre 2024',
-]
+const MESES: Record<string, number> = {
+  enero: 1,
+  febrero: 2,
+  marzo: 3,
+  abril: 4,
+  mayo: 5,
+  junio: 6,
+  julio: 7,
+  agosto: 8,
+  septiembre: 9,
+  octubre: 10,
+  noviembre: 11,
+  diciembre: 12,
+}
+
+/** Convierte una fecha visible (con rangos) en un entero AAAMMDD para ordenar. */
+function inicioDeHito(fecha: string): number {
+  const texto = fecha.toLowerCase()
+  const anio = Number(texto.match(/\d{4}/)?.[0])
+  const nombreMes = Object.keys(MESES).find((mes) => texto.includes(mes))
+  if (!Number.isFinite(anio) || !nombreMes) {
+    throw new Error(`Fecha no reconocida: ${fecha}`)
+  }
+  const dia = Number(texto.match(/(\d{1,2})(?:\s*[–-]\s*\d{1,2})?\s+de\s+/)?.[1] ?? 1)
+  return anio * 10_000 + MESES[nombreMes] * 100 + dia
+}
 
 const ETAPAS = ['Origen', 'Planificación', 'Desarrollo', 'Comercialización', 'Obras', 'Entrega']
 
-describe('línea de tiempo de Montebello', () => {
-  it('tiene hitos con fecha, etapa, título y descripción', () => {
-    expect(hitos.length).toBe(FECHAS_ORIGEN.length)
+describe('línea de tiempo curada de Montebello', () => {
+  it('tiene entre 8 y 10 hitos con fecha, etapa, título y descripción', () => {
+    expect(hitos.length).toBeGreaterThanOrEqual(8)
+    expect(hitos.length).toBeLessThanOrEqual(10)
     for (const hito of hitos) {
       expect(hito.id.trim()).not.toBe('')
       expect(hito.fecha.trim()).not.toBe('')
@@ -50,42 +52,55 @@ describe('línea de tiempo de Montebello', () => {
     expect(new Set(hitos.map((hito) => hito.id)).size).toBe(hitos.length)
   })
 
-  it('conserva las fechas y el orden literal del sitio anterior', () => {
-    expect(hitos.map((hito) => hito.fecha)).toEqual(FECHAS_ORIGEN)
+  it('está ordenada de forma cronológica ascendente', () => {
+    const claves = hitos.map((hito) => inicioDeHito(hito.fecha))
+    expect(claves).toEqual([...claves].sort((a, b) => a - b))
   })
 
-  it('no está ordenada por año (el sitio viejo publica 2025 antes que 2023)', () => {
+  it('arranca en 2025 y no retrocede a 2023 ni a 2024', () => {
     const anios = hitos.map((hito) => Number(hito.fecha.match(/\d{4}/)?.[0]))
-    expect(anios.every((anio) => Number.isFinite(anio))).toBe(true)
-    // Hay un salto de 2025 a 2023: si alguien la vuelve a ordenar, falla.
     expect(anios[0]).toBe(2025)
-    expect(anios).toContain(2023)
-    expect(anios.indexOf(2025)).toBeLessThan(anios.indexOf(2023))
-    expect([...anios].sort((a, b) => a - b)).not.toEqual(anios)
+    expect(Math.min(...anios)).toBe(2025)
+    expect(anios.every((anio) => anio >= 2025)).toBe(true)
+    expect(hitos.some((hito) => /202[34]/.test(hito.fecha))).toBe(false)
   })
 
-  it('cierra con la última proyección publicada en 2024, sin inventar 2027', () => {
-    const ultimo = hitos.at(-1)
-    expect(ultimo?.fecha).toBe('Próximamente en Septiembre 2024')
-    expect(hitos.some((hito) => hito.fecha.includes('2027'))).toBe(false)
+  it('cierra con la entrega del proyecto en noviembre de 2027', () => {
+    const ultimo = hitos.at(-1)!
+    expect(ultimo.fecha).toBe('Noviembre de 2027')
+    expect(ultimo.etapa).toBe('Entrega')
+    expect(ultimo.titulo).toMatch(/entrega/i)
+    expect(hitos.slice(0, -1).some((hito) => /2027/.test(hito.fecha))).toBe(false)
   })
 
-  it('mantiene las cinco proyecciones "Próximamente en … 2024"', () => {
-    const proyecciones = hitos.filter((hito) => hito.proyeccion)
-    expect(proyecciones).toHaveLength(5)
-    expect(proyecciones.every((hito) => hito.fecha.startsWith('Próximamente en'))).toBe(true)
+  it('cubre los hitos principales pedidos por el cliente', () => {
+    const titulos = hitos
+      .map((hito) => hito.titulo)
+      .join(' | ')
+      .toLowerCase()
+    expect(titulos).toMatch(/negociación|compra/)
+    expect(titulos).toMatch(/plano|anteproyecto|cabida/)
+    expect(titulos).toMatch(/primera venta/)
+    expect(titulos).toMatch(/apertura de vías|limpieza/)
+    expect(titulos).toMatch(/web|marca/)
+    expect(titulos).toMatch(/entrega/)
+  })
+
+  it('no conserva las proyecciones "Próximamente" del sitio anterior', () => {
+    expect(hitos.some((hito) => hito.fecha.startsWith('Próximamente'))).toBe(false)
+    expect(hitos.some((hito) => hito.proyeccion)).toBe(false)
   })
 
   it('marca tres hitos destacados para el resumen de la landing', () => {
     expect(hitosDestacados).toHaveLength(3)
     expect(hitosDestacados.map((hito) => hito.id)).toEqual([
+      'negociacion-compra-terreno',
       'primera-venta',
-      'apertura-vias',
-      'escritura-propiedad',
+      'entrega-proyecto',
     ])
   })
 
-  it('no arrastra referencias del proyecto anterior', () => {
+  it('no arrastra referencias de otros proyectos', () => {
     const texto = JSON.stringify(hitos).toLowerCase()
     expect(texto).not.toContain('pujilí')
     expect(texto).not.toContain('montana')

@@ -242,3 +242,57 @@ describe('orden de secciones de la landing', () => {
     expect(hero).not.toMatch(/from 'lucide-react'[\s\S]*\bPlay\b/)
   })
 })
+
+describe('tarjeta del logo, formulario y carruseles visibles', () => {
+  const proyecto = PROYECTOS.montebello
+  const leer = (...partes: string[]) => readFileSync(join(process.cwd(), ...partes), 'utf8')
+
+  it('la tarjeta destacada usa el logo a sangre con marco azul y glow', () => {
+    const destacada = proyecto.caracteristicas?.find((item) => item.destacada)
+    expect(destacada?.imagen).toBe('/img/montebello/logos/logo-blanco.jpg')
+    expect(destacada?.marcoGlow).toBe(true)
+    expect(destacada?.imagenAlt?.trim().length ?? 0).toBeGreaterThan(5)
+
+    const componente = leer('src', 'components', 'sections', 'Caracteristicas.tsx')
+    expect(componente).toContain('object-cover')
+    expect(componente).toContain('tarjeta-logo-glow')
+    expect(componente).not.toContain('object-contain')
+    expect(componente).not.toContain('bg-gradient-to-t from-verde-oscuro/95')
+  })
+
+  it('el formulario pide motivo del contacto y ya no presupuesto', () => {
+    const formulario = leer('src', 'components', 'LeadForm.tsx')
+    expect(formulario).toContain('Motivo del contacto')
+    expect(formulario).toContain('MOTIVOS_CONTACTO')
+    expect(formulario).not.toContain('Wallet')
+    expect(formulario).not.toContain('Selecciona un rango')
+    expect(formulario).toContain('presupuesto: normalizarPresupuesto()')
+  })
+
+  it('el servidor envía "No definido" cuando falta el presupuesto', () => {
+    const servidor = leer('src', 'server', 'lead.ts')
+    expect(servidor).toContain('normalizarPresupuesto')
+  })
+
+  it('los testimonios cuentan lotes vendidos y no fotos', () => {
+    const clientes = leer('src', 'components', 'sections', 'Clientes.tsx')
+    expect(clientes).toContain('lotesVendidos')
+    expect(clientes).toContain('lotes vendidos')
+    expect(clientes).not.toContain('String(fotos.length)')
+    expect(clientes).toContain('intervaloPrimero={4000}')
+    expect(clientes).toContain('intervalo={2000}')
+  })
+
+  it('obras avanza solo al estar visible y cada 3–4 s', () => {
+    const obras = leer('src', 'components', 'sections', 'Obras.tsx')
+    expect(obras).toContain('intervalo={3500}')
+    const carrusel = leer('src', 'components', 'ui', 'carrusel-fotos.tsx')
+    expect(carrusel).toContain('IntersectionObserver')
+  })
+
+  it('los logos de las empresas se muestran grandes', () => {
+    const desarrolladores = leer('src', 'components', 'sections', 'Desarrolladores.tsx')
+    expect(desarrolladores).toContain('sm:h-[190px]')
+    expect(desarrolladores).toContain('h-[120px]')
+  })
+})
