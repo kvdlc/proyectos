@@ -387,16 +387,7 @@ function PanelContado({ plan }: { plan: PlanContadoVista }) {
             Solo 3 participantes
           </p>
           <p className="mt-2.5 text-[10px] leading-snug text-carbono/45">
-            Imagen referencial. Foto:{' '}
-            <a
-              href="https://commons.wikimedia.org/wiki/File:SWM_G01_005.jpg"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-oro focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro"
-            >
-              Jengtingchen / Wikimedia Commons
-            </a>{' '}
-            (CC BY-SA 4.0).
+            Imagen referencial del vehículo del sorteo.
           </p>
         </div>
       </div>
