@@ -14,6 +14,7 @@ import { Route as F1RouteImport } from './routes/f1'
 import { Route as GraciasRouteImport } from './routes/gracias'
 import { Route as PoliticaDePrivacidadRouteImport } from './routes/politica-de-privacidad'
 import { Route as TimelineRouteImport } from './routes/timeline'
+import { Route as ApiVideoRouteImport } from './routes/api/video'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const TimelineRoute = TimelineRouteImport.update({
   path: '/timeline',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiVideoRoute = ApiVideoRouteImport.update({
+  id: '/api/video',
+  path: '/api/video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/gracias': typeof GraciasRoute
   '/politica-de-privacidad': typeof PoliticaDePrivacidadRoute
   '/timeline': typeof TimelineRoute
+  '/api/video': typeof ApiVideoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/gracias': typeof GraciasRoute
   '/politica-de-privacidad': typeof PoliticaDePrivacidadRoute
   '/timeline': typeof TimelineRoute
+  '/api/video': typeof ApiVideoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,12 +70,25 @@ export interface FileRoutesById {
   '/gracias': typeof GraciasRoute
   '/politica-de-privacidad': typeof PoliticaDePrivacidadRoute
   '/timeline': typeof TimelineRoute
+  '/api/video': typeof ApiVideoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/f1' | '/gracias' | '/politica-de-privacidad' | '/timeline'
+  fullPaths:
+    | '/'
+    | '/f1'
+    | '/gracias'
+    | '/politica-de-privacidad'
+    | '/timeline'
+    | '/api/video'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/f1' | '/gracias' | '/politica-de-privacidad' | '/timeline'
+  to:
+    | '/'
+    | '/f1'
+    | '/gracias'
+    | '/politica-de-privacidad'
+    | '/timeline'
+    | '/api/video'
   id:
     | '__root__'
     | '/'
@@ -75,6 +96,7 @@ export interface FileRouteTypes {
     | '/gracias'
     | '/politica-de-privacidad'
     | '/timeline'
+    | '/api/video'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,6 +105,7 @@ export interface RootRouteChildren {
   GraciasRoute: typeof GraciasRoute
   PoliticaDePrivacidadRoute: typeof PoliticaDePrivacidadRoute
   TimelineRoute: typeof TimelineRoute
+  ApiVideoRoute: typeof ApiVideoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -122,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TimelineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/video': {
+      id: '/api/video'
+      path: '/api/video'
+      fullPath: '/api/video'
+      preLoaderRoute: typeof ApiVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -131,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   GraciasRoute: GraciasRoute,
   PoliticaDePrivacidadRoute: PoliticaDePrivacidadRoute,
   TimelineRoute: TimelineRoute,
+  ApiVideoRoute: ApiVideoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -51,9 +51,25 @@ export const assets = {
   get favicon(): string {
     return `/img/${getProyectoActivo().slug}/favicon.png`
   },
-  /** Imagen principal del hero. */
+  /** Imagen principal del hero (portada fija y respaldo). */
   get hero(): string[] {
     return [getProyectoActivo().hero]
+  },
+  /**
+   * Fotos del slider de fondo del hero. Si el proyecto no define `heroSlides`,
+   * cae a la portada única para que el hero siga funcionando.
+   */
+  get heroSlides(): string[] {
+    const proyecto = getProyectoActivo()
+    return proyecto.heroSlides?.length ? proyecto.heroSlides : [proyecto.hero]
+  },
+  /** Texto alternativo de cada foto de `heroSlides`, en el mismo orden. */
+  get heroSlidesAlt(): string[] {
+    const proyecto = getProyectoActivo()
+    const slides = proyecto.heroSlides?.length ? proyecto.heroSlides : [proyecto.hero]
+    return slides.map(
+      (_, i) => proyecto.heroSlidesAlt?.[i] ?? `Vista de ${proyecto.nombre} · foto ${i + 1}`,
+    )
   },
   get galeria(): GaleriaItem[] {
     const p = getProyectoActivo()

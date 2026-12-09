@@ -170,10 +170,10 @@ calidad 80 (~300 KB). El SVG usa `viewBox="0 0 1600 1065"` y
   El relleno deja ver césped y setos. Hover/foco: contorno blanco. Seleccionado: contorno oro
   `#f5c542` y número en oro claro. `?debug=1`: contorno cian, vértices magenta y estado escrito.
 - **Números y m²**: cada lote dibuja dos `<text>` centrados con halo (`paint-order: stroke`,
-  trazo oscuro) para que se lean sobre el césped: número 28 px y área 12,5 px en coordenadas del
+  trazo oscuro) para que se lean sobre el césped: número 34 px y área 14,5 px en coordenadas del
   viewBox. No hay números impresos en la imagen.
 - **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Son **37 polígonos con
-  196 vértices** (4–14 por lote), en píxeles de `plano-limpio.jpg`. Las filas comparten las
+  197 vértices** (4–14 por lote), en píxeles de `plano-limpio.jpg`. Las filas comparten las
   mismas líneas de seto para no dejar huecos ni solapes.
 - **Precisión**: las líneas interiores se ajustaron a mínimos de luminancia del seto con
   residual mediano < 1 px. Contra el borde real, la desviación estimada es **mediana ≈ 2 px y
@@ -290,17 +290,35 @@ Content-Type: application/json
   `{ ok: false, fallback: 'whatsapp' }` y el formulario muestra el botón **Continuar por WhatsApp**
   con los datos ya cargados.
 - El proyecto se envía como slug (`sitio.slug`), no como nombre comercial.
+- El teléfono se normaliza a **E.164 con código de Ecuador**: `09XXXXXXXX` → `593XXXXXXXX`
+  (`normalizarTelefonoEc` en `src/server/lead.ts`). Sin esto Blis Corp interpreta los números
+  locales como Perú (+51) y el lead queda con un país equivocado.
 
 El formulario (`src/components/LeadForm.tsx`) es una tarjeta blanca con sombra, labels con icono,
 foco en verde, botón grande y estados de éxito/error. Pide nombre, teléfono, correo, presupuesto y
 mensaje. El checkbox de consentimiento es obligatorio y enlaza a
 `/politica-de-privacidad`; solo bloquea el envío, **no** viaja a la API (ver pendientes).
 
-- **Ojo con el endpoint real:** en la prueba local `https://blis-corp.com/api/leads` respondió
-  **400** y el formulario mostró el fallback de WhatsApp. La ruta de Blis Corp exige
-  `cf_turnstile_response` cuando la protección Turnstile está activa y este formulario no lo
-  envía. Antes de publicar, desactivar Turnstile para `/api/leads` o integrar el widget con su
-  site key.
+### Turnstile: llamada server-to-server con secreto
+
+Blis Corp protege `POST /api/leads` con Cloudflare Turnstile (config en base,
+`site_config.security_config.bot_protection`). Ese CAPTCHA no se puede resolver desde una server
+function, así que la API acepta un **bypass para backends propios**:
+
+- `src/server/lead.ts` lee `LEADS_INTERNAL_TOKEN` del entorno y, si existe, envía el header
+  **`x-internal-token`**.
+- Blis Corp compara ese header con su propio `LEADS_INTERNAL_TOKEN`; si coincide, omite Turnstile
+  y guarda el lead. Si no coincide (o la variable no está definida), Turnstile sigue siendo
+  obligatorio y la API responde **400** `Verificación de seguridad fallida`.
+- El navegador nunca envía ese header: el formulario público de Blis Corp sigue protegido.
+- El token debe tener **mínimo 32 caracteres** y ser **idéntico** en ambos servicios.
+- Si falta la variable, la app no rompe: registra un `warn` y envía el lead sin header (con
+  Turnstile activo eso termina en 400 y el usuario ve el fallback de WhatsApp).
+
+**Rotación:** `openssl rand -hex 32` → actualizar `LEADS_INTERNAL_TOKEN` en Coolify de blis-corp y
+redeployar → actualizar el mismo valor aquí y redeployar → probar el endpoint. El token viejo deja
+de servir cuando blis-corp arranca con el nuevo. Nunca commitear el valor; en local va en `.env`
+(ignorado por git).
 
 ## Variables de entorno
 
@@ -312,6 +330,7 @@ Ver `.env.example`.
 | `VITE_SUPABASE_URL` | build/runtime | URL del Supabase self-hosted. |
 | `VITE_SUPABASE_ANON_KEY` | build/runtime | Anon key con permiso de lectura a `projects`. |
 | `LEADS_API_URL` | runtime | Endpoint de leads (por defecto `https://blis-corp.com/api/leads`). |
+| `LEADS_INTERNAL_TOKEN` | runtime | Secreto compartido con blis-corp (header `x-internal-token`). Mínimo 32 caracteres; mismo valor que en blis-corp. |
 | `VITE_META_PIXEL_ID` | build | Píxel de Meta opcional. |
 
 ## Imágenes de Montebello
@@ -461,9 +480,10 @@ Comprobado en local:
 3. **DNS y Coolify**: apuntar `montebello.ec` y `www` al VPS, crear la app, fijar
    `VITE_PROYECTO=montebello`, construir la imagen y emitir SSL.
 4. **Probar el endpoint real** `https://blis-corp.com/api/leads` con un lead de prueba controlado.
-   En la prueba local respondió **400**: la ruta exige `cf_turnstile_response` cuando la
-   protección Turnstile está activa y el formulario no lo envía. Desactivar Turnstile para
-   `/api/leads` o integrar el widget con su site key, y confirmar que llega al CRM/WhatsApp.
+   El **400** por Turnstile ya está resuelto en código con `LEADS_INTERNAL_TOKEN` (ver
+   "Turnstile: llamada server-to-server con secreto"); falta configurar el mismo secreto en
+   Coolify (blis-corp y Montebello) y redeployar ambos. Después, enviar un lead "Prueba
+   Montebello" y confirmar HTTP 200 y la fila en `/superadmin/leads`.
 5. **Empresas desarrolladoras:** confirmar la razón social en Ecuador de "Blis Corp" (el sitio
    anterior dice "Blis Corp SAC"), el rol formal de Licta Inmobiliaria y Altic Proyectos
    Inmobiliarios, y conseguir logos oficiales para reemplazar los monogramas.
@@ -553,3 +573,86 @@ Descargados desde el enlace compartido `https://blis-corp.com/c/6iWboKq` (API
   - Sin WebGL: imagen de respaldo y aviso visibles.
 - Capturas: `preview-360.jpg` (badge neón), `preview-mapa.jpg` (zoom desktop) y
   `preview-panel-lote.jpg` (panel abierto en `?lote=7`).
+
+## Páginas de campaña y conversión (2026-12-08)
+
+Se trajeron tres páginas del sitio anterior y se adaptaron al copy comercial vigente: **37 lotes**
+desde **300 m²**, **$120/m²**, desde **$36.000**, **entrada del 50%**, cuotas hasta **octubre de
+2027**, saldo a la firma de la escritura definitiva y **entrega en noviembre de 2027** en Ambato
+(Ismael Pérez Pasmiño). No se hizo push ni deploy.
+
+| Ruta | Archivo | Rol |
+|---|---|---|
+| `/gracias` | `src/routes/gracias.tsx` | Confirmación de lead, resumen comercial, WhatsApp y evento `Lead`. |
+| `/f1` | `src/routes/f1.tsx` | Landing de campaña con formulario corto y redirección a `/gracias`. |
+| `/timeline` | `src/routes/timeline.tsx` | Línea de tiempo vertical de los hitos del proyecto. |
+
+### Cómo cambiar el copy
+
+- **Cifras y textos comerciales:** `src/config/proyectos.ts` (entrada `montebello`) y
+  `src/data/lotes.ts` (`PRECIO_M2`, áreas y estados). Las páginas nuevas no repiten precios,
+  superficies ni cantidades: usan `getProyectoActivo()`, `lotes`, `PRECIO_M2`,
+  `ENTRADA_PORCENTAJE`, `FECHA_LIMITE_CUOTAS` y `FECHA_ENTREGA_PROYECTO`.
+- **`/gracias`:** el gancho y el resumen están en `gracias.tsx`; el texto base del sitio viejo se
+  mantiene ("¡Felicidades! Estás un paso más cerca de obtener tu lote..."). El botón de WhatsApp
+  usa `mensajeInfo()` y el enlace "Volver al proyecto" apunta a `/`.
+- **`/f1`:** el gancho, los chips y los textos del formulario están en `f1.tsx`. Los motivos se
+  editan en `MOTIVOS` y los códigos de país en `CODIGOS`.
+- **`/timeline`:** los hitos están en `src/data/timeline.ts` (fecha, etapa, título, descripción).
+  El último hito toma la fecha de `FECHA_ENTREGA_PROYECTO`; no se escribe a mano. El sitio viejo
+  mezclaba fechas y referencias de otro proyecto (Pujilí / "Residencial Montana"); los textos se
+  limpiaron, se ordenaron por etapa y las fechas quedaron como **referenciales**. Si el equipo
+  confirma fechas exactas, se cambia solo ese archivo.
+
+### Formulario de `/f1`
+
+- Campos: nombre y apellido, celular con selector de código de país (+593 por defecto) y motivo
+  (`Llámenme urgente`, `Envíen info por WhatsApp`, `Quiero visitar el proyecto`).
+- Envía con la server function `enviarLead` al mismo endpoint del proyecto
+  (`POST https://blis-corp.com/api/leads`, `proyecto: 'montebello'`). El payload lleva
+  `email: ''`, `presupuesto: 'No definido'` y el motivo/origen en `mensaje`.
+- `src/server/lead.ts` ahora acepta **email opcional** (valida solo si viene informado), porque
+  la landing de campaña no lo pide. La API de Blis Corp acepta nombre + teléfono. Si
+  `LEADS_INTERNAL_TOKEN` está configurado, la llamada usa el bypass server-to-server descrito en
+  la sección de Turnstile.
+- Si la API responde bien, redirige a `/gracias`; si falla, muestra el error y el botón
+  **Continuar por WhatsApp** con los datos cargados. El consentimiento es obligatorio y enlaza a
+  `/politica-de-privacidad`.
+
+### Meta Pixel
+
+- `__root.tsx` inyecta el píxel cuando existe `VITE_META_PIXEL_ID` (build) y dispara `PageView`.
+- `src/components/MetaPixel.tsx` es el respaldo idempotente: si el píxel no está en el DOM lo
+  inyecta, y en `/gracias` dispara `fbq('track', 'Lead')` **una sola vez por montaje**. No vuelve
+  a inicializar el píxel si la raíz ya lo cargó.
+- `/f1` incluye `<MetaPixel />` (solo asegura el píxel); la conversión se registra en `/gracias`.
+- Sin `VITE_META_PIXEL_ID` no se inyecta nada, no se dispara `Lead` y las páginas funcionan igual.
+- La variable es de **build**: se define en Coolify antes de construir la imagen.
+
+### SEO y navegación
+
+- Cada ruta nueva define `title`, `description`, Open Graph y `canonical`; `/gracias` lleva
+  `noindex, follow`. El `canonical` de la raíz se movió de `__root.tsx` a cada ruta para evitar
+  dos etiquetas canonical en la misma página (`/`, `/politica-de-privacidad`, `/f1`, `/gracias`,
+  `/timeline`).
+- `public/sitemap.xml` incluye `/f1` y `/timeline`; `/gracias` queda fuera por ser `noindex`.
+- El enlace **Línea de tiempo** se agregó al footer. El footer completo (con su formulario) se
+  oculta en `/f1` y `/gracias` para no duplicar la captación; el navbar se mantiene.
+- `src/data/timeline.test.ts` verifica que los hitos tengan fecha/título/descripción, que estén
+  ordenados por año, que cierren con la entrega de noviembre de 2027 y que no reaparezcan
+  referencias a Pujilí/Montana/Ventura.
+
+### Verificación de este cambio
+
+- `npm run build` ✅ (Vite + Nitro + `tsc --noEmit`).
+- `npm run test` ✅ (26 tests).
+- `/gracias`, `/f1` y `/timeline` responden 200; títulos, descripciones, canonical y `noindex`
+  verificados en el HTML del servidor.
+- Formulario `/f1` probado con la server function interceptada: consentimiento obligatorio,
+  payload con `montebello`, `+593`, nombre y motivo, redirección a `/gracias` cuando `ok: true`,
+  y alerta + fallback de WhatsApp cuando `ok: false`.
+- Píxel probado con `VITE_META_PIXEL_ID` de prueba y `fbevents.js` bloqueado: `/f1` deja
+  `init` + `PageView`; `/gracias` deja `init` + `PageView` + **un** `Lead`. Sin ID no se inyecta
+  ningún script y no hay errores de consola.
+- Responsive revisado a 1440 px y 390 px.
+- Capturas: `preview-gracias.jpg`, `preview-f1.jpg` y `preview-timeline.jpg`.

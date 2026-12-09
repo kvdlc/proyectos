@@ -79,6 +79,8 @@ function MasterplanSvg({
         const puntos = aCadena(geometria.puntos)
         const { centro } = geometria
         const disponible = lote.estado === 'Disponible'
+        const maxY = Math.max(...geometria.puntos.map((punto) => punto.y))
+        const yEstado = centro.y + 50 < maxY - 4 ? centro.y + 50 : centro.y - 30
 
         return (
           <g
@@ -142,11 +144,11 @@ function MasterplanSvg({
             <g pointerEvents="none">
               <text
                 x={centro.x}
-                y={centro.y + 8}
+                y={centro.y + 10}
                 textAnchor="middle"
                 className="font-display"
                 style={{
-                  fontSize: 28,
+                  fontSize: 34,
                   fontWeight: 800,
                   fill: activo ? '#ffe08a' : '#ffffff',
                   stroke: activo ? '#3a2a00' : '#03150a',
@@ -160,10 +162,10 @@ function MasterplanSvg({
               </text>
               <text
                 x={centro.x}
-                y={centro.y + 26}
+                y={centro.y + 31}
                 textAnchor="middle"
                 style={{
-                  fontSize: 12.5,
+                  fontSize: 14.5,
                   fontWeight: 600,
                   fill: 'rgba(255,255,255,0.95)',
                   stroke: '#03150a',
@@ -179,7 +181,7 @@ function MasterplanSvg({
             {debug && (
               <text
                 x={centro.x}
-                y={centro.y + 44}
+                y={yEstado}
                 textAnchor="middle"
                 pointerEvents="none"
                 style={{

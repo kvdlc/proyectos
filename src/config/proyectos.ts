@@ -102,6 +102,13 @@ export interface Proyecto {
   logoPrincipal?: string
   /** Ruta pública de la imagen principal del hero. */
   hero: string
+  /**
+   * Fotos del slider de fondo del hero, en el orden en que se muestran.
+   * Si falta o está vacío, el hero usa `[hero]` (una sola imagen fija).
+   */
+  heroSlides?: string[]
+  /** Texto alternativo de cada foto de `heroSlides`, en el mismo orden. */
+  heroSlidesAlt?: string[]
   /** Rutas públicas de las fotos de galería. */
   galeria: string[]
   seo: SeoProyecto
@@ -172,6 +179,19 @@ export interface Proyecto {
   /** Video del proyecto (URL de embed; se muestra en iframe). */
   video?: string
 
+  /**
+   * Video propio para la sección "Así será Montebello" (MP4/WebM local o URL
+   * directa). Se muestra con controles nativos, sin autoplay.
+   */
+  videoProyecto?: {
+    src: string
+    poster?: string
+    /** Texto breve que acompaña al reproductor. */
+    descripcion?: string
+    /** `true` si el video es vertical (9:16). Si falta, se detecta al cargar. */
+    vertical?: boolean
+  }
+
   /** Documentos descargables (planos, aprobaciones). Si está vacío, se oculta la sección. */
   documentos?: DocumentoProyecto[]
   /** Panoramas 360°. Si está vacío, se oculta el recorrido. */
@@ -210,6 +230,26 @@ export const PROYECTOS: Record<string, Proyecto> = {
     logoClaro: `${IMG}/logos/logo-principal-fondo-oscuro.png`,
     logoPrincipal: `${IMG}/logos/logo-principal.png`,
     hero: `${IMG}/hero.jpg`,
+    // Slider de fondo del hero. El orden de este array es el orden del slider
+    // y del contador; la primera foto carga con prioridad (LCP).
+    heroSlides: [
+      `${IMG}/proyecto/01.jpg`,
+      `${IMG}/proyecto/02.jpg`,
+      `${IMG}/proyecto/03.jpg`,
+      `${IMG}/proyecto/04.jpg`,
+      `${IMG}/proyecto/05.jpg`,
+      `${IMG}/proyecto/06.jpg`,
+      `${IMG}/proyecto/07.jpg`,
+    ],
+    heroSlidesAlt: [
+      'Proyecto Montebello: lote 33 señalizado en el terreno',
+      'Equipo técnico de Montebello en el terreno',
+      'Vista de Ambato desde el proyecto Montebello',
+      'Equipo comercial de Montebello',
+      'Obras de la urbanización Montebello',
+      'Vista desde la avenida de acceso a Montebello',
+      'Vista nocturna del ingreso a Montebello',
+    ],
     galeria: [
       `${IMG}/galeria-01.jpg`,
       `${IMG}/galeria-02.jpg`,
@@ -448,6 +488,17 @@ export const PROYECTOS: Record<string, Proyecto> = {
     ],
 
     video: 'https://adilo.bigcommand.com/watch/nN1FhNou',
+
+    // Render de la urbanización terminada. Se sirve local (720×1280, ~10 MB)
+    // porque el endpoint original de Blis Cloud no permite streaming por rangos.
+    // `/api/video` responde con HTTP Range para que el reproductor pueda buscar.
+    videoProyecto: {
+      src: '/api/video',
+      poster: `${IMG}/proyecto/video-poster.jpg`,
+      descripcion:
+        'Este render muestra la urbanización terminada: vías adoquinadas con aceras y bordillos, áreas verdes y jardines, y la vista a la ciudad y a las montañas. Así se verá Montebello cuando se entregue, previsto para noviembre de 2027.',
+      vertical: true,
+    },
 
     panoramicas: [
       {

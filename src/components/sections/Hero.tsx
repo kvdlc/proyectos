@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FocusEvent } from 'react'
 import {
   motion,
   useReducedMotion,
@@ -16,6 +16,7 @@ import { Button } from '~/components/ui/button'
 import { Particulas } from '~/components/Particulas'
 import { Tilt } from '~/components/Tilt'
 import { formatoMoneda } from '~/lib/format'
+import { cn } from '~/lib/utils'
 
 const variantesContenedor: Variants = {
   hidden: {},
@@ -29,10 +30,18 @@ const variantesItem: Variants = {
 
 export function Hero() {
   const [indice, setIndice] = useState(0)
+  const [pausado, setPausado] = useState(false)
+  const [paginaVisible, setPaginaVisible] = useState(true)
   const ref = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
   const animar = !reduced
   const proyecto = getProyectoActivo()
+
+  const slides = assets.heroSlides
+  const slidesAlt = assets.heroSlidesAlt
+  const haySlider = slides.length > 1
+  // Con "reducir movimiento" se deja una sola imagen fija (la primera).
+  const indiceActual = reduced ? 0 : indice
 
   const hayPanoramas = assets.panoramicas.length > 0
   const hayLotes = lotes.length > 0
@@ -46,21 +55,36 @@ export function Hero() {
   const fondoY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 180])
   const tarjetaY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -50])
 
+  // Avance automático cada ~5 s. El timeout se reinicia al cambiar de slide,
+  // al salir de pausa o al volver a la pestaña.
   useEffect(() => {
-    assets.hero.forEach((src) => {
-      const img = new Image()
-      img.src = src
-      if (img.decode) img.decode().catch(() => {})
-    })
+    if (reduced || !haySlider || pausado || !paginaVisible) return
+    const id = window.setTimeout(() => {
+      setIndice((i) => (i + 1) % slides.length)
+    }, 5000)
+    return () => window.clearTimeout(id)
+  }, [indice, reduced, haySlider, pausado, paginaVisible, slides.length])
+
+  // Pausa el slider cuando la pestaña deja de estar visible.
+  useEffect(() => {
+    const alCambiarVisibilidad = () => setPaginaVisible(!document.hidden)
+    document.addEventListener('visibilitychange', alCambiarVisibilidad)
+    return () => document.removeEventListener('visibilitychange', alCambiarVisibilidad)
   }, [])
 
+  // Precarga la siguiente foto para que el crossfade no muestre un hueco.
+  const siguienteSrc = slides[(indice + 1) % slides.length]
   useEffect(() => {
-    if (reduced || assets.hero.length < 2) return
-    const intervalo = window.setInterval(() => {
-      setIndice((i) => (i + 1) % assets.hero.length)
-    }, 6000)
-    return () => window.clearInterval(intervalo)
-  }, [reduced])
+    if (reduced || !haySlider || !siguienteSrc) return
+    const img = new Image()
+    img.src = siguienteSrc
+  }, [haySlider, reduced, siguienteSrc])
+
+  const alSalirDelFoco = (evento: FocusEvent<HTMLElement>) => {
+    if (!evento.currentTarget.contains(evento.relatedTarget as Node | null)) {
+      setPausado(false)
+    }
+  }
 
   const tituloSuperior = proyecto.heroTitulo?.superior ?? 'Tu futuro está en'
   const tituloDestacado = proyecto.heroTitulo?.destacado ?? proyecto.nombre
@@ -72,20 +96,37 @@ export function Hero() {
       ref={ref}
       id="inicio"
       className="relative flex min-h-svh flex-col overflow-hidden bg-verde-oscuro"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+      onFocusCapture={() => setPausado(true)}
+      onBlurCapture={alSalirDelFoco}
     >
-      {/* Fondo del hero */}
-      {assets.hero.map((src, i) => (
-        <div
+      {/* Fondo: slider con crossfade. La primera foto carga con prioridad (LCP). */}
+      {slides.map((src, i) => (
+        <img
           key={src}
-          className="absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ease-in-out"
-          style={{ backgroundImage: `url(${src})`, opacity: i === indice ? 1 : 0 }}
+          src={src}
+          alt=""
           aria-hidden="true"
+          draggable={false}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchPriority={i === 0 ? 'high' : 'low'}
+          decoding="async"
+          className={cn(
+            'absolute inset-0 h-full w-full object-cover',
+            !reduced && 'transition-opacity duration-[1200ms] ease-in-out',
+            i === indiceActual ? 'opacity-100' : 'opacity-0',
+          )}
         />
       ))}
 
       {/* Overlay cinematográfico */}
       <div
         className="absolute inset-0 bg-gradient-to-r from-verde-oscuro via-verde/80 to-verde/35"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-verde-oscuro/95 via-verde-oscuro/35 to-transparent"
         aria-hidden="true"
       />
       <div className="hero-vignette absolute inset-0" aria-hidden="true" />
@@ -116,7 +157,7 @@ export function Hero() {
       {/* Contenido */}
       <motion.div
         style={{ y: contenidoY }}
-        className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pb-8 pt-28 sm:px-6 lg:px-8"
+        className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pb-14 pt-28 sm:px-6 lg:px-8"
         variants={animar ? variantesContenedor : undefined}
         initial={animar ? 'hidden' : false}
         animate={animar ? 'visible' : undefined}
@@ -207,15 +248,19 @@ export function Hero() {
               <Tilt>
                 <div className="glass-fuerte relative overflow-hidden rounded-[1.75rem] p-3 shadow-2xl shadow-verde-oscuro/70">
                   <div className="relative h-[360px] overflow-hidden rounded-[1.25rem] xl:h-[440px]">
-                    {assets.hero.map((src, i) => (
+                    {slides.map((src, i) => (
                       <img
                         key={src}
                         src={src}
-                        alt={i === indice ? `Vista de ${sitio.nombre}` : ''}
-                        aria-hidden={i !== indice}
+                        alt={i === indiceActual ? slidesAlt[i] : ''}
+                        aria-hidden={i !== indiceActual}
+                        loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out"
-                        style={{ opacity: i === indice ? 1 : 0 }}
+                        className={cn(
+                          'absolute inset-0 h-full w-full object-cover',
+                          !reduced && 'transition-opacity duration-[1200ms] ease-in-out',
+                          i === indiceActual ? 'opacity-100' : 'opacity-0',
+                        )}
                       />
                     ))}
                     <div className="absolute inset-0 bg-gradient-to-t from-verde-oscuro/90 via-transparent to-verde-oscuro/25" />
@@ -298,6 +343,45 @@ export function Hero() {
             </div>
           </motion.div>
         )}
+
+        {/* Contador e indicadores del slider */}
+        <motion.div
+          variants={animar ? variantesItem : undefined}
+          className="mt-4 flex min-h-8 flex-wrap items-center justify-between gap-2"
+        >
+          <p className="text-[11px] uppercase tracking-[0.2em] text-arena/80">
+            <span className="text-oro">{String(indiceActual + 1).padStart(2, '0')}</span>
+            <span className="mx-1 text-blanco/40">/</span>
+            {String(slides.length).padStart(2, '0')}
+            <span className="ml-2 hidden normal-case tracking-normal text-blanco/60 sm:inline">
+              · {slidesAlt[indiceActual]}
+            </span>
+          </p>
+
+          {haySlider && !reduced && (
+            <div className="ml-auto flex items-center gap-0.5" role="group" aria-label="Fotos del hero">
+              {slides.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setIndice(i)}
+                  aria-label={`Mostrar ${slidesAlt[i]}`}
+                  aria-current={i === indiceActual ? 'true' : undefined}
+                  className="group flex h-8 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro"
+                >
+                  <span
+                    className={cn(
+                      'h-1.5 rounded-full transition-all duration-500',
+                      i === indiceActual
+                        ? 'w-5 bg-oro'
+                        : 'w-1.5 bg-blanco/45 group-hover:bg-blanco/80',
+                    )}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </motion.div>
       </motion.div>
 
       <a

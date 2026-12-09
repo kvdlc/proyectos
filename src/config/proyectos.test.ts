@@ -78,6 +78,41 @@ describe('carruseles de Montebello', () => {
   })
 })
 
+describe('hero slider y video de Montebello', () => {
+  const proyecto = PROYECTOS.montebello
+
+  it('tiene las 7 fotos del hero en el orden indicado', () => {
+    expect(proyecto.heroSlides).toEqual(
+      Array.from({ length: 7 }, (_, i) => `/img/montebello/proyecto/0${i + 1}.jpg`),
+    )
+    expect(proyecto.heroSlidesAlt).toHaveLength(7)
+    expect(proyecto.heroSlidesAlt?.every((alt) => alt.trim().length > 0)).toBe(true)
+  })
+
+  it('cada foto del hero slider existe en public', () => {
+    for (const src of proyecto.heroSlides ?? []) {
+      const ruta = join(process.cwd(), 'public', src.replace(/^\//, ''))
+      expect(existsSync(ruta), `falta ${src}`).toBe(true)
+    }
+  })
+
+  it('define el video local y su poster', () => {
+    expect(proyecto.videoProyecto?.src).toBe('/api/video')
+    expect(proyecto.videoProyecto?.poster).toBe('/img/montebello/proyecto/video-poster.jpg')
+    expect(proyecto.videoProyecto?.vertical).toBe(true)
+    expect(
+      existsSync(join(process.cwd(), 'public', 'video', 'proyecto.mp4')),
+      'falta public/video/proyecto.mp4',
+    ).toBe(true)
+    expect(
+      existsSync(
+        join(process.cwd(), 'public', 'img', 'montebello', 'proyecto', 'video-poster.jpg'),
+      ),
+      'falta el poster del video',
+    ).toBe(true)
+  })
+})
+
 describe('copy comercial vigente de Montebello', () => {
   const proyecto = PROYECTOS.montebello
   const copy = JSON.stringify(proyecto).toLowerCase()

@@ -16,6 +16,7 @@ import { MasterplanMontebello } from '~/components/sections/MasterplanMontebello
 import { Obras } from '~/components/sections/Obras'
 import { Recorrido360 } from '~/components/sections/Recorrido360'
 import { Ubicacion } from '~/components/sections/Ubicacion'
+import { VideoProyecto } from '~/components/sections/VideoProyecto'
 import { Divisor } from '~/components/ui/Divisor'
 import { Marquesina } from '~/components/Marquesina'
 
@@ -64,6 +65,7 @@ function Home() {
 
       <Ubicacion />
       <Divisor />
+      <VideoProyecto />
       <Galeria />
       <Obras />
       <Clientes />
