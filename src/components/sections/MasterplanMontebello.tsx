@@ -18,13 +18,7 @@ import {
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 import { formatoMoneda } from '~/lib/format'
 import { cn } from '~/lib/utils'
-import {
-  aCadena,
-  etiquetaLote,
-  geometriaLote,
-  INSET_RELLENO,
-  PLANO,
-} from './masterplan-montebello/geo'
+import { aCadena, etiquetaLote, geometriaLote, PLANO } from './masterplan-montebello/geo'
 
 interface MasterplanSvgProps {
   loteSeleccionado?: number
@@ -89,7 +83,6 @@ function MasterplanSvg({
         const foco = lote.numero === loteFoco
         const resaltado = activo || hover || foco
         const puntos = aCadena(geometria.puntos)
-        const idMascara = `relleno-lote-${lote.numero}`
         const { centro } = geometria
         const etiqueta = etiquetaLote(lote.numero, lote.area)
 
@@ -114,36 +107,15 @@ function MasterplanSvg({
             onBlur={() => setLoteFoco(undefined)}
           >
             {/*
-              Relleno con inset exacto: la máscara pinta blanco el lote y le
-              resta un trazo negro de 2×inset centrado en el borde, así que el
-              color queda a INSET_RELLENO px de cada arista. Funciona también en
-              lotes con entrantes o curvas (35, 37), donde un escalado hacia el
-              centroide cortaba esquinas y pisaba el seto.
+              Relleno directo: los polígonos ya están calculados sobre el borde
+              del arbusto (segmentación del plano + dilatación de 6 px), así que
+              el color llega al seto por los cuatro lados sin máscara de inset.
             */}
-            <defs>
-              <mask
-                id={idMascara}
-                maskUnits="userSpaceOnUse"
-                x={0}
-                y={0}
-                width={PLANO.ancho}
-                height={PLANO.alto}
-              >
-                <polygon
-                  points={puntos}
-                  fill="#fff"
-                  stroke="#000"
-                  strokeWidth={INSET_RELLENO * 2}
-                  strokeLinejoin="round"
-                />
-              </mask>
-            </defs>
             <polygon
               points={puntos}
               fill={RELLENO_LOTE[lote.estado]}
               stroke="none"
               pointerEvents="none"
-              mask={`url(#${idMascara})`}
             />
             <polygon
               points={puntos}

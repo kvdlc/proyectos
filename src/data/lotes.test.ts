@@ -59,7 +59,9 @@ describe('catálogo de lotes de Montebello', () => {
     for (const lote of lotes) {
       const geometria = geometriaLote(lote.numero)
       expect(geometria, `lote ${lote.numero}`).toBeDefined()
-      expect(geometria!.puntos.length).toBeGreaterThanOrEqual(4)
+      // 4–20 vértices: suficiente para seguir el seto sin volver al contorno ruidoso.
+      expect(geometria!.puntos.length, `lote ${lote.numero}`).toBeGreaterThanOrEqual(4)
+      expect(geometria!.puntos.length, `lote ${lote.numero}`).toBeLessThanOrEqual(20)
 
       for (const punto of geometria!.puntos) {
         expect(punto.x).toBeGreaterThanOrEqual(0)
@@ -124,7 +126,7 @@ describe('malla del masterplan (setos compartidos)', () => {
     expect(solapes).toEqual([])
   })
 
-  it('comparte la línea de la fila entre lotes vecinos', () => {
+  it('deja los lotes vecinos a menos de 12 px (sin franjas sin pintar)', () => {
     /** Distancia de un punto al segmento ab. */
     const distancia = (punto: Punto, a: Punto, b: Punto) => {
       const dx = b.x - a.x
@@ -139,14 +141,27 @@ describe('malla del masterplan (setos compartidos)', () => {
       return Math.hypot(punto.x - px, punto.y - py)
     }
 
-    /** Puntos de A que caen sobre el borde de B (tolerancia 0,05 px). */
-    const sobreElBorde = (a: Punto[], b: Punto[]) =>
-      a.filter((punto) =>
-        b.some((desde, indice) => {
-          const hasta = b[(indice + 1) % b.length]
-          return distancia(punto, desde, hasta) <= 0.05
-        }),
-      ).length
+    /** Muestrea el borde de `a` cada 2 px y devuelve la menor distancia a `b`. */
+    const separacion = (a: Punto[], b: Punto[]): number => {
+      let menor = Infinity
+      for (let i = 0; i < a.length; i++) {
+        const desde = a[i]
+        const hasta = a[(i + 1) % a.length]
+        const largo = Math.hypot(hasta.x - desde.x, hasta.y - desde.y)
+        const pasos = Math.max(1, Math.ceil(largo / 2))
+        for (let k = 0; k <= pasos; k++) {
+          const punto = {
+            x: desde.x + ((hasta.x - desde.x) * k) / pasos,
+            y: desde.y + ((hasta.y - desde.y) * k) / pasos,
+          }
+          for (let j = 0; j < b.length; j++) {
+            const d = distancia(punto, b[j], b[(j + 1) % b.length])
+            if (d < menor) menor = d
+          }
+        }
+      }
+      return menor
+    }
 
     for (const [a, b] of [
       [1, 3],
@@ -170,21 +185,18 @@ describe('malla del masterplan (setos compartidos)', () => {
       [35, 36],
       [36, 37],
     ] as const) {
-      const compartidos = Math.max(
-        sobreElBorde(FORMAS_LOTES[a], FORMAS_LOTES[b]),
-        sobreElBorde(FORMAS_LOTES[b], FORMAS_LOTES[a]),
-      )
-      expect(compartidos, `${a}/${b}`).toBeGreaterThanOrEqual(2)
+      const d = Math.min(separacion(FORMAS_LOTES[a], FORMAS_LOTES[b]), separacion(FORMAS_LOTES[b], FORMAS_LOTES[a]))
+      expect(d, `${a}/${b}`).toBeLessThan(12)
     }
   })
 
   it('mantiene el bay de 35 y 36 sin invadirse', () => {
-    const anchoDerecho35 = FORMAS_LOTES[35].filter((punto) => punto.x > 1300)
-    const anchoDerecho36 = FORMAS_LOTES[36].filter((punto) => punto.x > 1300)
-
-    expect(Math.max(...anchoDerecho35.map((punto) => punto.y))).toBe(605)
-    expect(Math.min(...anchoDerecho36.map((punto) => punto.y))).toBe(680)
+    // 35 está encima de 36 en la bahía; el relleno de cada uno sigue su seto.
+    expect(geometriaLote(35)!.centro.y).toBeLessThan(geometriaLote(36)!.centro.y)
     expect(puntosEnComun(FORMAS_LOTES[35], FORMAS_LOTES[36])).toBe(0)
+    // 36 y 37 comparten el seto diagonal sin solaparse.
+    expect(geometriaLote(36)!.centro.y).toBeLessThan(geometriaLote(37)!.centro.y)
+    expect(puntosEnComun(FORMAS_LOTES[36], FORMAS_LOTES[37])).toBe(0)
   })
 
   it('centra el rótulo en el centroide y lo encoge si toca el borde', () => {
@@ -205,17 +217,25 @@ describe('malla del masterplan (setos compartidos)', () => {
   })
 })
 
-describe('relleno del masterplan (dentro del seto)', () => {
-  it('usa un inset positivo y menor que el lote más angosto', () => {
-    // El relleno se erosiona con una máscara SVG de 2×INSET_RELLENO: si el
-    // inset creciera demasiado, un lote delgado quedaría sin color.
-    expect(INSET_RELLENO).toBeGreaterThanOrEqual(6)
-    expect(INSET_RELLENO).toBeLessThanOrEqual(10)
+describe('relleno del masterplan (hasta el borde del seto)', () => {
+  it('no aplica inset: el relleno llega al borde del polígono', () => {
+    // El antiguo INSET_RELLENO = 8 dejaba el color a media franja de césped.
+    // Ahora los polígonos ya están segmentados sobre el borde del arbusto.
+    expect(INSET_RELLENO).toBe(0)
+  })
 
+  it('todos los lotes ocupan una superficie razonable', () => {
     for (const lote of lotes) {
-      const cajaLote = caja(FORMAS_LOTES[lote.numero])
-      const ladoMenor = Math.min(cajaLote.x1 - cajaLote.x0, cajaLote.y1 - cajaLote.y0)
-      expect(ladoMenor, `lote ${lote.numero}`).toBeGreaterThan(INSET_RELLENO * 4)
+      const puntos = FORMAS_LOTES[lote.numero]
+      let area = 0
+      for (let i = 0; i < puntos.length; i++) {
+        const a = puntos[i]
+        const b = puntos[(i + 1) % puntos.length]
+        area += a.x * b.y - b.x * a.y
+      }
+      // Un lote de ~300 m² ronda los 10.000–35.000 px² en el plano.
+      expect(Math.abs(area / 2), `lote ${lote.numero}`).toBeGreaterThan(8_000)
+      expect(Math.abs(area / 2), `lote ${lote.numero}`).toBeLessThan(40_000)
     }
   })
 })

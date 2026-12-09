@@ -184,22 +184,27 @@ calidad 80 (~300 KB). El SVG usa `viewBox="0 0 1600 1065"` y
   - Vendido → rojo vivo `rgba(239, 35, 35, 0.56)`.
   - Disponible → lima luminoso `rgba(163, 230, 53, 0.52)`.
   - Reservado → ámbar `rgba(245, 158, 11, 0.55)` (el tipo existe, hoy no se usa).
-  - El relleno se recorta con una **máscara SVG** que erosiona `INSET_RELLENO = 8` px por arista
-    (`masterplan-montebello/geo.ts`): queda estrictamente dentro del lote, sin pisar el seto, y
-    funciona en lotes con curvas o entrantes (35 y 36 en la bahía). El borde clicable sigue siendo
-    el polígono completo. Hover/foco: contorno blanco. Seleccionado: contorno oro `#f5c542` y
-    número en oro claro. `?debug=1`: contorno cian, vértices magenta y estado escrito.
+  - El relleno llega al **borde del arbusto**: `INSET_RELLENO = 0` y el componente pinta el
+    polígono directamente, sin máscara de inset. Los polígonos se segmentaron sobre el plano (ver
+    "Geometría"), así que el color cubre toda la franja de césped del lote y toca el seto por los
+    cuatro lados. El borde clicable sigue siendo el polígono completo. Hover/foco: contorno
+    blanco. Seleccionado: contorno oro `#f5c542` y número en oro claro. `?debug=1`: contorno
+    cian, vértices magenta y estado escrito.
 - **Números y m²**: cada lote dibuja dos `<text>` centrados con halo (`paint-order: stroke`,
   trazo oscuro) para que se lean sobre el césped: número 34 px y área 14,5 px en coordenadas del
   viewBox. No hay números impresos en la imagen.
 - **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Son **37 polígonos con
-  223 vértices** (4–16 por lote), en píxeles de `plano-limpio.jpg`. Las filas comparten las
-  mismas líneas de seto para no dejar huecos ni solapes.
-- **Precisión**: las líneas interiores se ajustaron a mínimos de luminancia del seto con
-  residual mediano < 1 px. Contra el borde real, la desviación estimada es **mediana ≈ 2 px y
-  p90 ≈ 6,5 px** sobre 1600 px (< 0,4 %); en cordones curvos de calle puede llegar a ~10 px.
-  Los bordes curvos de la bahía (lotes **35 y 36**) se recalibraron en diciembre 2026 siguiendo
-  el seto: antes bajaban rectos y el relleno invadía la isla de césped y la calle.
+  658 vértices** (12–20 por lote, media 17,8), en píxeles de `plano-limpio.jpg`. Cada polígono se
+  obtuvo por segmentación del render: barrera de seto por luminancia (cuerpo en sombra `L < 35` +
+  borde superior iluminado `L > 162`) y por color (calle/asfalto/piscina), flood fill BFS
+  4-vecinos desde el césped del lote, partición por vecino más cercano (el borde compartido cae
+  en el centro del seto), relleno de huecos, dilatación de 6 px, erosión de 2 px y contorno
+  marching squares + RDP (ε ≈ 2 px). Los lotes **35, 36 y 37** usan una celda manual en la bahía.
+- **Precisión**: el relleno llega al borde del seto en los cuatro lados; verificado con capturas
+  2× de los lotes 27, 36 y 37 y del plano completo (`preview-plano-precision.jpg` y
+  `preview-plano-27-36-37.jpg`). Los polígonos no se solapan entre sí y no invaden la calle ni el
+  césped exterior. `src/data/lotes.test.ts` valida 37 polígonos, 4–20 vértices, sin solapes,
+  separación < 12 px entre vecinos y `INSET_RELLENO = 0`.
 - **Sin lote 38**: el "38" de la imagen vieja era una etiqueta gráfica, no un lote. El catálogo,
   la geometría, la leyenda y los textos solo manejan los lotes 1–37.
 - **Datos comerciales**: `src/data/lotes.ts`. Cada fila de `DATOS` es
@@ -215,22 +220,38 @@ calidad 80 (~300 KB). El SVG usa `viewBox="0 0 1600 1065"` y
 - **Imagen anterior**: `masterplan.jpg` y `masterplan-grid.jpg` quedan solo como referencia
   histórica. **No** se usan en el render y sus coordenadas no sirven para la imagen nueva.
 
-### Cómo recalibrar los polígonos (sharp + rejilla)
+### Cómo recalibrar los polígonos (sharp + segmentación)
 
-1. Optimiza la imagen base a 1600 px de ancho, calidad 80, y actualiza `PLANO.ancho/alto` en
-   `masterplan-montebello/geo.ts`. El `viewBox` **debe** coincidir con las dimensiones reales.
-2. Con `sharp` lee el buffer RGB y calcula luminancia (`0.299R + 0.587G + 0.114B`). En este
-   plano el seto ronda L≈30 y el césped L≈140, así que el centro de cada seto es un mínimo local.
-3. Escanea ventanas de ±10 px alrededor de la línea estimada, toma el mínimo de una media móvil
-   de 5 px y ajusta una recta por mínimos cuadrados con recorte de outliers. Guarda `y = a·x + b`
-   para las líneas horizontales y `x = a·y + b` para las verticales.
-4. Traza los bordes exteriores (calles, rotondas de los lotes 7, 14 y 21, y el bay de 35–37)
-   sobre recortes 2–5× con rejilla de 10–25 px. Ahí no hay seto a ambos lados: usa el cordón.
-5. Genera un overlay con `sharp` (imagen + polígonos cian + número) y revísalo por bloques a
-   2–5×. Ajusta y repite **al menos dos iteraciones**; comprueba que ningún relleno invada la
-   calle ni deje franjas verdes sin pintar.
-6. Abre la página con `?debug=1` para ver contornos, vértices y estado, y confirma que los 37
+Los polígonos se generan con `scripts/recalibrar-lotes.mjs` (usa `sharp`, ya instalado):
+
+1. `node --experimental-strip-types scripts/recalibrar-lotes.mjs` lee
+   `public/img/montebello/plano-limpio.jpg`, calcula la luminancia y arma la barrera de seto
+   (cuerpo en sombra + borde superior iluminado) y la de calle/asfalto/piscina por color.
+2. Siembra el flood fill con todos los píxeles de césped dentro de `FORMAS_LOTES` vigente, crece
+   por BFS 4-vecinos acotado por lote, parte los solapes por vecino más cercano, rellena huecos,
+   dilata 6 px, erosiona 2 px (separación entre vecinos) y extrae el contorno con marching squares
+   + RDP (ε ≈ 2 px, 4–20 vértices).
+3. El script imprime vértices, área y bbox por lote y escribe `.tmp-lotes/poligonos.json` con los
+   polígonos definitivos. Vuelca ese bloque a `FORMAS_LOTES` en `geo.ts` (el formato es
+   `[p(x, y), …]`).
+4. Para revisar el resultado: `node --experimental-strip-types scripts/preview-masterplan.mjs`
+   regenera `preview-plano-precision.jpg` (plano completo) y `preview-plano-27-36-37.jpg` (zoom
+   2×) con el relleno real de la app.
+5. Abre la página con `?debug=1` para ver contornos, vértices y estado, y confirma que los 37
    lotes siguen abriendo su ficha.
+
+**Ajustes que suelen hacer falta:**
+
+- Si un lote queda con una franja sin pintar, revisa el umbral de brillo: el césped al sol de la
+  bahía llega a L≈156, así que `brillo` debe quedar por encima (~162); el seto iluminado está en
+  170–220.
+- Las sombras de árbol se confunden con seto con umbrales altos; `oscuro` en ~35 deja pasar la
+  sombra sin abrir huecos en el seto (el cuerpo del seto está en 20–35).
+- Los lotes **35–37** de la bahía están en `CELDAS` dentro del script: el flood fill solo crece
+  dentro de esas celdas para no escaparse al aparcamiento, a la piscina o al césped exterior.
+- La barrera también incluye gris de calle/cordón y azul de piscina; si se cambia el render,
+  revisa esos umbrales antes de tocar los polígonos.
+- Si cambias la imagen base, actualiza `PLANO.ancho/alto` y vuelve a correr el script.
 
 ### Cómo actualizar un lote
 
