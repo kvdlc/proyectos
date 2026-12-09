@@ -11,7 +11,6 @@ import { CtaFinal } from '~/components/sections/CtaFinal'
 import { Faq } from '~/components/sections/Faq'
 import { Hero } from '~/components/sections/Hero'
 import { Logros } from '~/components/sections/Logros'
-import { MarcaBanda } from '~/components/sections/MarcaBanda'
 import { MasterplanMontebello } from '~/components/sections/MasterplanMontebello'
 import { Obras } from '~/components/sections/Obras'
 import { Recorrido360 } from '~/components/sections/Recorrido360'
@@ -42,7 +41,6 @@ function Home() {
   return (
     <main>
       <Hero />
-      <MarcaBanda />
       <Caracteristicas />
       <Divisor />
 

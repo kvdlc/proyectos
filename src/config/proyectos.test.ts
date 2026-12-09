@@ -211,7 +211,6 @@ describe('orden de secciones de la landing', () => {
   const index = readFileSync(join(process.cwd(), 'src', 'routes', 'index.tsx'), 'utf8')
   const posiciones = [
     '<Hero />',
-    '<MarcaBanda />',
     '<Clientes />',
     '<Obras />',
     '<TimelineSeccion',

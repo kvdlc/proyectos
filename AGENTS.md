@@ -933,10 +933,13 @@ tiempo ni el panel del lote.
 `src/components/sections/Caracteristicas.tsx` + entrada `caracteristicas` de
 `src/config/proyectos.ts`.
 
-- La imagen del logo (`logos/logo-blanco.jpg`) va **a sangre**: `absolute inset-0 h-full w-full
-  object-cover`. Ya no se encoge al 70 % ni queda un marco gris alrededor.
-- **Sin overlay azul** sobre la imagen. Solo queda un degradado inferior (`h-[40%]`, de
-  `--color-verde` a transparente) para que el texto blanco se lea sobre el fondo claro del logo.
+- La imagen del logo (`logos/logo-blanco.jpg`) va **a sangre**: `object-cover`, sin padding ni
+  marco gris. Ya no se encoge al 70 %.
+- **Desktop:** la imagen cubre toda la tarjeta (`sm:absolute sm:inset-0`) y el texto va abajo
+  sobre un degradado mínimo (`h-[40%]`, de `--color-verde` a transparente).
+- **Móvil:** la imagen ocupa una franja de 320 px a todo el ancho (`-mx-6 -mt-6`) y el texto va
+  **debajo**, sobre el azul sólido de la tarjeta. Así el logo no se recorta y el texto no se
+  encima a la marca.
 - **Marco azul `#024053`** (`border-2 border-verde`, el token `--color-verde` es el primario del
   proyecto) con **resplandor** y un **brillo muy sutil** que recorre la tarjeta cada 9 s. Las
   clases están en `src/styles.css`: `.tarjeta-logo-glow`, `.tarjeta-logo-glow__brillo` y los
@@ -1048,12 +1051,14 @@ catálogo), así que la cifra se deriva del catálogo local. Cuando exista el da
   - Obras: al entrar pasa de `1/7` a `2/7` en ~3,5 s.
   - Tarjeta del logo: `object-fit: cover`, imagen de 596 × 580 en una tarjeta de 600 × 584, borde
     `rgb(2, 64, 83)` de 2 px, `box-shadow` activo y animación `tarjeta-logo-resplandor`.
+  - Móvil 390 px: la tarjeta crece a 358 × 528, con el logo completo en la franja superior y el
+    texto bajo el azul sólido; sin desborde horizontal.
   - Logos de empresas: 190 px de alto en desktop (Blis 137 × 190, Altic 218 × 190).
   - Formulario: el POST de la server function lleva `presupuesto: "No definido"` y
     `mensaje: "Motivo del contacto: Quiero visitar el lote. …"`; el fallback de WhatsApp incluye
     `Motivo: Quiero visitar el lote.`
-  - Móvil 390 px: sin desborde horizontal (`scrollWidth === clientWidth`), logo a sangre.
   - Sin errores de consola ni de hidratación.
-- Capturas: `preview-tarjeta-logo-glow.jpg`, `preview-testimonios.jpg`, `preview-obras.jpg`,
-  `preview-empresas-grandes.jpg` y `preview-formulario-motivo.jpg` (en las capturas se oculta la
-  barra fija y los botones flotantes para encuadrar la sección).
+- Capturas: `preview-tarjeta-logo-glow.jpg`, `preview-tarjeta-logo-glow-movil.jpg`,
+  `preview-testimonios.jpg`, `preview-obras.jpg`, `preview-empresas-grandes.jpg` y
+  `preview-formulario-motivo.jpg` (en las capturas se oculta la barra fija y los botones
+  flotantes para encuadrar la sección).
