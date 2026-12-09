@@ -83,7 +83,11 @@ function TarjetaBento({ tarjeta }: { tarjeta: Tarjeta }) {
           <img
             src={tarjeta.imagen}
             alt={tarjeta.titulo}
-            className="absolute inset-0 h-full w-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-105"
+            className={
+              tarjeta.imagen.includes('/logos/')
+                ? 'absolute inset-0 m-auto h-[70%] w-[70%] object-contain opacity-95 transition-transform duration-700 group-hover:scale-105'
+                : 'absolute inset-0 h-full w-full object-cover opacity-40 transition-transform duration-700 group-hover:scale-105'
+            }
             loading="lazy"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-verde-oscuro/95 via-verde/50 to-transparent" />

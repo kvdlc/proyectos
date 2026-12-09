@@ -212,7 +212,6 @@ describe('orden de secciones de la landing', () => {
   const posiciones = [
     '<Hero />',
     '<MarcaBanda />',
-    '<Marquesina />',
     '<Clientes />',
     '<Obras />',
     '<TimelineSeccion />',

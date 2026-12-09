@@ -19,7 +19,6 @@ import { TimelineSeccion } from '~/components/sections/TimelineSeccion'
 import { Ubicacion } from '~/components/sections/Ubicacion'
 import { VideoProyecto } from '~/components/sections/VideoProyecto'
 import { Divisor } from '~/components/ui/Divisor'
-import { Marquesina } from '~/components/Marquesina'
 
 export const Route = createFileRoute('/')({
   head: () => ({
@@ -44,7 +43,6 @@ function Home() {
     <main>
       <Hero />
       <MarcaBanda />
-      <Marquesina />
       <Caracteristicas />
       <Divisor />
 

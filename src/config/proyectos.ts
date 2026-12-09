@@ -328,7 +328,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
         titulo: 'Lotes desde 300 m²',
         texto:
           'Terrenos amplios para diseñar la casa que buscas, en una urbanización privada pensada para familias.',
-        imagen: `${IMG}/hero.jpg`,
+        imagen: `${IMG}/logos/logo-blanco.jpg`,
         destacada: true,
       },
       {
