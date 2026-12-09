@@ -315,7 +315,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
       { valor: 'Desde 300 m²', etiqueta: 'superficie de cada lote' },
       { valor: 'Nov 2027', etiqueta: 'entrega estimada' },
     ],
-    precioDesde: 36000,
+    precioDesde: 39000,
     marquesina: [
       '37 lotes',
       'Desde 300 m²',
