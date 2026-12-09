@@ -16,7 +16,7 @@ const PROYECTO = path.resolve(HERE, '..')
 const PDF = path.join(PROYECTO, 'brochure-montebello.pdf')
 const PREVIEW = path.join(PROYECTO, 'preview-brochure-p1.jpg')
 
-const PRECIO_M2 = 120
+const PRECIO_M2 = 130
 const DESCUENTO_CONTADO = 0.03
 
 // ---------- datos ----------
