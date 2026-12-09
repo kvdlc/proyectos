@@ -18,7 +18,7 @@ import {
 import { WhatsAppIcon } from '~/components/WhatsAppIcon'
 import { formatoMoneda } from '~/lib/format'
 import { cn } from '~/lib/utils'
-import { aCadena, geometriaLote, PLANO } from './masterplan-montebello/geo'
+import { aCadena, etiquetaLote, geometriaLote, PLANO } from './masterplan-montebello/geo'
 
 interface MasterplanSvgProps {
   loteSeleccionado?: number
@@ -78,9 +78,7 @@ function MasterplanSvg({
         const resaltado = activo || hover || foco
         const puntos = aCadena(geometria.puntos)
         const { centro } = geometria
-        const disponible = lote.estado === 'Disponible'
-        const maxY = Math.max(...geometria.puntos.map((punto) => punto.y))
-        const yEstado = centro.y + 50 < maxY - 4 ? centro.y + 50 : centro.y - 30
+        const etiqueta = etiquetaLote(lote.numero, lote.area)
 
         return (
           <g
@@ -119,9 +117,7 @@ function MasterplanSvg({
               className="transition-[stroke,stroke-width,fill] duration-150"
               style={{
                 filter:
-                  activo && !debug
-                    ? 'drop-shadow(0 0 4px rgba(245, 197, 66, 0.9))'
-                    : undefined,
+                  activo && !debug ? 'drop-shadow(0 0 4px rgba(245, 197, 66, 0.9))' : undefined,
               }}
             />
 
@@ -143,16 +139,16 @@ function MasterplanSvg({
 
             <g pointerEvents="none">
               <text
-                x={centro.x}
-                y={centro.y + 10}
+                x={etiqueta?.x ?? centro.x}
+                y={etiqueta?.yNumero ?? centro.y + 10}
                 textAnchor="middle"
                 className="font-display"
                 style={{
-                  fontSize: 34,
+                  fontSize: etiqueta?.tamNumero ?? 34,
                   fontWeight: 800,
                   fill: activo ? '#ffe08a' : '#ffffff',
                   stroke: activo ? '#3a2a00' : '#03150a',
-                  strokeWidth: 6,
+                  strokeWidth: (etiqueta?.tamNumero ?? 34) * 0.18,
                   strokeLinejoin: 'round',
                   paintOrder: 'stroke',
                   letterSpacing: -0.5,
@@ -161,41 +157,22 @@ function MasterplanSvg({
                 {lote.numero}
               </text>
               <text
-                x={centro.x}
-                y={centro.y + 31}
+                x={etiqueta?.x ?? centro.x}
+                y={etiqueta?.yArea ?? centro.y + 31}
                 textAnchor="middle"
                 style={{
-                  fontSize: 14.5,
+                  fontSize: etiqueta?.tamArea ?? 14.5,
                   fontWeight: 600,
                   fill: 'rgba(255,255,255,0.95)',
                   stroke: '#03150a',
-                  strokeWidth: 4,
+                  strokeWidth: (etiqueta?.tamArea ?? 14.5) * 0.28,
                   strokeLinejoin: 'round',
                   paintOrder: 'stroke',
                 }}
               >
-                {lote.area} m²
+                {etiqueta?.area ?? `${lote.area} m²`}
               </text>
             </g>
-
-            {debug && (
-              <text
-                x={centro.x}
-                y={yEstado}
-                textAnchor="middle"
-                pointerEvents="none"
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  fill: disponible ? '#d9ff5c' : '#ffb3b3',
-                  stroke: '#03150a',
-                  strokeWidth: 3.5,
-                  paintOrder: 'stroke',
-                }}
-              >
-                {lote.numero === loteSeleccionado ? 'SELECCIONADO' : lote.estado}
-              </text>
-            )}
           </g>
         )
       })}
@@ -451,8 +428,8 @@ export function MasterplanMontebello() {
           <h2 className="titulo-seccion texto-balanceado text-verde">Elige tu lote en {nombre}</h2>
           <p className="mt-4 text-lg leading-relaxed text-carbono/70">
             Cada lote está pintado según su estado: verde si está disponible y rojo translúcido si
-            ya se vendió. Toca cualquiera para ver su superficie, el precio calculado y contactar
-            al equipo comercial. Las áreas verdes no se comercializan.
+            ya se vendió. Toca cualquiera para ver su superficie, el precio calculado y contactar al
+            equipo comercial. Las áreas verdes no se comercializan.
           </p>
         </div>
 
