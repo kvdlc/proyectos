@@ -16,11 +16,6 @@ export interface Panorama {
   marcadores: MarcadorPano[]
 }
 
-export interface GaleriaItem {
-  src: string
-  caption: string
-}
-
 export interface Documento {
   id: string
   nombre: string
@@ -85,13 +80,6 @@ export const assets = {
     return slides.map(
       (_, i) => proyecto.heroSlidesAlt?.[i] ?? `Vista de ${proyecto.nombre} · foto ${i + 1}`,
     )
-  },
-  get galeria(): GaleriaItem[] {
-    const p = getProyectoActivo()
-    return p.galeria.map((src, i) => ({
-      src,
-      caption: p.galeriaTitulos?.[i] ?? `${p.nombre} · foto ${i + 1}`,
-    }))
   },
   /** Fotos del carrusel de avance de obra (vacío = la sección no se muestra). */
   get obras(): FotoCarrusel[] {

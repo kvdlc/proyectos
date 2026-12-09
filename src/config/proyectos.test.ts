@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
@@ -36,7 +36,6 @@ describe('resolución de proyectos por dominio', () => {
     expect(p.colores.primario).toMatch(/^#[0-9a-f]{6}$/i)
     expect(p.colores.secundario).toMatch(/^#[0-9a-f]{6}$/i)
     expect(p.logo).toMatch(/^\/img\/montebello\//)
-    expect(p.galeria.length).toBeGreaterThanOrEqual(6)
     expect(p.seo.titulo.length).toBeGreaterThan(10)
   })
 
@@ -168,10 +167,75 @@ describe('copy comercial vigente de Montebello', () => {
     }
   })
 
-  it('incluye las empresas desarrolladoras del proyecto', () => {
+  it('incluye solo a Blis Corp y Altic como empresas desarrolladoras', () => {
     const nombres = (proyecto.empresas ?? []).map((empresa) => empresa.nombre)
-    expect(nombres).toContain('Blis Corp')
-    expect(nombres).toContain('Licta Inmobiliaria')
-    expect(nombres).toContain('Altic Proyectos Inmobiliarios')
+    expect(nombres).toEqual(['Blis Corp', 'Altic Proyectos Inmobiliarios'])
+    expect(nombres).not.toContain('Licta Inmobiliaria')
+    for (const empresa of proyecto.empresas ?? []) {
+      expect(empresa.rol.trim().length).toBeGreaterThan(0)
+      expect(empresa.descripcion?.trim().length ?? 0).toBeGreaterThan(40)
+      expect(empresa.logo, `falta el logo de ${empresa.nombre}`).toMatch(
+        /^\/img\/montebello\/logos\/empresas\//,
+      )
+    }
+  })
+
+  it('los logos de las empresas existen en public', () => {
+    for (const empresa of proyecto.empresas ?? []) {
+      const ruta = join(process.cwd(), 'public', empresa.logo!.replace(/^\//, ''))
+      expect(existsSync(ruta), `falta ${empresa.logo}`).toBe(true)
+    }
+  })
+})
+
+describe('banda de marca y galería eliminada', () => {
+  const proyecto = PROYECTOS.montebello
+
+  it('define el logo del cliente para la banda posterior al hero', () => {
+    expect(proyecto.logoBanda).toBe('/img/montebello/logos/logo-blanco.jpg')
+    const ruta = join(process.cwd(), 'public', proyecto.logoBanda!.replace(/^\//, ''))
+    expect(existsSync(ruta), `falta ${proyecto.logoBanda}`).toBe(true)
+  })
+
+  it('ya no define fotos de galería ni el componente Galeria', () => {
+    expect(proyecto.galeria).toBeUndefined()
+    expect(proyecto.galeriaTitulos).toBeUndefined()
+    expect(
+      existsSync(join(process.cwd(), 'src', 'components', 'sections', 'Galeria.tsx')),
+      'Galeria.tsx debería estar eliminado',
+    ).toBe(false)
+  })
+})
+
+describe('orden de secciones de la landing', () => {
+  const index = readFileSync(join(process.cwd(), 'src', 'routes', 'index.tsx'), 'utf8')
+  const posiciones = [
+    '<Hero />',
+    '<MarcaBanda />',
+    '<Marquesina />',
+    '<Clientes />',
+    '<Obras />',
+    '<TimelineSeccion />',
+    '<Desarrolladores />',
+    '<Faq />',
+    '<CtaFinal />',
+  ].map((etiqueta) => ({ etiqueta, posicion: index.indexOf(etiqueta) }))
+
+  it('renderiza todas las secciones nuevas', () => {
+    for (const { etiqueta, posicion } of posiciones) {
+      expect(posicion, `falta ${etiqueta}`).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it('respeta el orden Hero → marca → Clientes → Obras → Timeline → Desarrolladores', () => {
+    const ordenados = [...posiciones].sort((a, b) => a.posicion - b.posicion)
+    expect(ordenados.map((item) => item.etiqueta)).toEqual(posiciones.map((item) => item.etiqueta))
+  })
+
+  it('no renderiza la galería antigua ni el slider con play', () => {
+    expect(index).not.toContain('Galeria')
+    const hero = readFileSync(join(process.cwd(), 'src', 'components', 'sections', 'Hero.tsx'), 'utf8')
+    expect(hero).not.toContain('Ver el recorrido 360 del proyecto')
+    expect(hero).not.toMatch(/from 'lucide-react'[\s\S]*\bPlay\b/)
   })
 })

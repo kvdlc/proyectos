@@ -697,3 +697,44 @@ desde **300 m²**, **$120/m²**, desde **$36.000**, **entrada del 50%**, cuotas 
   ningún script y no hay errores de consola.
 - Responsive revisado a 1440 px y 390 px.
 - Capturas: `preview-gracias.jpg`, `preview-f1.jpg` y `preview-timeline.jpg`.
+
+## Landing 2026-12-09: marca, orden de secciones y empresas
+
+Cambios pedidos por el cliente (sin push ni deploy). Verificado con `npm run build` y
+`npm run test` (43 tests).
+
+### Nuevo orden de la landing (`src/routes/index.tsx`)
+
+`Hero → MarcaBanda → Marquesina → Características → … → Ubicación → VideoProyecto →
+Clientes → Obras → TimelineSeccion → Desarrolladores → FAQ → CTA`.
+
+- **Galería eliminada**: se borró `src/components/sections/Galeria.tsx`, se quitó `galeria` y
+  `galeriaTitulos` de la entrada `montebello` (el campo quedó opcional y `@deprecated`) y se
+  retiró el enlace `#galeria` del navbar. El carrusel de clientes ocupa su lugar.
+- **Línea de tiempo en la landing**: `src/components/sections/TimelineSeccion.tsx` concentra los
+  hitos y se reutiliza en `/timeline`. Acepta `conCierre` para mostrar u omitir el bloque
+  comercial final (la landing lo omite).
+- **Banda de marca**: `MarcaBanda` va inmediatamente después del hero con el logo circular del
+  cliente (`logos/logo-blanco.jpg`) en un marco con borde azul `#024053` y el texto
+  "Montebello · Ambato Club House". Responsive: logo arriba y texto debajo en móvil.
+- **Hero**: el slider 4:3 quedó solo con fotos, dots y contador `NN/07`. Se eliminó el overlay de
+  play (icono, enlace y `aria-label`), el badge de estado y la leyenda inferior.
+
+### Empresas desarrolladoras
+
+`empresas` queda con **Blis Corp** y **Altic Proyectos Inmobiliarios** (se quitó Licta
+Inmobiliaria). Textos extraídos de `/tmp/old.html` ("Empresas Desarrolladoras") y logos
+descargados de la carpeta **Empresas** de la nube de Blis Corp:
+
+| Empresa | Logo |
+|---|---|
+| Blis Corp | `public/img/montebello/logos/empresas/blis-corp.png` (400 px, PNG con alfa) |
+| Altic Proyectos Inmobiliarios | `public/img/montebello/logos/empresas/altic.png` (400 px, PNG con alfa) |
+
+La franja usa una tarjeta blanca con el logo y cae al monograma si falta `empresa.logo`.
+
+### Verificación
+
+- `npm run build` ✅ · `npx vitest run` ✅ (43 tests) · móvil 390 px sin desborde horizontal.
+- Capturas: `preview-secciones-nuevas.jpg` (página completa, orden), `preview-logo-banda.jpg`
+  (banda de marca) y `preview-desarrolladores.jpg` (equipo + franja de empresas).

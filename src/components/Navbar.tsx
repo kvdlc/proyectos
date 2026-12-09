@@ -23,7 +23,7 @@ function construirEnlaces(): Enlace[] {
   }
 
   enlaces.push({ href: '#ubicacion', label: 'Ubicación' })
-  if (assets.galeria.length > 0) enlaces.push({ href: '#galeria', label: 'Galería' })
+  enlaces.push({ href: '#cronologia', label: 'Historia' })
   enlaces.push({ href: '#faq', label: 'FAQ' })
   enlaces.push({ href: '#contacto', label: 'Contacto' })
 

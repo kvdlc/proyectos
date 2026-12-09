@@ -1,4 +1,4 @@
-import { Building2, Users } from 'lucide-react'
+import { ArrowUpRight, Building2, Users } from 'lucide-react'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { Badge } from '~/components/ui/badge'
 
@@ -65,16 +65,28 @@ export function Desarrolladores() {
                   </p>
                   <p className="text-[11px] text-blanco/40">Empresas del proyecto</p>
                 </div>
-                <div className="grid gap-px bg-blanco/10 sm:grid-cols-3">
+                <div className="grid gap-px bg-blanco/10 sm:grid-cols-2">
                   {empresas.map((empresa) => (
                     <article
                       key={empresa.nombre}
                       className="group bg-azul p-5 transition-colors duration-300 hover:bg-azul-claro/40 sm:p-6"
                     >
-                      <div className="flex items-center gap-3">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-oro/30 bg-oro/10 font-display text-sm font-bold text-oro transition-colors duration-300 group-hover:bg-oro group-hover:text-azul">
-                          {iniciales(empresa.nombre)}
-                        </span>
+                      <div className="flex items-center gap-3.5">
+                        {empresa.logo ? (
+                          <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-blanco p-2 shadow-sm ring-1 ring-inset ring-oro/25">
+                            <img
+                              src={empresa.logo}
+                              alt={`Logo de ${empresa.nombre}`}
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full object-contain"
+                            />
+                          </span>
+                        ) : (
+                          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-oro/30 bg-oro/10 font-display text-sm font-bold text-oro transition-colors duration-300 group-hover:bg-oro group-hover:text-azul">
+                            {iniciales(empresa.nombre)}
+                          </span>
+                        )}
                         <div>
                           <h3 className="font-display text-base font-bold leading-tight text-blanco">
                             {empresa.nombre}
@@ -86,6 +98,17 @@ export function Desarrolladores() {
                         <p className="mt-4 text-sm leading-relaxed text-blanco/65">
                           {empresa.descripcion}
                         </p>
+                      ) : null}
+                      {empresa.web ? (
+                        <a
+                          href={empresa.web}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-oro transition-colors hover:text-blanco"
+                        >
+                          Visitar sitio
+                          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                        </a>
                       ) : null}
                     </article>
                   ))}

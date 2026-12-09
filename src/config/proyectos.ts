@@ -112,12 +112,19 @@ export interface Proyecto {
   heroSlidesAlt?: string[]
   /** Logo circular para el panel azul del hero (opcional). */
   logoHero?: string
+  /** Logo circular de la banda de marca que va inmediatamente después del hero. */
+  logoBanda?: string
   /** Titular del panel azul del hero (junto al logo). */
   heroPanelTitulo?: string
   /** Bajada breve del panel azul del hero. */
   heroPanelTexto?: string
-  /** Rutas públicas de las fotos de galería. */
-  galeria: string[]
+  /**
+   * Rutas públicas de las fotos de galería. Campo heredado de la plantilla:
+   * Montebello ya no usa la sección de galería (se reemplazó por el carrusel de
+   * clientes y la línea de tiempo), así que queda opcional y sin consumidores.
+   * @deprecated
+   */
+  galeria?: string[]
   seo: SeoProyecto
 
   /* ---------- Opcionales de presentación ---------- */
@@ -238,6 +245,8 @@ export const PROYECTOS: Record<string, Proyecto> = {
     logoPrincipal: `${IMG}/logos/logo-principal.png`,
     // Logo circular del cliente para el panel azul del hero.
     logoHero: `${IMG}/logos/logo-hero.png`,
+    // Logo circular (fondo blanco con puntos) de la banda de marca tras el hero.
+    logoBanda: `${IMG}/logos/logo-blanco.jpg`,
     // Fondo ESTÁTICO del hero: no rota. Derivado del render aéreo del cliente.
     hero: `${IMG}/hero-estatico.jpg`,
     // Fotos del slider 4:3 que vive dentro del hero (no son fondo).
@@ -258,15 +267,6 @@ export const PROYECTOS: Record<string, Proyecto> = {
       'Obras de la urbanización Montebello',
       'Vista desde la avenida de acceso a Montebello',
       'Vista nocturna del ingreso a Montebello',
-    ],
-    galeria: [
-      `${IMG}/galeria-01.jpg`,
-      `${IMG}/galeria-02.jpg`,
-      `${IMG}/galeria-03.jpg`,
-      `${IMG}/galeria-04.jpg`,
-      `${IMG}/galeria-05.jpg`,
-      `${IMG}/galeria-06.jpg`,
-      `${IMG}/galeria-07.jpg`,
     ],
     seo: {
       titulo: 'Montebello Ambato Club House · 37 lotes desde 300 m² en Ambato',
@@ -431,16 +431,6 @@ export const PROYECTOS: Record<string, Proyecto> = {
       },
     ],
 
-    galeriaTitulos: [
-      'Firma de contrato',
-      'Entrega del proyecto',
-      'Visita al terreno',
-      'Maquinaria en obra',
-      'Ingreso al proyecto',
-      'Movimiento de tierras',
-      'Vista general',
-    ],
-
     // Avance de obra: el orden de este array es el orden del carrusel.
     // Para agregar una foto, cópiala en public/img/montebello/obras/ y suma
     // su entrada aquí con el título que se muestra sobre la imagen.
@@ -474,27 +464,23 @@ export const PROYECTOS: Record<string, Proyecto> = {
     ],
 
     // Empresas tomadas de la sección "Empresas Desarrolladoras" del sitio anterior
-    // (montebello.ec). No hay logos oficiales disponibles: la franja usa monogramas.
-    // Pendiente: confirmar razón social exacta en Ecuador (el sitio anterior decía
-    // "Blis Corp SAC") y el rol formal de cada empresa en el proyecto.
+    // (montebello.ec): Blis Corp y Altic Proyectos Inmobiliarios. Los logos se
+    // descargaron de la carpeta "Empresas" de la nube de Blis Corp.
     empresas: [
       {
         nombre: 'Blis Corp',
         rol: 'Desarrollo y estructuración inmobiliaria',
         descripcion:
-          'Desarrollo inmobiliario con enfoque en innovación digital y servicios de acompañamiento legal.',
-      },
-      {
-        nombre: 'Licta Inmobiliaria',
-        rol: 'Desarrollo de urbanizaciones',
-        descripcion:
-          'Desarrolla proyectos de urbanización propios desde 2016, con enfoque en vivienda accesible.',
+          'Empresa peruana de desarrollo inmobiliario con enfoque en innovación digital y construcción de alta calidad. Desde 2017 impulsa el sector con corretaje, conferencias internacionales, estudio jurídico y campus educativo virtual.',
+        logo: `${IMG}/logos/empresas/blis-corp.png`,
+        web: 'https://blis-corp.com',
       },
       {
         nombre: 'Altic Proyectos Inmobiliarios',
         rol: 'Proyectos inmobiliarios',
         descripcion:
-          'Equipo de proyectos inmobiliarios que forma parte del desarrollo de Montebello.',
+          'Firma de proyectos inmobiliarios que forma parte del desarrollo de Montebello, con Franklin Licta y Jorge Ramos en la dirección del proyecto.',
+        logo: `${IMG}/logos/empresas/altic.png`,
       },
     ],
 

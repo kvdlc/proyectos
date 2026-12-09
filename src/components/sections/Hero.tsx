@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react'
 import { motion, useReducedMotion, type Variants } from 'motion/react'
-import { ArrowRight, Check, ChevronDown, MapPin, Play } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, MapPin } from 'lucide-react'
 import { assets } from '~/data/assets'
 import { getProyectoActivo } from '~/data/proyecto-activo'
 import { lotes } from '~/data/lotes'
@@ -43,7 +43,6 @@ export function Hero() {
   const haySlider = slides.length > 1
   const indiceActual = slides.length ? indice % slides.length : 0
 
-  const hayPanoramas = assets.panoramicas.length > 0
   const hayLotes = lotes.length > 0
   const disponibles = lotes.filter((l) => l.estado === 'Disponible').length
 
@@ -275,26 +274,6 @@ export function Hero() {
                     aria-hidden="true"
                   />
 
-                  <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-verde-oscuro/70 px-3 py-1.5 text-[11px] font-semibold text-blanco backdrop-blur">
-                    <span className="relative flex size-2">
-                      <span className="absolute inline-flex h-full w-full rounded-full bg-oro opacity-75 motion-safe:animate-ping" />
-                      <span className="relative inline-flex size-2 rounded-full bg-oro" />
-                    </span>
-                    {proyecto.estatus ?? 'Vista del proyecto'}
-                  </div>
-
-                  {hayPanoramas && (
-                    <a
-                      href="#recorrido"
-                      aria-label="Ver el recorrido 360 del proyecto"
-                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-oro"
-                    >
-                      <span className="flex size-14 items-center justify-center rounded-full border border-oro/50 bg-verde-oscuro/50 text-oro backdrop-blur transition-colors hover:bg-oro hover:text-verde sm:size-16">
-                        <Play className="size-5 translate-x-0.5 sm:size-6" />
-                      </span>
-                    </a>
-                  )}
-
                   {/* Contador + dots dentro del slider */}
                   <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-3">
                     <div className="min-w-0">
@@ -304,9 +283,6 @@ export function Hero() {
                         </span>
                         <span className="mx-1 text-blanco/50">/</span>
                         {String(slides.length).padStart(2, '0')}
-                      </p>
-                      <p className="max-w-[220px] truncate text-[11px] leading-tight text-blanco/70">
-                        {slidesAlt[indiceActual]}
                       </p>
                     </div>
 
