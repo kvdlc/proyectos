@@ -29,8 +29,8 @@ describe('catálogo de lotes de Montebello', () => {
     )
   })
 
-  it('calcula el precio de cada lote a 120 USD por m²', () => {
-    expect(PRECIO_M2).toBe(120)
+  it('calcula el precio de cada lote a 130 USD por m²', () => {
+    expect(PRECIO_M2).toBe(130)
     for (const lote of lotes) {
       expect(lote.precioTotal).toBe(lote.area * PRECIO_M2)
     }

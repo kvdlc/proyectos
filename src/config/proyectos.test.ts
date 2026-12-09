@@ -144,8 +144,8 @@ describe('copy comercial vigente de Montebello', () => {
   it('mantiene los datos comerciales aprobados', () => {
     expect(copy).toContain('37 lotes')
     expect(copy).toContain('300 m²')
-    expect(copy).toContain('$120')
-    expect(copy).toContain('$36.000')
+    expect(copy).toContain('$130')
+    expect(copy).toContain('$39.000')
     expect(copy).toContain('noviembre de 2027')
     expect(copy).toContain('octubre de 2027')
     expect(copy).toContain('entrada del 50%')

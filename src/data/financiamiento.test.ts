@@ -12,7 +12,7 @@ import {
   validarCuotaMensual,
 } from './financiamiento'
 
-/** Lote 7: 300 m² × $120 = $36.000 → entrada $18.000, saldo $18.000. */
+/** Lote 7: 300 m² × $130 = $39.000 → entrada $19.500, saldo $19.500. */
 const LOTE = 7
 const PRECIO = buscarLote(LOTE)!.precioTotal
 
@@ -20,9 +20,9 @@ const PRECIO = buscarLote(LOTE)!.precioTotal
 const COMPRA = new Date(2026, 11, 9, 12) // 9 de diciembre de 2026
 
 describe('precio del lote', () => {
-  it('se deriva del área a $120/m²', () => {
-    expect(PRECIO).toBe(36_000)
-    expect(buscarLote(10)!.precioTotal).toBe(38_400)
+  it('se deriva del área a $130/m²', () => {
+    expect(PRECIO).toBe(39_000)
+    expect(buscarLote(10)!.precioTotal).toBe(41_600)
   })
 })
 
@@ -31,8 +31,8 @@ describe('contado: 3% de descuento', () => {
     const plan = calcularPlanContado(LOTE)!
     expect(DESCUENTO_CONTADO).toBe(0.03)
     expect(plan.precioTotal).toBe(PRECIO)
-    expect(plan.descuento).toBe(1_080)
-    expect(plan.precioFinal).toBe(34_920)
+    expect(plan.descuento).toBe(1_170)
+    expect(plan.precioFinal).toBe(37_830)
     expect(plan.precioFinal).toBe(PRECIO * 0.97)
   })
 
@@ -69,9 +69,9 @@ describe('cuota mínima de $500', () => {
 
 describe('cuota de equilibrio: saldo 0 a la firma', () => {
   it('es la cuota que deja el saldo a la firma de la escritura en $0', () => {
-    // Lote 7: saldo $18.000 en 10 cuotas → 18.000 / 10 = $1.800 exactos.
+    // Lote 7: saldo $19.500 en 10 cuotas → 19.500 / 10 = $1.950 exactos.
     const equilibrio = calcularCuotaEquilibrio(LOTE, COMPRA)!
-    expect(equilibrio).toBe(1_800)
+    expect(equilibrio).toBe(1_950)
     expect(equilibrio).toBeGreaterThan(CUOTA_MINIMA)
 
     const plan = calcularPlanCuotas({
@@ -80,16 +80,16 @@ describe('cuota de equilibrio: saldo 0 a la firma', () => {
       fechaCompra: COMPRA,
     })!
     expect(plan.numeroCuotas).toBe(10)
-    expect(plan.totalCuotas).toBe(18_000)
+    expect(plan.totalCuotas).toBe(19_500)
     expect(plan.saldoAFirma).toBe(0)
     expect(plan.cubreTodo).toBe(true)
     expect(plan.cuotaSugerida).toBeNull()
   })
 
   it('se recalcula al cambiar de lote', () => {
-    // Lote 10: 320 m² × $120 = $38.400 → saldo $19.200 / 10 = $1.920.
-    expect(buscarLote(10)!.precioTotal).toBe(38_400)
-    expect(calcularCuotaEquilibrio(10, COMPRA)).toBe(1_920)
+    // Lote 10: 320 m² × $130 = $41.600 → saldo $20.800 / 10 = $2.080.
+    expect(buscarLote(10)!.precioTotal).toBe(41_600)
+    expect(calcularCuotaEquilibrio(10, COMPRA)).toBe(2_080)
 
     const plan = calcularPlanCuotas({
       loteNumero: 10,
@@ -100,16 +100,16 @@ describe('cuota de equilibrio: saldo 0 a la firma', () => {
   })
 
   it('sube cuando quedan menos cuotas y redondea hacia arriba', () => {
-    // Compra 15-ene-2026 → 21 cuotas: 18.000 / 21 = 857,14… → $858.
+    // Compra 15-ene-2026 → 21 cuotas: 19.500 / 21 = 928,57… → $929.
     expect(numeroCuotasHastaLimite(new Date(2026, 0, 15, 12))).toBe(21)
-    expect(calcularCuotaEquilibrio(LOTE, new Date(2026, 0, 15, 12))).toBe(858)
+    expect(calcularCuotaEquilibrio(LOTE, new Date(2026, 0, 15, 12))).toBe(929)
 
     const plan = calcularPlanCuotas({
       loteNumero: LOTE,
-      cuotaMensual: 858,
+      cuotaMensual: 929,
       fechaCompra: new Date(2026, 0, 15, 12),
     })!
-    expect(plan.totalCuotas).toBe(18_018)
+    expect(plan.totalCuotas).toBe(19_509)
     expect(plan.saldoAFirma).toBe(0)
   })
 
@@ -174,26 +174,26 @@ describe('entrada del 50% y saldo a la firma de la escritura', () => {
   it('la entrada es el 50% del precio', () => {
     const plan = calcularPlanCuotas({ loteNumero: LOTE, cuotaMensual: 1_000, fechaCompra: COMPRA })!
     expect(ENTRADA_PORCENTAJE).toBe(0.5)
-    expect(plan.entrada).toBe(18_000)
-    expect(plan.saldoFinanciado).toBe(18_000)
+    expect(plan.entrada).toBe(19_500)
+    expect(plan.saldoFinanciado).toBe(19_500)
   })
 
   it('saldo a la firma = precio − entrada − (cuota × número de cuotas)', () => {
     const plan = calcularPlanCuotas({ loteNumero: LOTE, cuotaMensual: 1_000, fechaCompra: COMPRA })!
     expect(plan.numeroCuotas).toBe(10)
     expect(plan.totalCuotas).toBe(10_000)
-    expect(plan.saldoAFirma).toBe(PRECIO - 18_000 - 10_000)
-    expect(plan.saldoAFirma).toBe(8_000)
+    expect(plan.saldoAFirma).toBe(PRECIO - 19_500 - 10_000)
+    expect(plan.saldoAFirma).toBe(9_500)
     expect(plan.cubreTodo).toBe(false)
   })
 
   it('muestra saldo 0 cuando la cuota cubre todo el saldo', () => {
     const justo = calcularPlanCuotas({
       loteNumero: LOTE,
-      cuotaMensual: 1_800,
+      cuotaMensual: 1_950,
       fechaCompra: COMPRA,
     })!
-    expect(justo.totalCuotas).toBe(18_000)
+    expect(justo.totalCuotas).toBe(19_500)
     expect(justo.saldoAFirma).toBe(0)
     expect(justo.cubreTodo).toBe(true)
     expect(justo.cuotaSugerida).toBeNull()
@@ -210,17 +210,17 @@ describe('entrada del 50% y saldo a la firma de la escritura', () => {
 
   it('sugiere la cuota mínima calculada para llegar a 0', () => {
     const plan = calcularPlanCuotas({ loteNumero: LOTE, cuotaMensual: 500, fechaCompra: COMPRA })!
-    expect(plan.cuotaSugerida).toBe(1_800)
+    expect(plan.cuotaSugerida).toBe(1_950)
     expect(plan.cuotaSugerida! * plan.numeroCuotas).toBeGreaterThanOrEqual(plan.saldoFinanciado)
 
-    // 18.000 / 21 = 857,14 → se redondea hacia arriba: 858.
+    // 19.500 / 21 = 928,57 → se redondea hacia arriba: 929.
     const largo = calcularPlanCuotas({
       loteNumero: LOTE,
       cuotaMensual: 500,
       fechaCompra: new Date(2026, 0, 15, 12),
     })!
     expect(largo.numeroCuotas).toBe(21)
-    expect(largo.cuotaSugerida).toBe(858)
+    expect(largo.cuotaSugerida).toBe(929)
     expect(largo.cuotaSugerida! * largo.numeroCuotas).toBeGreaterThanOrEqual(largo.saldoFinanciado)
   })
 
@@ -232,7 +232,7 @@ describe('entrada del 50% y saldo a la firma de la escritura', () => {
     })!
     expect(plan.plazoVencido).toBe(true)
     expect(plan.numeroCuotas).toBe(0)
-    expect(plan.saldoAFirma).toBe(18_000)
+    expect(plan.saldoAFirma).toBe(19_500)
     expect(plan.cuotaSugerida).toBeNull()
   })
 })

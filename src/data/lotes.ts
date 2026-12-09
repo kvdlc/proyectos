@@ -10,7 +10,7 @@ export interface Lote {
 }
 
 /** Precio de venta por metro cuadrado en Montebello (USD). */
-export const PRECIO_M2 = 120
+export const PRECIO_M2 = 130
 
 /**
  * Catálogo de lotes de Montebello Ambato Club House.

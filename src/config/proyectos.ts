@@ -233,7 +233,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     dominio: 'montebello.ec',
     titulo: 'Montebello · Lotes en Ambato, Tungurahua',
     descripcion:
-      'Urbanización privada de 37 lotes desde 300 m² en Ambato. Excelentes vistas, entorno natural y aire puro, con vista a la ciudad y a las montañas; vías adoquinadas y financiamiento directo sin intereses. Lotes a $120/m², desde $36.000.',
+      'Urbanización privada de 37 lotes desde 300 m² en Ambato. Excelentes vistas, entorno natural y aire puro, con vista a la ciudad y a las montañas; vías adoquinadas y financiamiento directo sin intereses. Lotes a $130/m², desde $39.000.',
     ubicacion: 'Ismael Pérez Pasmiño, Ambato, Tungurahua, Ecuador',
     // WhatsApp tomado del sitio anterior de Montebello (wa.me/593939011068).
     // El teléfono público que se muestra es 099 5075 828.
@@ -276,7 +276,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     seo: {
       titulo: 'Montebello Ambato Club House · 37 lotes desde 300 m² en Ambato',
       descripcion:
-        '37 lotes desde 300 m² a $120/m² en una urbanización privada de Ambato: excelentes vistas, entorno natural y aire puro, con vista a la ciudad y a las montañas. Entrega en noviembre de 2027. Agenda tu visita.',
+        '37 lotes desde 300 m² a $130/m² en una urbanización privada de Ambato: excelentes vistas, entorno natural y aire puro, con vista a la ciudad y a las montañas. Entrega en noviembre de 2027. Agenda tu visita.',
       keywords:
         'lotes ambato, terrenos ambato, montebello ambato, urbanización privada ambato, lotes tungurahua, lotes con vista ambato, inversión inmobiliaria ambato, lotes con escritura ambato',
       imagen: `${IMG}/og.jpg`,
@@ -302,7 +302,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     heroPanelTitulo: 'Diseñado para construir tu futuro',
     heroPanelTexto: 'Urbanización privada en Ambato · Tungurahua',
     heroSubtitulo:
-      'Una urbanización privada en Ambato con lotes desde 300 m² a $120/m², excelentes vistas, entorno natural y aire puro. Entrega en noviembre de 2027.',
+      'Una urbanización privada en Ambato con lotes desde 300 m² a $130/m², excelentes vistas, entorno natural y aire puro. Entrega en noviembre de 2027.',
     heroChips: [
       'Entrada del 50%',
       'Cuotas hasta octubre 2027',
@@ -311,7 +311,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     ],
     datosDestacados: [
       { valor: '37', etiqueta: 'lotes en total' },
-      { valor: 'Desde $36.000', etiqueta: 'precio por lote' },
+      { valor: 'Desde $39.000', etiqueta: 'precio por lote' },
       { valor: 'Desde 300 m²', etiqueta: 'superficie de cada lote' },
       { valor: 'Nov 2027', etiqueta: 'entrega estimada' },
     ],
@@ -319,7 +319,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
     marquesina: [
       '37 lotes',
       'Desde 300 m²',
-      'Desde $36.000',
+      'Desde $39.000',
       'Entrada del 50%',
       'Cuotas hasta octubre 2027',
       'Excelentes vistas',
@@ -406,7 +406,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
       },
       {
         q: '¿Cuánto cuesta un lote?',
-        a: 'Los lotes se cotizan a $120 por m²: un lote de 300 m² cuesta $36.000. El precio final depende del área exacta del lote; el equipo comercial te comparte la disponibilidad actualizada.',
+        a: 'Los lotes se cotizan a $130 por m²: un lote de 300 m² cuesta $39.000. El precio final depende del área exacta del lote; el equipo comercial te comparte la disponibilidad actualizada.',
       },
       {
         q: '¿Cómo funciona el financiamiento?',

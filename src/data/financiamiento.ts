@@ -56,7 +56,7 @@ export interface PlanContado {
 
 export interface PlanCuotas {
   loteNumero: number
-  /** Precio del lote: área × $120/m². */
+  /** Precio del lote: área × $130/m². */
   precioTotal: number
   /** Entrada: 50% del precio. */
   entrada: number
