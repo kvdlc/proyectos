@@ -39,7 +39,7 @@ const precioMin = Math.min(...lotes.map((l) => l.precio))
 
 const fila = (l) => {
   const disp = l.estado === 'Disponible'
-  return `<tr class="${disp ? 'disp' : ''}"><td class="c-n">${l.numero}</td><td class="c-a">${l.area}</td><td class="c-p">${usd(l.precio)}</td><td class="c-e"><span class="pill ${disp ? 'on' : 'off'}">${disp ? 'Disponible' : 'Vendido'}</span></td></tr>`
+  return `<tr class="${disp ? 'disp' : ''}"><td class="c-n">${l.numero}</td><td class="c-a">${l.area} m²</td><td class="c-p">${usd(l.precio)}</td><td><span class="pill ${disp ? 'on' : 'off'}">${disp ? 'Disponible' : 'Vendido'}</span></td></tr>`
 }
 
 const ejemplo = disponibles.find((l) => l.area !== 300) ?? disponibles[0]
@@ -62,7 +62,7 @@ const vars = {
   CHIPS: disponibles
     .map(
       (l) =>
-        `<div class="chip-lote"><b>Lote ${l.numero}</b><span>${l.area} m² · ${usd(l.precio)}</span></div>`,
+        `<div class="disp-item"><b>Lote ${l.numero}</b><span>${l.area} m²</span><em>${usd(l.precio)}</em></div>`,
     )
     .join(''),
   EJ_N: String(ejemplo.numero),
@@ -170,4 +170,4 @@ await sharp({
 fs.rmSync(tmp, { recursive: true, force: true })
 console.log(`contacto: preview-brochure-paginas.jpg (${paginasJpg.length} páginas)`)
 
-if (paginas !== 7) throw new Error(`Se esperaban exactamente 7 páginas y salieron ${paginas}`)
+if (paginas !== 8) throw new Error(`Se esperaban exactamente 8 páginas y salieron ${paginas}`)

@@ -6,15 +6,25 @@
     <meta name="description" content="Brochure de Montebello Ambato Club House: 37 lotes desde 300 m² en Ambato, Tungurahua." />
     <link rel="stylesheet" href="assets/fonts.css" />
     <style>
+      /*
+       * Escala tipográfica pensada para lectura en pantalla y en papel por
+       * personas mayores. Mínimos: cuerpo 12,5 pt · tarjetas 11 pt ·
+       * tabla 11 pt · pies 9,6 pt · kickers 9 pt.
+       */
       :root {
         --teal: #024053;
-        --teal-deep: #012b38;
         --lime: #88c226;
-        --ink: #0d2b33;
-        --muted: #5c7378;
-        --line: #dbe5e2;
+        --lime-oscuro: #5d8b12;
+        --ink: #024053;
+        --muted: #33545c;
+        --line: #ccd9d6;
         --soft: #f4f8f5;
         --cream: #f7faf4;
+        --body: 13pt;
+        --card: 12pt;
+        --micro: 11pt;
+        --foot: 10pt;
+        --kicker: 9pt;
       }
 
       * { box-sizing: border-box; }
@@ -29,8 +39,8 @@
         background: #e9eeec;
         color: var(--ink);
         font-family: Manrope, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-        font-size: 8pt;
-        line-height: 1.45;
+        font-size: var(--body);
+        line-height: 1.5;
         -webkit-font-smoothing: antialiased;
       }
 
@@ -54,7 +64,6 @@
         break-after: auto;
       }
 
-      /* ---------- Estructura interior ---------- */
       .frame {
         position: absolute;
         inset: 0;
@@ -63,6 +72,7 @@
         flex-direction: column;
       }
 
+      /* ---------- Cabeceras ---------- */
       .head {
         display: flex;
         align-items: flex-start;
@@ -73,33 +83,35 @@
       .kicker {
         display: flex;
         align-items: center;
-        gap: 2.2mm;
-        font-size: 6.6pt;
-        font-weight: 700;
-        letter-spacing: 0.18em;
+        gap: 2.4mm;
+        font-size: var(--kicker);
+        font-weight: 800;
+        letter-spacing: 0.2em;
         text-transform: uppercase;
         color: var(--teal);
       }
 
       .kicker i {
         display: block;
-        width: 9mm;
-        height: 1.1mm;
+        width: 10mm;
+        height: 1.2mm;
         background: var(--lime);
         border-radius: 1mm;
       }
 
+      .kicker-on-dark { color: #fff; }
+
       .logo-sm {
         display: block;
-        width: 27mm;
+        width: 30mm;
         height: auto;
         margin-top: -1mm;
       }
 
       h2.title {
-        margin: 5mm 0 0;
-        font-size: 25pt;
-        line-height: 0.98;
+        margin: 4mm 0 0;
+        font-size: 30pt;
+        line-height: 1.05;
         letter-spacing: -0.025em;
         font-weight: 800;
         color: var(--teal);
@@ -107,15 +119,15 @@
 
       h2.title em {
         font-style: normal;
-        color: var(--lime);
+        color: var(--lime-oscuro);
       }
 
       .lead-p {
-        margin: 4mm 0 0;
-        max-width: 132mm;
-        font-size: 9pt;
+        margin: 3.5mm 0 0;
+        max-width: 150mm;
+        font-size: var(--body);
         line-height: 1.5;
-        color: #385258;
+        color: var(--muted);
       }
 
       .foot {
@@ -126,9 +138,8 @@
         gap: 4mm;
         padding-top: 3mm;
         border-top: 0.25mm solid var(--line);
-        font-size: 6.4pt;
-        letter-spacing: 0.04em;
-        color: #7d9195;
+        font-size: var(--foot);
+        color: #4a656b;
       }
 
       .foot .pg {
@@ -141,7 +152,7 @@
       .hero {
         position: absolute;
         inset: 0 0 auto 0;
-        height: 165mm;
+        height: 166mm;
         overflow: hidden;
       }
 
@@ -156,7 +167,7 @@
         position: absolute;
         inset: 0;
         background:
-          linear-gradient(180deg, rgba(1, 30, 38, 0.62) 0%, rgba(1, 30, 38, 0.12) 26%, rgba(1, 30, 38, 0) 52%, rgba(2, 64, 83, 0.55) 82%, #024053 100%),
+          linear-gradient(180deg, rgba(1, 30, 38, 0.66) 0%, rgba(1, 30, 38, 0.12) 26%, rgba(1, 30, 38, 0) 52%, rgba(2, 64, 83, 0.55) 82%, #024053 100%),
           radial-gradient(120% 90% at 80% 10%, rgba(136, 194, 38, 0.16), transparent 55%);
       }
 
@@ -171,30 +182,30 @@
       }
 
       .hero-logo {
-        width: 50mm;
+        width: 54mm;
         height: auto;
         display: block;
       }
 
       .hero-tag {
-        font-size: 6.6pt;
-        font-weight: 700;
+        font-size: var(--kicker);
+        font-weight: 800;
         letter-spacing: 0.22em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.92);
-        border-left: 0.3mm solid rgba(136, 194, 38, 0.8);
-        padding-left: 3mm;
+        color: #fff;
+        border-left: 0.4mm solid var(--lime);
+        padding-left: 3.4mm;
       }
 
       .panel {
         position: absolute;
-        top: 165mm;
+        top: 166mm;
         left: 0;
         width: 210mm;
-        height: 132mm;
+        height: 131mm;
         background: var(--teal);
         color: #fff;
-        padding: 11mm 16mm 8mm;
+        padding: 10mm 16mm 8mm;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
@@ -202,27 +213,27 @@
 
       .cover-claim {
         position: absolute;
-        top: 17mm;
+        top: 6mm;
         left: 16mm;
         font-size: 18pt;
-        line-height: 1.1;
+        line-height: 1.15;
         letter-spacing: -0.02em;
         font-weight: 500;
-        color: rgba(255, 255, 255, 0.34);
+        color: rgba(255, 255, 255, 0.42);
       }
 
       .kicker-light {
-        font-size: 6.6pt;
-        font-weight: 700;
+        font-size: var(--kicker);
+        font-weight: 800;
         letter-spacing: 0.2em;
         text-transform: uppercase;
         color: var(--lime);
       }
 
       h1 {
-        margin: 3.5mm 0 0;
-        font-size: 48pt;
-        line-height: 0.9;
+        margin: 3mm 0 0;
+        font-size: 50pt;
+        line-height: 0.92;
         letter-spacing: -0.045em;
         font-weight: 800;
         color: #fff;
@@ -231,32 +242,31 @@
       h1 .dot { color: var(--lime); }
 
       .sub {
-        margin-top: 3mm;
-        font-size: 15pt;
+        margin-top: 2.4mm;
+        font-size: 18pt;
         font-weight: 500;
-        letter-spacing: 0.005em;
-        color: rgba(255, 255, 255, 0.9);
+        color: #fff;
       }
 
       .cover-lead {
-        margin: 5.5mm 0 0;
-        max-width: 122mm;
-        font-size: 9.4pt;
-        line-height: 1.55;
-        color: rgba(255, 255, 255, 0.72);
+        margin: 4mm 0 0;
+        max-width: 132mm;
+        font-size: 13pt;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.82);
       }
 
       .facts {
-        margin-top: 9mm;
+        margin-top: 7mm;
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        border-top: 0.25mm solid rgba(255, 255, 255, 0.22);
+        border-top: 0.3mm solid rgba(255, 255, 255, 0.28);
         padding-top: 4mm;
       }
 
       .facts > div {
-        padding-left: 4mm;
-        border-left: 0.25mm solid rgba(255, 255, 255, 0.14);
+        padding-left: 3.2mm;
+        border-left: 0.3mm solid rgba(255, 255, 255, 0.18);
       }
 
       .facts > div:first-child {
@@ -266,7 +276,8 @@
 
       .facts b {
         display: block;
-        font-size: 11pt;
+        font-size: 14pt;
+        white-space: nowrap;
         font-weight: 800;
         letter-spacing: -0.01em;
         color: #fff;
@@ -274,27 +285,26 @@
 
       .facts span {
         display: block;
-        margin-top: 1mm;
-        font-size: 6.4pt;
-        letter-spacing: 0.1em;
+        margin-top: 1.2mm;
+        font-size: 10pt;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.55);
+        color: rgba(255, 255, 255, 0.75);
       }
 
       .panel-foot {
-        margin-top: 6mm;
+        margin-top: 5mm;
         display: flex;
         align-items: center;
         gap: 3mm;
-        font-size: 7pt;
-        letter-spacing: 0.02em;
-        color: rgba(255, 255, 255, 0.62);
+        font-size: 10pt;
+        color: rgba(255, 255, 255, 0.8);
       }
 
       .panel-foot .sep {
-        width: 0.25mm;
-        height: 3mm;
-        background: rgba(255, 255, 255, 0.3);
+        width: 0.3mm;
+        height: 3.4mm;
+        background: rgba(255, 255, 255, 0.4);
       }
 
       /* ---------- Página 2 ---------- */
@@ -307,81 +317,75 @@
       }
 
       .benefit .ic {
-        width: 11mm;
-        height: 11mm;
-        border-radius: 2.6mm;
+        width: 13mm;
+        height: 13mm;
+        border-radius: 3mm;
         background: var(--cream);
-        border: 0.25mm solid #e2edd2;
+        border: 0.3mm solid #dbe7c8;
         display: flex;
         align-items: center;
         justify-content: center;
       }
 
       .benefit svg {
-        width: 6.6mm;
-        height: 6.6mm;
+        width: 7.6mm;
+        height: 7.6mm;
         fill: none;
         stroke: var(--teal);
-        stroke-width: 1.5;
+        stroke-width: 1.6;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
 
       .benefit h3 {
-        margin: 3mm 0 1.2mm;
-        font-size: 9pt;
-        font-weight: 700;
-        letter-spacing: -0.005em;
+        margin: 2.6mm 0 1mm;
+        font-size: 13pt;
+        font-weight: 800;
+        letter-spacing: -0.01em;
         color: var(--teal);
       }
 
       .benefit p {
         margin: 0;
-        font-size: 7.3pt;
-        line-height: 1.45;
+        font-size: var(--card);
+        line-height: 1.4;
         color: var(--muted);
       }
 
       .photos {
-        margin-top: 9mm;
+        margin-top: 8mm;
         display: grid;
-        grid-template-columns: 1.12fr 0.88fr;
+        grid-template-columns: 1.1fr 0.9fr;
         gap: 4mm;
       }
 
-      .photos figure {
-        margin: 0;
-      }
+      .photos figure { margin: 0; }
 
       .photos img {
         display: block;
         width: 100%;
-        height: 54mm;
+        height: 49mm;
         object-fit: cover;
-        border-radius: 1.6mm;
+        border-radius: 1.8mm;
       }
 
       .photos figcaption {
         margin-top: 2mm;
-        font-size: 6.4pt;
-        letter-spacing: 0.04em;
-        color: #7d9195;
+        font-size: var(--foot);
+        color: #4a656b;
       }
 
       .ubi {
-        margin-top: 8mm;
+        margin-top: 7mm;
         display: grid;
-        grid-template-columns: 1.05fr 1fr;
+        grid-template-columns: 1fr 1.05fr;
         background: var(--teal);
         border-radius: 2.4mm;
         overflow: hidden;
         color: #fff;
       }
 
-      .ubi-map {
-        height: 54mm;
-        position: relative;
-      }
+      .ubi-map { height: 50mm; }
 
       .ubi-map svg {
         width: 100%;
@@ -394,79 +398,77 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 1.5mm;
+        gap: 1.6mm;
       }
 
       .ubi-info .lbl {
-        font-size: 6.2pt;
-        font-weight: 700;
+        font-size: var(--kicker);
+        font-weight: 800;
         letter-spacing: 0.2em;
         text-transform: uppercase;
         color: var(--lime);
       }
 
       .ubi-info .dir {
-        font-size: 11.5pt;
-        line-height: 1.2;
-        font-weight: 700;
-        letter-spacing: -0.01em;
+        font-size: 17pt;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.015em;
       }
 
       .ubi-info .ciudad {
-        font-size: 8pt;
-        color: rgba(255, 255, 255, 0.72);
+        font-size: 12pt;
+        color: rgba(255, 255, 255, 0.85);
       }
 
       .ubi-info .coord {
-        margin-top: 2mm;
-        font-size: 6.4pt;
-        letter-spacing: 0.08em;
-        color: rgba(255, 255, 255, 0.45);
+        margin-top: 1.6mm;
+        font-size: var(--foot);
+        color: rgba(255, 255, 255, 0.62);
       }
 
       /* ---------- Página 3 ---------- */
       .stats {
+        margin-top: 6mm;
         display: flex;
-        gap: 0;
-        margin-top: 7mm;
-        border: 0.25mm solid var(--line);
+        border: 0.3mm solid var(--line);
         border-radius: 2mm;
         overflow: hidden;
       }
 
       .stats > div {
         flex: 1;
-        padding: 6.4mm 5mm;
-        border-left: 0.25mm solid var(--line);
+        padding: 4.6mm 5mm;
+        border-left: 0.3mm solid var(--line);
       }
 
       .stats > div:first-child { border-left: 0; }
 
       .stats b {
         display: block;
-        font-size: 18pt;
+        font-size: 24pt;
         line-height: 1;
         font-weight: 800;
         letter-spacing: -0.02em;
         color: var(--teal);
       }
 
-      .stats b.on { color: #6a9a1c; }
+      .stats b.on { color: var(--lime-oscuro); }
 
       .stats span {
         display: block;
-        margin-top: 1.2mm;
-        font-size: 6.4pt;
-        letter-spacing: 0.12em;
+        margin-top: 1.4mm;
+        font-size: 10pt;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #83979b;
+        color: #4a656b;
       }
 
       .plano-wrap {
         margin-top: 6mm;
         border-radius: 2mm;
         overflow: hidden;
-        border: 0.25mm solid #e2e9e6;
+        border: 0.3mm solid #e0e8e5;
         background: #eef2ef;
       }
 
@@ -481,227 +483,170 @@
         align-items: center;
         gap: 7mm;
         margin-top: 3.4mm;
-        font-size: 6.8pt;
+        font-size: var(--card);
         color: var(--muted);
       }
 
       .leyenda .item {
         display: flex;
         align-items: center;
-        gap: 1.8mm;
+        gap: 2mm;
       }
 
       .sw {
-        width: 3.4mm;
-        height: 3.4mm;
-        border-radius: 0.8mm;
+        width: 4mm;
+        height: 4mm;
+        border-radius: 1mm;
       }
 
       .sw.d { background: #8aa53c; }
       .sw.v { background: #e0231b; }
 
       .disp-title {
-        margin-top: 7mm;
-        font-size: 6.6pt;
-        font-weight: 700;
+        margin-top: 6mm;
+        font-size: var(--kicker);
+        font-weight: 800;
         letter-spacing: 0.18em;
         text-transform: uppercase;
         color: var(--teal);
       }
 
-      .chips {
-        margin-top: 2.6mm;
+      .disp-list {
+        margin-top: 3mm;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: 1fr 1fr;
+        column-gap: 8mm;
+      }
+
+      .disp-item {
+        display: flex;
+        align-items: baseline;
         gap: 3mm;
+        padding: 2.4mm 0;
+        border-bottom: 0.3mm solid #e2ebe3;
+        font-size: var(--card);
+        color: var(--muted);
       }
 
-      .chip-lote {
-        border: 0.25mm solid #dfe9cb;
-        background: var(--cream);
-        border-radius: 1.6mm;
-        padding: 4mm 3.4mm;
-      }
-
-      .chip-lote b {
-        display: block;
-        font-size: 8.8pt;
+      .disp-item b {
+        font-size: 13pt;
+        font-weight: 800;
         color: var(--teal);
-        letter-spacing: -0.01em;
+        min-width: 19mm;
       }
 
-      .chip-lote span {
-        display: block;
-        margin-top: 0.8mm;
-        font-size: 6.6pt;
-        color: #6c8388;
-      }
+      .disp-item span { flex: 1; }
 
-      .chip-lote.precio {
-        background: var(--teal);
-        border-color: var(--teal);
+      .disp-item em {
+        font-style: normal;
+        font-weight: 800;
+        color: var(--lime-oscuro);
       }
-
-      .chip-lote.precio b { color: #fff; }
-      .chip-lote.precio span { color: rgba(255, 255, 255, 0.6); }
 
       .nota {
-        margin-top: 5mm;
+        margin-top: 6mm;
         display: flex;
         gap: 3mm;
-        padding: 3.4mm 4mm;
-        border-left: 1mm solid var(--lime);
+        padding: 4mm 4.5mm;
+        border-left: 1.2mm solid var(--lime);
         background: #f6f9f0;
-        border-radius: 0 1.4mm 1.4mm 0;
-        font-size: 6.9pt;
+        border-radius: 0 1.6mm 1.6mm 0;
+        font-size: 10pt;
         line-height: 1.5;
-        color: #4b6368;
+        color: var(--muted);
       }
 
       .nota b { color: var(--teal); }
 
-      .p3-bottom {
-        margin-top: 8mm;
-        display: grid;
-        grid-template-columns: 1.32fr 0.68fr;
-        gap: 4mm;
-        align-items: stretch;
-      }
-
-      .p3-bottom .nota { margin-top: 0; }
-
-      .entrega-card {
-        background: var(--teal);
-        color: #fff;
-        border-radius: 1.6mm;
-        padding: 4mm 5mm;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 1mm;
-      }
-
-      .entrega-card .k {
-        font-size: 5.8pt;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--lime);
-      }
-
-      .entrega-card b {
-        font-size: 12pt;
-        letter-spacing: -0.02em;
-      }
-
-      .entrega-card span {
-        font-size: 6.2pt;
-        line-height: 1.4;
-        color: rgba(255, 255, 255, 0.58);
-      }
-
-      /* ---------- Página 4 ---------- */
-      .tablas {
-        margin-top: 5mm;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        column-gap: 9mm;
-      }
-
-      table {
+      /* ---------- Páginas 4 y 5 · precios ---------- */
+      .tabla-precios {
+        margin-top: 6mm;
         width: 100%;
         border-collapse: collapse;
         font-variant-numeric: tabular-nums;
       }
 
-      thead th {
-        font-size: 6pt;
-        font-weight: 700;
+      .tabla-precios thead th {
+        font-size: var(--kicker);
+        font-weight: 800;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #8a9da1;
+        color: #4a656b;
         text-align: left;
-        padding: 0 0 2mm;
-        border-bottom: 0.35mm solid #cfdad7;
+        padding: 0 0 2.6mm;
+        border-bottom: 0.4mm solid #b9cbc7;
       }
 
-      tbody td {
-        padding: 1.42mm 0;
-        font-size: 7.2pt;
-        line-height: 1.3;
-        border-bottom: 0.2mm solid #edf2ef;
-        color: #2f4a50;
-      }
-
-      tbody tr.disp td {
-        background: #f2f8e4;
-        font-weight: 700;
+      .tabla-precios tbody td {
+        padding: 1.8mm 0;
+        font-size: 11pt;
+        line-height: 1.1;
+        border-bottom: 0.25mm solid #e3ebe7;
         color: var(--teal);
       }
 
-      td.c-n { width: 11mm; font-weight: 700; }
-      td.c-a { width: 16mm; }
-      td.c-p { width: 26mm; }
-      td.c-e { width: 30mm; }
+      .tabla-precios tbody tr.disp td {
+        background: #f1f8e2;
+        font-weight: 800;
+      }
+
+      .tabla-precios th.c-n, .tabla-precios td.c-n { width: 24mm; }
+      .tabla-precios th.c-a, .tabla-precios td.c-a { width: 42mm; }
+      .tabla-precios th.c-p, .tabla-precios td.c-p { width: 56mm; }
+      .tabla-precios td.c-n { font-weight: 800; }
 
       .pill {
         display: inline-block;
-        padding: 0.4mm 1.8mm;
-        border-radius: 1mm;
-        font-size: 5.6pt;
-        font-weight: 700;
-        letter-spacing: 0.06em;
+        vertical-align: middle;
+        line-height: 1.1;
+        padding: 0.6mm 2mm;
+        border-radius: 1.2mm;
+        font-size: 9pt;
+        font-weight: 800;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
       }
 
-      .pill.on { background: var(--lime); color: #12331a; }
-      .pill.off { background: #eef2f0; color: #829395; font-weight: 600; }
-
-      .nota-tabla {
-        margin-top: 2.6mm;
-        font-size: 6.3pt;
-        color: #8a9da1;
-        display: flex;
-        justify-content: space-between;
-      }
+      .pill.on { background: var(--lime); color: #14330f; }
+      .pill.off { background: #eef2f0; color: #3f5c62; font-weight: 600; }
 
       .fin {
-        margin-top: 7mm;
+        margin-top: 8mm;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 3mm;
-        padding-top: 5mm;
-        border-top: 0.25mm solid var(--line);
+        gap: 5mm;
+        padding-top: 6mm;
+        border-top: 0.3mm solid var(--line);
       }
 
       .paso .num {
-        font-size: 6.2pt;
+        font-size: var(--kicker);
         font-weight: 800;
         letter-spacing: 0.16em;
-        color: var(--lime);
+        color: var(--lime-oscuro);
       }
 
       .paso h4 {
         margin: 1.4mm 0 1.2mm;
-        font-size: 9.4pt;
+        font-size: 13pt;
+        line-height: 1.2;
         letter-spacing: -0.01em;
         color: var(--teal);
       }
 
       .paso p {
         margin: 0;
-        font-size: 7.1pt;
+        font-size: var(--card);
         line-height: 1.45;
         color: var(--muted);
       }
 
       .ejemplo {
-        margin-top: 4.5mm;
+        margin-top: 5mm;
         display: grid;
-        grid-template-columns: 40mm 1fr 48mm;
-        background: var(--soft);
-        border: 0.25mm solid #e2ebe4;
-        border-radius: 2mm;
+        grid-template-columns: 52mm 1fr;
+        border: 0.3mm solid var(--line);
+        border-radius: 2.2mm;
         overflow: hidden;
       }
 
@@ -712,114 +657,277 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 1mm;
+        gap: 1.4mm;
       }
 
       .ejemplo .tag span {
-        font-size: 5.8pt;
+        font-size: var(--kicker);
         letter-spacing: 0.18em;
         text-transform: uppercase;
         color: var(--lime);
-        font-weight: 700;
+        font-weight: 800;
       }
 
       .ejemplo .tag b {
-        font-size: 10pt;
-        line-height: 1.2;
+        font-size: 16pt;
+        line-height: 1.15;
         font-weight: 800;
       }
 
       .ejemplo .tag i {
         font-style: normal;
-        font-size: 6.6pt;
-        color: rgba(255, 255, 255, 0.6);
+        font-size: 10pt;
+        color: rgba(255, 255, 255, 0.8);
       }
 
-      .filas {
-        padding: 4.4mm 5mm;
-      }
+      .filas { padding: 2.4mm 6mm 2.6mm; }
 
       .fila {
         display: flex;
         align-items: baseline;
         justify-content: space-between;
-        gap: 2mm;
-        padding: 1.45mm 0;
-        border-bottom: 0.2mm solid #e4ebe6;
-        font-size: 6.8pt;
+        gap: 4mm;
+        padding: 1.7mm 0;
+        border-bottom: 0.25mm solid #e3ebe7;
+        font-size: var(--card);
+        line-height: 1.25;
         color: var(--muted);
       }
 
+      .fila:last-child { border-bottom: 0; }
+
       .fila b {
-        font-size: 7.6pt;
+        font-size: 13pt;
         color: var(--teal);
-        font-weight: 700;
+        font-weight: 800;
       }
 
-      .fila.total b { color: #5d8b12; }
+      .fila.total b { color: var(--lime-oscuro); }
 
-      .ejemplo .contado-box {
-        background: #fff;
-        border-left: 0.25mm solid #e2ebe4;
-        padding: 4mm 4.5mm;
+      /* ---------- Página 6 · clientes ---------- */
+      .mosaico {
+        margin-top: 6mm;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(2, 92mm);
+        gap: 3.4mm;
+      }
+
+      .mosaico figure {
+        margin: 0;
+        overflow: hidden;
+        border-radius: 1.8mm;
+        background: #eef2ef;
+      }
+
+      .mosaico img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .m-tile {
+        background: var(--teal);
+        border-radius: 1.8mm;
+        color: #fff;
+        padding: 6mm;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 1mm;
       }
 
-      .contado-box .k {
-        font-size: 5.8pt;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: #8a9da1;
+      .m-tile b {
+        font-size: 46pt;
+        line-height: 0.88;
+        letter-spacing: -0.045em;
+        color: var(--lime);
       }
 
-      .contado-box .v {
+      .m-tile span {
+        display: block;
+        margin-top: 2.4mm;
         font-size: 12pt;
         font-weight: 800;
-        letter-spacing: -0.02em;
-        color: var(--teal);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #fff;
       }
 
-      .contado-box .n {
-        font-size: 6.2pt;
-        line-height: 1.4;
-        color: #7d9195;
+      .m-tile p {
+        margin: 4mm 0 0;
+        font-size: 10pt;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.8);
       }
 
-      /* ---------- Página 5 ---------- */
-      .p5-grid {
-        margin-top: 7mm;
+      .mosaico-pie {
+        margin-top: 3.4mm;
+        font-size: var(--foot);
+        color: #4a656b;
+      }
+
+      /* ---------- Página 7 · equipo ---------- */
+      .team-hero {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 210mm;
+        height: 96mm;
+        overflow: hidden;
+      }
+
+      .team-hero > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 44%;
+        display: block;
+      }
+
+      .team-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(1, 30, 38, 0.74) 0%,
+          rgba(1, 30, 38, 0.22) 24%,
+          rgba(1, 30, 38, 0.42) 54%,
+          rgba(2, 64, 83, 0.95) 92%,
+          #024053 100%
+        );
+      }
+
+      .team-top {
+        position: absolute;
+        top: 12mm;
+        left: 16mm;
+        right: 16mm;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .team-title {
+        position: absolute;
+        left: 16mm;
+        right: 16mm;
+        bottom: 8mm;
+        color: #fff;
+      }
+
+      .team-title h2 {
+        margin: 2.5mm 0 0;
+        font-size: 34pt;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+      }
+
+      .team-title p {
+        margin: 3mm 0 0;
+        max-width: 132mm;
+        font-size: 13pt;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .team-body {
+        position: absolute;
+        top: 104mm;
+        left: 16mm;
+        right: 16mm;
+      }
+
+      .personas {
         display: grid;
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, 1fr);
         gap: 4mm;
       }
 
+      .persona figure { margin: 0; }
+
+      .persona img {
+        width: 100%;
+        height: 62mm;
+        object-fit: cover;
+        object-position: center 20%;
+        border-radius: 1.8mm;
+        display: block;
+      }
+
+      .persona .nom {
+        margin-top: 2.8mm;
+        font-size: 14pt;
+        font-weight: 800;
+        color: var(--teal);
+      }
+
+      .persona .rol {
+        margin-top: 0.8mm;
+        font-size: 10pt;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #4a656b;
+      }
+
+      .equipo-wide { margin: 8mm 0 0; }
+
+      .equipo-wide img {
+        width: 100%;
+        height: 54mm;
+        object-fit: cover;
+        object-position: center 32%;
+        border-radius: 1.8mm;
+        display: block;
+      }
+
+      .equipo-wide figcaption {
+        margin-top: 2.4mm;
+        font-size: var(--foot);
+        color: #4a656b;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .team-foot {
+        position: absolute;
+        left: 16mm;
+        right: 16mm;
+        bottom: 11mm;
+      }
+
+      /* ---------- Página 8 · inversión ---------- */
+      .p8-grid {
+        margin-top: 6mm;
+        display: grid;
+        gap: 4.5mm;
+      }
+
       .card {
-        border: 0.25mm solid var(--line);
+        border: 0.3mm solid var(--line);
         border-radius: 2.4mm;
         overflow: hidden;
       }
 
       .contado {
         display: grid;
-        grid-template-columns: 44mm 1fr 40mm;
+        grid-template-columns: 48mm 1fr;
         align-items: stretch;
       }
 
       .contado .big {
         background: var(--teal);
         color: #fff;
-        padding: 8mm 5mm;
+        padding: 6mm 5mm;
         display: flex;
         flex-direction: column;
         justify-content: center;
       }
 
       .contado .big b {
-        font-size: 30pt;
+        font-size: 40pt;
         line-height: 0.9;
         font-weight: 800;
         letter-spacing: -0.04em;
@@ -827,106 +935,78 @@
       }
 
       .contado .big span {
-        margin-top: 1.6mm;
-        font-size: 6.2pt;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: rgba(255, 255, 255, 0.7);
-      }
-
-      .contado .txt {
-        padding: 6mm 6mm;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 1.4mm;
-      }
-
-      .contado h3 {
-        margin: 0;
-        font-size: 10.5pt;
-        letter-spacing: -0.015em;
-        color: var(--teal);
-      }
-
-      .contado p {
-        margin: 0;
-        font-size: 7.4pt;
-        line-height: 1.5;
-        color: var(--muted);
-      }
-
-      .contado .lime-box {
-        background: var(--cream);
-        border-left: 0.25mm solid #e6efd8;
-        padding: 8mm 4.5mm;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 1mm;
-      }
-
-      .lime-box .k {
-        font-size: 5.8pt;
+        margin-top: 1.8mm;
+        font-size: 10pt;
         font-weight: 700;
         letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #90a394;
+        color: rgba(255, 255, 255, 0.85);
       }
 
-      .lime-box .v {
-        font-size: 12pt;
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: #5d8b12;
-      }
-
-      .lime-box .n {
-        font-size: 6.2pt;
-        color: #7d9195;
-      }
-
-      .sorteo {
-        display: grid;
-        grid-template-columns: 74mm 1fr;
-      }
-
-      .sorteo img {
-        display: block;
-        width: 100%;
-        height: 63mm;
-        object-fit: cover;
-      }
-
-      .sorteo .txt {
-        padding: 6.5mm 6.5mm;
+      .contado .txt {
+        padding: 5mm 6mm;
         display: flex;
         flex-direction: column;
         justify-content: center;
         gap: 1.6mm;
       }
 
+      .contado h3 {
+        margin: 0;
+        font-size: 16pt;
+        letter-spacing: -0.015em;
+        color: var(--teal);
+      }
+
+      .contado p {
+        margin: 0;
+        font-size: var(--body);
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      .contado p b { color: var(--lime-oscuro); }
+
+      .sorteo {
+        display: grid;
+        grid-template-columns: 84mm 1fr;
+      }
+
+      .sorteo img {
+        display: block;
+        width: 100%;
+        height: 64mm;
+        object-fit: cover;
+      }
+
+      .sorteo .txt {
+        padding: 6mm 6.5mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 1.8mm;
+      }
+
       .sorteo .k {
-        font-size: 6.2pt;
-        font-weight: 700;
+        font-size: var(--kicker);
+        font-weight: 800;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #5d8b12;
+        color: var(--lime-oscuro);
       }
 
       .sorteo h3 {
         margin: 0;
-        font-size: 12.5pt;
+        font-size: 19pt;
         letter-spacing: -0.02em;
         color: var(--teal);
       }
 
       .sorteo p {
         margin: 0;
-        font-size: 7.5pt;
-        line-height: 1.5;
+        font-size: var(--body);
+        line-height: 1.45;
         color: var(--muted);
-        max-width: 94mm;
       }
 
       .badge-3 {
@@ -934,34 +1014,31 @@
         margin-top: 0.6mm;
         display: inline-flex;
         align-items: center;
-        gap: 1.6mm;
         background: var(--lime);
-        color: #12331a;
-        font-size: 6.4pt;
+        color: #14330f;
+        font-size: 10pt;
         font-weight: 800;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        padding: 1.4mm 2.6mm;
-        border-radius: 1mm;
+        padding: 1.8mm 3mm;
+        border-radius: 1.2mm;
       }
 
       .img-nota {
-        margin-top: 2.4mm;
-        font-size: 5.8pt;
-        letter-spacing: 0.03em;
-        color: #9aa9ac;
+        margin-top: 1mm;
+        font-size: 10pt;
+        color: #4a656b;
       }
 
       .cta {
-        margin-top: 5mm;
         position: relative;
         background: var(--teal);
         color: #fff;
         border-radius: 2.4mm;
-        padding: 10mm 9mm 11mm;
+        padding: 8mm 8mm 9mm;
         display: grid;
-        grid-template-columns: 1fr 38mm;
-        gap: 8mm;
+        grid-template-columns: 1fr 46mm;
+        gap: 7mm;
         overflow: hidden;
       }
 
@@ -977,14 +1054,14 @@
       }
 
       .cta .logo-c {
-        width: 46mm;
+        width: 48mm;
         height: auto;
         display: block;
       }
 
       .cta h3 {
-        margin: 5.5mm 0 1.8mm;
-        font-size: 21pt;
+        margin: 4.5mm 0 1.6mm;
+        font-size: 26pt;
         line-height: 1;
         letter-spacing: -0.03em;
         font-weight: 800;
@@ -994,31 +1071,30 @@
 
       .cta p {
         margin: 0;
-        max-width: 96mm;
-        font-size: 7.6pt;
-        line-height: 1.5;
-        color: rgba(255, 255, 255, 0.7);
+        max-width: 100mm;
+        font-size: var(--body);
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.85);
       }
 
       .wa {
         margin-top: 4mm;
         display: inline-flex;
         align-items: center;
-        gap: 2.6mm;
+        gap: 3mm;
         background: var(--lime);
         color: #102c14;
-        border-radius: 1.4mm;
-        padding: 2.6mm 4mm;
-        font-size: 10pt;
+        border-radius: 1.6mm;
+        padding: 3mm 4.4mm;
+        font-size: 15pt;
         font-weight: 800;
-        letter-spacing: -0.005em;
         text-decoration: none;
         align-self: flex-start;
       }
 
       .wa svg {
-        width: 5.4mm;
-        height: 5.4mm;
+        width: 7mm;
+        height: 7mm;
         fill: none;
         stroke: #102c14;
         stroke-width: 1.5;
@@ -1028,21 +1104,20 @@
 
       .wa small {
         display: block;
-        font-size: 5.8pt;
+        font-size: 10pt;
         font-weight: 700;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
-        opacity: 0.62;
+        opacity: 0.7;
       }
 
       .web {
         margin-top: 3mm;
-        font-size: 8pt;
-        letter-spacing: 0.02em;
-        color: rgba(255, 255, 255, 0.75);
+        font-size: 12pt;
+        color: rgba(255, 255, 255, 0.85);
       }
 
-      .web b { color: #fff; letter-spacing: 0.01em; }
+      .web b { color: #fff; }
 
       .qr-box {
         position: relative;
@@ -1050,7 +1125,7 @@
         align-self: center;
         background: #fff;
         border-radius: 2mm;
-        padding: 2.6mm;
+        padding: 3mm;
         text-align: center;
       }
 
@@ -1062,12 +1137,12 @@
 
       .qr-box span {
         display: block;
-        margin-top: 1.4mm;
-        font-size: 5.6pt;
-        font-weight: 700;
-        letter-spacing: 0.08em;
+        margin-top: 1.6mm;
+        font-size: 9pt;
+        font-weight: 800;
+        letter-spacing: 0.02em;
         text-transform: uppercase;
-        color: #6f8589;
+        color: #33545c;
       }
 
       .cierre {
@@ -1076,26 +1151,24 @@
         align-items: center;
         justify-content: center;
         gap: 4mm;
-        padding: 3.2mm 0;
-        border-top: 0.25mm solid var(--line);
-        border-bottom: 0.25mm solid var(--line);
-        font-size: 6.8pt;
-        letter-spacing: 0.04em;
-        color: #5c7378;
+        padding: 3.4mm 0;
+        border-top: 0.3mm solid var(--line);
+        border-bottom: 0.3mm solid var(--line);
+        font-size: 10pt;
+        color: var(--muted);
       }
 
       .cierre i {
         display: block;
-        width: 1.2mm;
-        height: 1.2mm;
+        width: 1.4mm;
+        height: 1.4mm;
         border-radius: 50%;
         background: var(--lime);
       }
 
       .dev {
         margin-top: auto;
-        padding-top: 3mm;
-        border-top: 0.25mm solid var(--line);
+        padding-top: 4mm;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1103,11 +1176,11 @@
       }
 
       .dev .lbl {
-        font-size: 6pt;
-        font-weight: 700;
-        letter-spacing: 0.18em;
+        font-size: var(--kicker);
+        font-weight: 800;
+        letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: #93a5a8;
+        color: #4a656b;
       }
 
       .dev .logos {
@@ -1118,241 +1191,16 @@
 
       .dev img {
         display: block;
-        height: 6.4mm;
+        height: 7.6mm;
         width: auto;
-        opacity: 0.85;
       }
 
       .dev .legal {
-        font-size: 5.8pt;
-        color: #9aa9ac;
-        letter-spacing: 0.04em;
+        font-size: 10pt;
+        color: #4a656b;
       }
 
-      .p5 .foot { margin-top: 4mm; }
-
-
-      /* ---------- Página 5 · Clientes ---------- */
-      .mosaico {
-        margin-top: 7mm;
-        display: grid;
-        grid-template-columns: repeat(12, 1fr);
-        grid-template-rows: repeat(4, 47mm);
-        gap: 3.2mm;
-      }
-
-      .mosaico figure {
-        margin: 0;
-        overflow: hidden;
-        border-radius: 1.4mm;
-        background: #eef2ef;
-      }
-
-      .mosaico img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-      }
-
-      .m1 { grid-column: 1 / 5; grid-row: 1 / 3; }
-      .m2 { grid-column: 5 / 10; grid-row: 1 / 3; }
-      .m3 { grid-column: 10 / 13; grid-row: 1 / 2; }
-      .m4 { grid-column: 10 / 13; grid-row: 2 / 3; }
-      .m5 { grid-column: 1 / 4; grid-row: 3 / 4; }
-      .m6 { grid-column: 4 / 7; grid-row: 3 / 4; }
-      .m7 { grid-column: 7 / 10; grid-row: 3 / 4; }
-      .m8 { grid-column: 10 / 13; grid-row: 3 / 4; }
-      .m9 { grid-column: 1 / 7; grid-row: 4 / 5; }
-      .m10 { grid-column: 7 / 13; grid-row: 4 / 5; }
-
-      .m-tile {
-        grid-column: 1 / 5;
-        grid-row: 1 / 3;
-        background: var(--teal);
-        border-radius: 1.4mm;
-        color: #fff;
-        padding: 6.5mm;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
-
-      .m-tile b {
-        font-size: 34pt;
-        line-height: 0.86;
-        letter-spacing: -0.04em;
-        color: var(--lime);
-      }
-
-      .m-tile span {
-        display: block;
-        margin-top: 2mm;
-        font-size: 7.2pt;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: #fff;
-      }
-
-      .m-tile p {
-        margin: 4mm 0 0;
-        font-size: 6.9pt;
-        line-height: 1.55;
-        color: rgba(255, 255, 255, 0.62);
-      }
-
-      .mosaico-pie {
-        margin-top: 3mm;
-        font-size: 6.2pt;
-        color: #8a9da1;
-        letter-spacing: 0.04em;
-      }
-
-      /* ---------- Página 6 · Equipo ---------- */
-      .team-hero {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 210mm;
-        height: 112mm;
-        overflow: hidden;
-      }
-
-      .team-hero > img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center 46%;
-        display: block;
-      }
-
-      .team-shade {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(1, 30, 38, 0.7) 0%,
-          rgba(1, 30, 38, 0.24) 26%,
-          rgba(1, 30, 38, 0.42) 56%,
-          rgba(2, 64, 83, 0.94) 92%,
-          #024053 100%
-        );
-      }
-
-      .kicker-on-dark { color: #fff; }
-
-      .team-top {
-        position: absolute;
-        top: 13mm;
-        left: 16mm;
-        right: 16mm;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .team-title {
-        position: absolute;
-        left: 16mm;
-        right: 16mm;
-        bottom: 10mm;
-        color: #fff;
-      }
-
-      .team-title h2 {
-        margin: 2.5mm 0 0;
-        font-size: 30pt;
-        line-height: 1;
-        letter-spacing: -0.03em;
-        font-weight: 800;
-      }
-
-      .team-title p {
-        margin: 3mm 0 0;
-        max-width: 118mm;
-        font-size: 8.4pt;
-        line-height: 1.5;
-        color: rgba(255, 255, 255, 0.72);
-      }
-
-      .team-body {
-        position: absolute;
-        top: 121mm;
-        left: 16mm;
-        right: 16mm;
-      }
-
-      .personas {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4mm;
-      }
-
-      .persona figure { margin: 0; }
-
-      .persona img {
-        width: 100%;
-        height: 64mm;
-        object-fit: cover;
-        object-position: center 22%;
-        border-radius: 1.6mm;
-        display: block;
-      }
-
-      .persona .nom {
-        margin-top: 2.6mm;
-        font-size: 9pt;
-        font-weight: 700;
-        letter-spacing: -0.005em;
-        color: var(--teal);
-      }
-
-      .persona .rol {
-        margin-top: 0.6mm;
-        font-size: 6.1pt;
-        font-weight: 600;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: #8a9da1;
-      }
-
-      .equipo-wide {
-        margin: 8mm 0 0;
-      }
-
-      .equipo-wide img {
-        width: 100%;
-        height: 54mm;
-        object-fit: cover;
-        object-position: center 32%;
-        border-radius: 1.6mm;
-        display: block;
-      }
-
-      .equipo-wide figcaption {
-        margin-top: 2.4mm;
-        font-size: 6.4pt;
-        color: #7d9195;
-        display: flex;
-        justify-content: space-between;
-      }
-
-      .team-foot {
-        position: absolute;
-        left: 16mm;
-        right: 16mm;
-        bottom: 11mm;
-      }
-
-      .page-num {
-        position: absolute;
-        right: 16mm;
-        bottom: 8mm;
-        font-size: 6.4pt;
-        letter-spacing: 0.14em;
-        color: #9aa9ac;
-      }
+      .p8 .foot { margin-top: 4mm; }
     </style>
   </head>
   <body>
@@ -1399,9 +1247,8 @@
 
         <h2 class="title">Una urbanización<br /><em>para construir</em> tu futuro</h2>
         <p class="lead-p">
-          Montebello es una urbanización privada de 37 lotes desde 300 m² en Ismael Pérez Pasmiño,
-          Ambato. Un solo bloque con vista a la ciudad y a las montañas, pensado para que construyas
-          la casa que imaginas.
+          37 lotes desde 300 m², en Ismael Pérez Pasmiño (Ambato), con vista a la ciudad y a las
+          montañas.
         </p>
 
         <div class="benefits">
@@ -1413,7 +1260,7 @@
               </svg>
             </div>
             <h3>Vistas abiertas</h3>
-            <p>Vista a la ciudad y a las montañas desde el mismo lote, con aire puro todo el año.</p>
+            <p>Ciudad y montañas.</p>
           </div>
 
           <div class="benefit">
@@ -1426,7 +1273,7 @@
               </svg>
             </div>
             <h3>Entorno natural</h3>
-            <p>Áreas verdes, vegetación y un entorno tranquilo dentro de Ambato.</p>
+            <p>Áreas verdes y aire puro.</p>
           </div>
 
           <div class="benefit">
@@ -1437,7 +1284,7 @@
               </svg>
             </div>
             <h3>Servicios básicos</h3>
-            <p>Agua, luz y alcantarillado en toda la urbanización.</p>
+            <p>Agua, luz y alcantarillado.</p>
           </div>
 
           <div class="benefit">
@@ -1449,7 +1296,7 @@
               </svg>
             </div>
             <h3>Acceso controlado</h3>
-            <p>Urbanización privada con accesos controlados, para entrar y salir con tranquilidad.</p>
+            <p>Privada y tranquila.</p>
           </div>
 
           <div class="benefit">
@@ -1463,7 +1310,7 @@
               </svg>
             </div>
             <h3>Vías adoquinadas</h3>
-            <p>Calles adoquinadas con aceras y bordillos en toda la urbanización.</p>
+            <p>Aceras y bordillos.</p>
           </div>
 
           <div class="benefit">
@@ -1478,7 +1325,7 @@
               </svg>
             </div>
             <h3>Escrituras individuales</h3>
-            <p>Cada lote se escritura a tu nombre al completar el plan de pago acordado.</p>
+            <p>Escritura a tu nombre.</p>
           </div>
         </div>
 
@@ -1562,7 +1409,7 @@
           <div><b>{{TOTAL}}</b><span>lotes en total</span></div>
           <div><b class="on">{{DISPONIBLES}}</b><span>disponibles</span></div>
           <div><b>{{VENDIDOS}}</b><span>vendidos</span></div>
-          <div><b>300 m²</b><span>superficie mínima</span></div>
+          <div><b>300 m²</b><span>mínima por lote</span></div>
         </div>
 
         <div class="plano-wrap">
@@ -1572,27 +1419,15 @@
         <div class="leyenda">
           <div class="item"><span class="sw d"></span> Disponible</div>
           <div class="item"><span class="sw v"></span> Vendido</div>
-          <span style="margin-left: auto">Plano de referencia · numeración y superficies por lote</span>
         </div>
 
         <div class="disp-title">Lotes disponibles hoy</div>
-        <div class="chips">
-          {{CHIPS}}
-          <div class="chip-lote precio"><b>$120 / m²</b><span>precio único</span></div>
-        </div>
+        <div class="disp-list">{{CHIPS}}</div>
 
-        <div class="p3-bottom">
-          <div class="nota">
-            <div>
-              <b>El lote 38 no existe.</b> La numeración del plano va del 1 al 37 y el rótulo suelto
-              de la esquina es gráfico. Las superficies y los precios de cada lote están en la
-              página 4.
-            </div>
-          </div>
-          <div class="entrega-card">
-            <div class="k">Entrega del proyecto</div>
-            <b>Noviembre 2027</b>
-            <span>Las fechas y condiciones se confirman por escrito al momento de la reserva.</span>
+        <div class="nota">
+          <div>
+            <b>El lote 38 no existe:</b> la numeración va del 1 al 37. Las superficies y los precios
+            de cada lote están en las páginas 4 y 5.
           </div>
         </div>
 
@@ -1604,7 +1439,7 @@
       </div>
     </section>
 
-    <!-- ================= 4 · LISTA DE PRECIOS ================= -->
+    <!-- ================= 4 · PRECIOS 1–19 ================= -->
     <section class="page">
       <div class="frame">
         <header class="head">
@@ -1612,67 +1447,31 @@
           <img class="logo-sm" src="assets/img/logo.png" alt="Montebello" />
         </header>
 
-        <h2 class="title">Lotes y <em>precios</em></h2>
-        <p class="lead-p" style="max-width: 150mm">
-          Precio = área × $120 por m². Precios en dólares, sujetos a confirmación al momento de la
-          reserva.
-        </p>
+        <h2 class="title">Lotes y precios <em>1–19</em></h2>
+        <p class="lead-p">Precio = área × $120 por m². Precios en dólares.</p>
 
-        <div class="tablas">
-          <table>
-            <thead>
-              <tr><th>Lote</th><th>m²</th><th>Precio</th><th>Estado</th></tr>
-            </thead>
-            <tbody>{{ROWS_A}}</tbody>
-          </table>
-          <table>
-            <thead>
-              <tr><th>Lote</th><th>m²</th><th>Precio</th><th>Estado</th></tr>
-            </thead>
-            <tbody>{{ROWS_B}}</tbody>
-          </table>
-        </div>
-
-        <div class="nota-tabla">
-          <span>{{TOTAL}} lotes · {{DISPONIBLES}} disponibles · precios desde {{PRECIO_MIN}}</span>
-          <span>Áreas en m² · USD</span>
-        </div>
+        <table class="tabla-precios">
+          <thead>
+            <tr><th class="c-n">Lote</th><th class="c-a">Superficie</th><th class="c-p">Precio</th><th>Estado</th></tr>
+          </thead>
+          <tbody>{{ROWS_A}}</tbody>
+        </table>
 
         <div class="fin">
           <div class="paso">
             <div class="num">01</div>
             <h4>Entrada del 50%</h4>
-            <p>Reservas tu lote con la mitad del valor y firmas el plan de pago.</p>
+            <p>Reservas con la mitad del valor.</p>
           </div>
           <div class="paso">
             <div class="num">02</div>
-            <h4>Cuotas hasta octubre 2027</h4>
-            <p>El saldo se paga en cuotas flexibles según tu capacidad de pago, sin intereses.</p>
+            <h4>Cuotas hasta oct. 2027</h4>
+            <p>Saldo en cuotas, sin intereses.</p>
           </div>
           <div class="paso">
             <div class="num">03</div>
             <h4>Remanente a la firma</h4>
-            <p>El saldo que quede se cancela a la firma de la escritura definitiva.</p>
-          </div>
-        </div>
-
-        <div class="ejemplo">
-          <div class="tag">
-            <span>Ejemplo</span>
-            <b>Lote {{EJ_N}}</b>
-            <i>{{EJ_AREA}} m² · bloque {{EJ_BLOQUE}}</i>
-          </div>
-          <div class="filas">
-            <div class="fila"><span>Precio del lote · {{EJ_AREA}} m² × $120</span><b>{{EJ_PRECIO}}</b></div>
-            <div class="fila"><span>Entrada (50%)</span><b>{{EJ_ENTRADA}}</b></div>
-            <div class="fila"><span>Saldo en cuotas hasta octubre 2027</span><b>{{EJ_SALDO}}</b></div>
-            <div class="fila"><span>Remanente a la firma de la escritura</span><b>según plan</b></div>
-            <div class="fila total"><span>Pago de contado con 3% de descuento</span><b>{{EJ_CONTADO}}</b></div>
-          </div>
-          <div class="contado-box">
-            <div class="k">Pago de contado</div>
-            <div class="v">3% off</div>
-            <div class="n">Descuento sobre el precio de lista y participación en el sorteo.</div>
+            <p>Al firmar la escritura definitiva.</p>
           </div>
         </div>
 
@@ -1684,42 +1483,37 @@
       </div>
     </section>
 
-
-    <!-- ================= 5 · CLIENTES ================= -->
+    <!-- ================= 5 · PRECIOS 20–37 ================= -->
     <section class="page">
       <div class="frame">
         <header class="head">
-          <div class="kicker"><i></i>04 — Clientes</div>
+          <div class="kicker"><i></i>03 — Lista de precios</div>
           <img class="logo-sm" src="assets/img/logo.png" alt="Montebello" />
         </header>
 
-        <h2 class="title">Historias <em>reales</em></h2>
-        <p class="lead-p" style="max-width: 138mm">
-          Clientes que ya firmaron su lote y forman parte de Montebello. Detrás de cada firma hay
-          una familia que eligió construir aquí.
-        </p>
+        <h2 class="title">Lotes y precios <em>20–37</em></h2>
+        <p class="lead-p">{{TOTAL}} lotes · {{DISPONIBLES}} disponibles · desde {{PRECIO_MIN}}.</p>
 
-        <div class="mosaico">
-          <div class="m-tile">
-            <b>30</b>
-            <span>lotes vendidos</span>
-            <p>
-              De los 37 lotes del proyecto, 30 ya tienen dueño. Estas son algunas de las firmas que
-              lo hicieron posible.
-            </p>
+        <table class="tabla-precios">
+          <thead>
+            <tr><th class="c-n">Lote</th><th class="c-a">Superficie</th><th class="c-p">Precio</th><th>Estado</th></tr>
+          </thead>
+          <tbody>{{ROWS_B}}</tbody>
+        </table>
+
+        <div class="ejemplo">
+          <div class="tag">
+            <span>Ejemplo</span>
+            <b>Lote {{EJ_N}}</b>
+            <i>{{EJ_AREA}} m² · bloque {{EJ_BLOQUE}}</i>
           </div>
-          <figure class="m2"><img src="assets/img/cliente-03.jpg" alt="Clientes de Montebello en el terreno" /></figure>
-          <figure class="m3"><img src="assets/img/cliente-01.jpg" alt="Firma de contrato de un lote" /></figure>
-          <figure class="m4"><img src="assets/img/cliente-02.jpg" alt="Clientes con su carpeta de Montebello" /></figure>
-          <figure class="m5"><img src="assets/img/cliente-04.jpg" alt="Clientes con el cartel de bienvenida" /></figure>
-          <figure class="m6"><img src="assets/img/cliente-05.jpg" alt="Entrega de documentación a clientes" /></figure>
-          <figure class="m7"><img src="assets/img/cliente-06.jpg" alt="Clientes junto al equipo comercial" /></figure>
-          <figure class="m8"><img src="assets/img/cliente-07.jpg" alt="Clientes con el cartel de bienvenida" /></figure>
-          <figure class="m9"><img src="assets/img/cliente-08.jpg" alt="Revisión de documentos en oficina" /></figure>
-          <figure class="m10"><img src="assets/img/cliente-09.jpg" alt="Clientes con sus carpetas de Montebello" /></figure>
+          <div class="filas">
+            <div class="fila"><span>Precio del lote ({{EJ_AREA}} m² × $120)</span><b>{{EJ_PRECIO}}</b></div>
+            <div class="fila"><span>Entrada (50%)</span><b>{{EJ_ENTRADA}}</b></div>
+            <div class="fila"><span>Saldo en cuotas hasta octubre 2027</span><b>{{EJ_SALDO}}</b></div>
+            <div class="fila total"><span>Pago de contado con 3% de descuento</span><b>{{EJ_CONTADO}}</b></div>
+          </div>
         </div>
-
-        <div class="mosaico-pie">Registro fotográfico de firmas y entrega de documentación.</div>
 
         <footer class="foot">
           <span>Montebello Ambato Club House</span>
@@ -1729,7 +1523,41 @@
       </div>
     </section>
 
-    <!-- ================= 6 · EQUIPO ================= -->
+    <!-- ================= 6 · CLIENTES ================= -->
+    <section class="page">
+      <div class="frame">
+        <header class="head">
+          <div class="kicker"><i></i>04 — Clientes</div>
+          <img class="logo-sm" src="assets/img/logo.png" alt="Montebello" />
+        </header>
+
+        <h2 class="title">Historias <em>reales</em></h2>
+        <p class="lead-p">Clientes que ya firmaron su lote y forman parte de Montebello.</p>
+
+        <div class="mosaico">
+          <div class="m-tile">
+            <b>30</b>
+            <span>lotes vendidos</span>
+            <p>De los 37 lotes del proyecto, 30 ya tienen dueño.</p>
+          </div>
+          <figure><img src="assets/img/cliente-03.jpg" alt="Clientes de Montebello en el terreno" /></figure>
+          <figure><img src="assets/img/cliente-01.jpg" alt="Firma de contrato de un lote" /></figure>
+          <figure><img src="assets/img/cliente-05.jpg" alt="Entrega de documentación a clientes" /></figure>
+          <figure><img src="assets/img/cliente-08.jpg" alt="Revisión de documentos en oficina" /></figure>
+          <figure><img src="assets/img/cliente-09.jpg" alt="Clientes con sus carpetas de Montebello" /></figure>
+        </div>
+
+        <div class="mosaico-pie">Firmas y entrega de documentación en Montebello.</div>
+
+        <footer class="foot">
+          <span>Montebello Ambato Club House</span>
+          <span>montebello.ec</span>
+          <span class="pg">06</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================= 7 · EQUIPO ================= -->
     <section class="page">
       <div class="team-hero">
         <img src="assets/img/equipo-tecnico.jpg" alt="Equipo técnico de Montebello en el terreno" />
@@ -1740,10 +1568,7 @@
         </div>
         <div class="team-title">
           <h2>El equipo</h2>
-          <p>
-            Un equipo técnico y comercial que acompaña el proyecto desde la topografía y la apertura
-            de vías hasta la firma de tu escritura.
-          </p>
+          <p>Un equipo técnico y comercial que te acompaña desde la visita hasta la firma de tu escritura.</p>
         </div>
       </div>
 
@@ -1784,12 +1609,12 @@
       <footer class="foot team-foot">
         <span>Montebello Ambato Club House</span>
         <span>montebello.ec</span>
-        <span class="pg">06</span>
+        <span class="pg">07</span>
       </footer>
     </section>
 
-    <!-- ================= 7 · INVERSIÓN Y CONTACTO ================= -->
-    <section class="page p5">
+    <!-- ================= 8 · INVERSIÓN Y CONTACTO ================= -->
+    <section class="page p8">
       <div class="frame">
         <header class="head">
           <div class="kicker"><i></i>06 — Inversión</div>
@@ -1797,11 +1622,8 @@
         </header>
 
         <h2 class="title">Inversión y <em>contacto</em></h2>
-        <p class="lead-p" style="max-width: 140mm">
-          Elige cómo pagar tu lote. Las dos modalidades cierran con escritura individual a tu nombre.
-        </p>
 
-        <div class="p5-grid">
+        <div class="p8-grid">
           <div class="card contado">
             <div class="big">
               <b>3%</b>
@@ -1810,14 +1632,9 @@
             <div class="txt">
               <h3>Pago de contado</h3>
               <p>
-                Pagas el valor del lote al contado y accedes al 3% de descuento sobre el precio de
-                lista. Además, participas del sorteo de un SWM G01 0 km.
+                Pagas el lote al contado con <b>3% de descuento</b> sobre el precio de lista y
+                participas del sorteo.
               </p>
-            </div>
-            <div class="lime-box">
-              <div class="k">Desde</div>
-              <div class="v">{{CONTADO_DESDE}}</div>
-              <div class="n">Lote de 300 m² con 3% de descuento.</div>
             </div>
           </div>
 
@@ -1826,36 +1643,30 @@
             <div class="txt">
               <div class="k">Sorteo exclusivo</div>
               <h3>SWM G01 0 km</h3>
-              <p>
-                Al comprar de contado entras al sorteo de una SWM G01 0 km. Es una sola camioneta
-                entre muy pocos: solo 3 participantes.
-              </p>
+              <p>Al comprar de contado participas del sorteo de una camioneta 0 km.</p>
               <div class="badge-3">Solo 3 participantes</div>
               <div class="img-nota">Imagen referencial del vehículo del sorteo.</div>
             </div>
           </div>
-        </div>
 
-        <div class="cta">
-          <div>
-            <img class="logo-c" src="assets/img/logo-blanco.png" alt="Montebello Ambato Club House" />
-            <h3>Agenda tu <em>visita</em></h3>
-            <p>
-              Coordinamos un recorrido por el proyecto, revisamos el plano contigo y te llevamos al
-              lote que te interesa.
-            </p>
-            <a class="wa" href="https://wa.me/{{WA}}?text={{WA_TEXTO}}">
-              <svg viewBox="0 0 32 32" aria-hidden="true">
-                <path d="M16 3.4a12.4 12.4 0 0 0-10.5 18.8L3.8 28.4l6.4-1.7A12.4 12.4 0 1 0 16 3.4z" />
-                <path d="M11.7 9.3c-.5 0-1.3.2-1.8.9-.5.7-1.1 1.8-.8 3.2.3 1.4 1.2 3.1 2.7 4.6 1.5 1.5 3.2 2.4 4.6 2.7 1.4.3 2.5-.3 3.2-.8.7-.5.9-1.3.9-1.8l-2.4-1.2-1.1 1c-1-.4-2.4-1.8-2.8-2.8l1-1.1-1.2-2.4z" />
-              </svg>
-              <span>099 5075 828<small>escríbenos por WhatsApp</small></span>
-            </a>
-            <div class="web">Web <b>montebello.ec</b> · Ismael Pérez Pasmiño, Ambato</div>
-          </div>
-          <div class="qr-box">
-            <img src="assets/qr.svg" alt="Código QR a montebello.ec" />
-            <span>Escanea y explora</span>
+          <div class="cta">
+            <div>
+              <img class="logo-c" src="assets/img/logo-blanco.png" alt="Montebello Ambato Club House" />
+              <h3>Agenda tu <em>visita</em></h3>
+              <p>Te mostramos el proyecto y el lote que te interesa.</p>
+              <a class="wa" href="https://wa.me/{{WA}}?text={{WA_TEXTO}}">
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path d="M16 3.4a12.4 12.4 0 0 0-10.5 18.8L3.8 28.4l6.4-1.7A12.4 12.4 0 1 0 16 3.4z" />
+                  <path d="M11.7 9.3c-.5 0-1.3.2-1.8.9-.5.7-1.1 1.8-.8 3.2.3 1.4 1.2 3.1 2.7 4.6 1.5 1.5 3.2 2.4 4.6 2.7 1.4.3 2.5-.3 3.2-.8.7-.5.9-1.3.9-1.8l-2.4-1.2-1.1 1c-1-.4-2.4-1.8-2.8-2.8l1-1.1-1.2-2.4z" />
+                </svg>
+                <span>099 5075 828<small>escríbenos por WhatsApp</small></span>
+              </a>
+              <div class="web">Web <b>montebello.ec</b></div>
+            </div>
+            <div class="qr-box">
+              <img src="assets/qr.svg" alt="Código QR a montebello.ec" />
+              <span>Escanea y explora</span>
+            </div>
           </div>
         </div>
 
@@ -1873,13 +1684,13 @@
             <img src="assets/img/altic.png" alt="Altic Proyectos Inmobiliarios" />
             <img src="assets/img/blis-corp.png" alt="Blis Corp" />
           </div>
-          <div class="legal">Montebello · Ambato, Tungurahua</div>
+          <div class="legal">Montebello · Ambato</div>
         </div>
 
         <footer class="foot">
           <span>Montebello Ambato Club House</span>
           <span>montebello.ec</span>
-          <span class="pg">07</span>
+          <span class="pg">08</span>
         </footer>
       </div>
     </section>
