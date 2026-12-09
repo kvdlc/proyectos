@@ -214,7 +214,7 @@ describe('orden de secciones de la landing', () => {
     '<MarcaBanda />',
     '<Clientes />',
     '<Obras />',
-    '<TimelineSeccion />',
+    '<TimelineSeccion',
     '<Desarrolladores />',
     '<Faq />',
     '<CtaFinal />',
@@ -224,6 +224,10 @@ describe('orden de secciones de la landing', () => {
     for (const { etiqueta, posicion } of posiciones) {
       expect(posicion, `falta ${etiqueta}`).toBeGreaterThanOrEqual(0)
     }
+  })
+
+  it('usa el bloque informativo de la timeline en la landing', () => {
+    expect(index).toContain('<TimelineSeccion modo="resumen" />')
   })
 
   it('respeta el orden Hero → marca → Clientes → Obras → Timeline → Desarrolladores', () => {

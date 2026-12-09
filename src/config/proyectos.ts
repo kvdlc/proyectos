@@ -464,15 +464,16 @@ export const PROYECTOS: Record<string, Proyecto> = {
     ],
 
     // Empresas tomadas de la sección "Empresas Desarrolladoras" del sitio anterior
-    // (montebello.ec): Blis Corp y Altic Proyectos Inmobiliarios. Los logos se
-    // descargaron de la carpeta "Empresas" de la nube de Blis Corp.
+    // (montebello.ec): Blis Corp y Altic Proyectos Inmobiliarios. Los logos son
+    // los lockups **verticales en blanco puro** (alfa) descargados de la carpeta
+    // "Empresas" de la nube de Blis Corp y normalizados con sharp.
     empresas: [
       {
         nombre: 'Blis Corp',
         rol: 'Desarrollo y estructuración inmobiliaria',
         descripcion:
           'Empresa peruana de desarrollo inmobiliario con enfoque en innovación digital y construcción de alta calidad. Desde 2017 impulsa el sector con corretaje, conferencias internacionales, estudio jurídico y campus educativo virtual.',
-        logo: `${IMG}/logos/empresas/blis-corp.png`,
+        logo: `${IMG}/logos/empresas/blis-corp-vertical-blanco.png`,
         web: 'https://blis-corp.com',
       },
       {
@@ -480,7 +481,7 @@ export const PROYECTOS: Record<string, Proyecto> = {
         rol: 'Proyectos inmobiliarios',
         descripcion:
           'Firma de proyectos inmobiliarios que forma parte del desarrollo de Montebello, con Franklin Licta y Jorge Ramos en la dirección del proyecto.',
-        logo: `${IMG}/logos/empresas/altic.png`,
+        logo: `${IMG}/logos/empresas/altic-vertical-blanco.png`,
       },
     ],
 

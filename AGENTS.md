@@ -473,12 +473,12 @@ anterior (`/tmp/old.html`):
 
 - **Blis Corp** — desarrollo y estructuración inmobiliaria (el sitio anterior dice
   "Blis Corp SAC").
-- **Licta Inmobiliaria** — desarrollo de urbanizaciones; nace en Latacunga en 2016.
 - **Altic Proyectos Inmobiliarios** — proyectos inmobiliarios; aparece junto a Franklin Licta y
   Jorge Ramos.
 
-No hay logos oficiales de esas empresas, así que cada tarjeta usa un monograma con iniciales. El
-tipo `Proyecto` ya admite `empresas[].logo` y `empresas[].web` para cuando existan.
+Desde 2026-12-09 hay logos oficiales **verticales en blanco puro** (Blis Corp y Altic); la franja
+los muestra grandes sobre el fondo oscuro con el rol debajo. Si faltara `empresa.logo`, cada
+tarjeta cae al monograma con iniciales.
 
 ## Verificación
 
@@ -526,8 +526,8 @@ Comprobado en local:
    Coolify (blis-corp y Montebello) y redeployar ambos. Después, enviar un lead "Prueba
    Montebello" y confirmar HTTP 200 y la fila en `/superadmin/leads`.
 5. **Empresas desarrolladoras:** confirmar la razón social en Ecuador de "Blis Corp" (el sitio
-   anterior dice "Blis Corp SAC"), el rol formal de Licta Inmobiliaria y Altic Proyectos
-   Inmobiliarios, y conseguir logos oficiales para reemplazar los monogramas.
+   anterior dice "Blis Corp SAC") y el rol formal de Altic Proyectos Inmobiliarios. Los logos
+   oficiales ya están integrados (verticales en blanco puro, ver la sección de 2026-12-09).
 6. **Derechos de imágenes**: las fotos provienen del sitio anterior; confirmar autorización de uso.
 7. **Actualizar** `manifest.webmanifest`, `sitemap.xml`, `robots.txt` y `sw.js` si cambia el
    dominio o la marca.
@@ -640,10 +640,9 @@ desde **300 m²**, **$120/m²**, desde **$36.000**, **entrada del 50%**, cuotas 
 - **`/f1`:** el gancho, los chips y los textos del formulario están en `f1.tsx`. Los motivos se
   editan en `MOTIVOS` y los códigos de país en `CODIGOS`.
 - **`/timeline`:** los hitos están en `src/data/timeline.ts` (fecha, etapa, título, descripción).
-  El último hito toma la fecha de `FECHA_ENTREGA_PROYECTO`; no se escribe a mano. El sitio viejo
-  mezclaba fechas y referencias de otro proyecto (Pujilí / "Residencial Montana"); los textos se
-  limpiaron, se ordenaron por etapa y las fechas quedaron como **referenciales**. Si el equipo
-  confirma fechas exactas, se cambia solo ese archivo.
+  Desde 2026-12-09 reproducen **literalmente** la línea de tiempo del sitio viejo
+  (`/tmp/old_timeline.html`): mismas fechas, mismo orden y **sin** cierre inventado en 2027. El
+  detalle del cambio está en la sección "Línea de tiempo real y logos verticales (2026-12-09)".
 
 ### Formulario de `/f1`
 
@@ -679,9 +678,10 @@ desde **300 m²**, **$120/m²**, desde **$36.000**, **entrada del 50%**, cuotas 
 - `public/sitemap.xml` incluye `/f1` y `/timeline`; `/gracias` queda fuera por ser `noindex`.
 - El enlace **Línea de tiempo** se agregó al footer. El footer completo (con su formulario) se
   oculta en `/f1` y `/gracias` para no duplicar la captación; el navbar se mantiene.
-- `src/data/timeline.test.ts` verifica que los hitos tengan fecha/título/descripción, que estén
-  ordenados por año, que cierren con la entrega de noviembre de 2027 y que no reaparezcan
-  referencias a Pujilí/Montana/Ventura.
+- `src/data/timeline.test.ts` verifica que los hitos tengan fecha/título/descripción, que
+  conserven el **orden y las fechas literales** del sitio viejo (2025 antes que 2023, sin ordenar
+  por año), que cierren con "Próximamente en Septiembre 2024", que existan las 5 proyecciones de
+  2024, los 3 hitos destacados y que no reaparezcan referencias a Pujilí/Montana/Ventura.
 
 ### Verificación de este cambio
 
@@ -726,15 +726,184 @@ Clientes → Obras → TimelineSeccion → Desarrolladores → FAQ → CTA`.
 Inmobiliaria). Textos extraídos de `/tmp/old.html` ("Empresas Desarrolladoras") y logos
 descargados de la carpeta **Empresas** de la nube de Blis Corp:
 
-| Empresa | Logo |
-|---|---|
-| Blis Corp | `public/img/montebello/logos/empresas/blis-corp.png` (400 px, PNG con alfa) |
-| Altic Proyectos Inmobiliarios | `public/img/montebello/logos/empresas/altic.png` (400 px, PNG con alfa) |
+| Empresa | Logo vigente (vertical blanco) | Logo anterior (color) |
+|---|---|---|
+| Blis Corp | `.../empresas/blis-corp-vertical-blanco.png` (648×900) | `.../empresas/blis-corp.png` (400 px) |
+| Altic Proyectos Inmobiliarios | `.../empresas/altic-vertical-blanco.png` (1032×900) | `.../empresas/altic.png` (400 px) |
 
-La franja usa una tarjeta blanca con el logo y cae al monograma si falta `empresa.logo`.
+Los archivos en color quedan como referencia histórica; el config usa los verticales blancos. La
+franja ya no es una tarjeta blanca: muestra el logo vertical grande (64–80 px de alto) directamente
+sobre la franja oscura y cae al monograma si falta `empresa.logo`. El detalle está en
+"Línea de tiempo real y logos verticales (2026-12-09)".
 
 ### Verificación
 
 - `npm run build` ✅ · `npx vitest run` ✅ (43 tests) · móvil 390 px sin desborde horizontal.
 - Capturas: `preview-secciones-nuevas.jpg` (página completa, orden), `preview-logo-banda.jpg`
   (banda de marca) y `preview-desarrolladores.jpg` (equipo + franja de empresas).
+
+## Línea de tiempo real y logos verticales (2026-12-09)
+
+Cambios pedidos por el cliente: la cronología debía ser **la del sitio viejo** y los logos de las
+empresas debían verse **más grandes, verticales y en blanco**. Sin push ni deploy.
+
+### Hitos reales (`src/data/timeline.ts`)
+
+Fuente: `montebello.ec/timeline` (copia local `/tmp/old_timeline.html`, idéntica a la versión
+online salvo nonces de WordPress). Se parsearon los 24 ítems `dipi_timeline_item` del HTML y se
+reprodujeron **las fechas y el orden literales**, sin ordenar por año ni inventar cierres:
+
+- 15 y 20 de diciembre del 2025 (evaluación de compra; marca, nombre y web).
+- 14, 29 y 30 de enero del 2025 (negociaciones, topografía, inicio del plano).
+- 01, 02, 04 y 06 de febrero del 2025 (plano oficial, linderos, equipo comercial y primera
+  venta, apertura de vías).
+- 06, 04, 11, 12, 13 y 20 de abril del 2023 (banderines, escritura, factibilidades de energía,
+  telefonía, luz y CNT).
+- 04 de julio del 2023 (agua potable y alcantarillado).
+- 04 de octubre del 2023 (ingreso a georreferenciación del anteproyecto).
+- **Próximamente en** enero, marzo, mayo, junio y septiembre de 2024 (aprobación del anteproyecto,
+  estudios, presentación del proyecto final, entrega del proyecto final y inicio/entrega de obras).
+
+Total: **23 hitos**. El orden del arreglo es el del HTML: **2025 → 2023 → proyecciones 2024**, que
+no es cronológico; el test lo verifica a propósito. Los 5 hitos "Próximamente" llevan
+`proyeccion: true` y se dibujan con borde discontinuo y la etiqueta "Proyección". `hitosDestacados`
+expone los 3 marcados con `destacado` (primera venta, apertura de vías y escritura de la
+propiedad) para el resumen de la landing.
+
+**Descartado:** 1 hito, el del **05 de julio del 2023**, "A la espera de la presentación del
+anteproyecto residencial montana". Su descripción era un aviso de la pausa del anteproyecto de
+**Residencial Ventura** en el municipio de **Pujilí**: otro proyecto. Los demás ítems que nombraban
+a "Residencial Montana" o Pujilí (04/10/2023 y las proyecciones de 2024) se conservaron porque su
+hito sí aplica; solo se limpió el nombre del proyecto ajeno en la descripción. El test prohíbe que
+reaparezcan "pujilí", "montana" o "ventura" en el texto.
+
+**Ojo:** las proyecciones de 2024 se conservan tal como se publicaron, aunque algunas (por ejemplo
+"entrega de escrituras" en junio de 2024) chocan con la entrega comercial vigente de noviembre de
+2027. Son parte de la cronología histórica; si el cliente quiere, se actualizan solo en
+`timeline.ts`.
+
+### Landing vs. página completa
+
+`TimelineSeccion` acepta `modo: 'resumen' | 'completo'`:
+
+- `modo="resumen"` (landing, `src/routes/index.tsx`): bloque **"Conoce la historia del proyecto"**
+  con 3 cifras (23 hitos, 2023–2025, 7 lotes disponibles), 3 hitos destacados y el botón
+  **"Ver la línea de tiempo completa"** que lleva a `/timeline`. No renderiza la lista completa.
+- `modo="completo"` (por defecto, `/timeline`): los 23 hitos en la línea vertical alternada, con
+  `conCierre` para el bloque comercial final.
+
+El test de orden de secciones (`src/config/proyectos.test.ts`) ahora busca `<TimelineSeccion` y
+exige `<TimelineSeccion modo="resumen" />` en la landing.
+
+### Logos verticales blancos
+
+En la nube de Blis Corp (tabla `cloud_items`, carpeta **Empresas**), las versiones verticales son
+las que **no** dicen "horizontal":
+
+| Empresa | Archivo de origen | Destino |
+|---|---|---|
+| Blis Corp | `Bliscorp - blanco.png` (1333×1851) | `public/img/montebello/logos/empresas/blis-corp-vertical-blanco.png` (648×900) |
+| Altic | `Altic Blanco.png` (2330×1743) | `public/img/montebello/logos/empresas/altic-vertical-blanco.png` (1032×900) |
+
+Proceso con `sharp`: se recorta el margen transparente, se fuerza **RGB = #ffffff en todos los
+píxeles visibles conservando el alfa** y se limita el alto a 900 px. Verificado: 0 píxeles visibles
+con color distinto de blanco puro y `hasAlpha: true` en ambos archivos.
+
+`Desarrolladores.tsx` muestra los logos a **80 px de alto en desktop** (64 px en móvil),
+directamente sobre la franja oscura (ya no hay tarjeta blanca), con el nombre y el rol debajo y
+centrados. Si falta `empresa.logo`, cae al monograma.
+
+### Verificación
+
+- `npm run build` ✅ (`vite build` + `tsc --noEmit`).
+- `npm test` ✅ **62 tests** (4 archivos), incluidos los 8 de `timeline.test.ts`.
+- SSR comprobado: `/` contiene "Conoce la historia del proyecto", el CTA a `/timeline` y los dos
+  logos verticales; `/timeline` renderiza 23 hitos, las fechas de 2025 y las proyecciones de 2024.
+- Navegador (Playwright local, 1440 px y 390 px): sin errores de consola, sin desborde horizontal
+  (`scrollWidth === clientWidth`), logos a 80 px de alto y CTA visible.
+- Capturas: `preview-timeline-seccion.jpg` (bloque informativo con CTA),
+  `preview-timeline-pagina.jpg` (`/timeline` completa, 1440×6566) y
+  `preview-empresas-logos.jpg` (franja "Desarrollado por").
+
+## Calculadora de inversión con dos modalidades (2026-12-09)
+
+La calculadora de `#inversion` (`src/components/sections/Calculadora.tsx`) se rehizo con dos
+modalidades seleccionables: **Contado** y **En cuotas**. La lógica vive en
+`src/data/financiamiento.ts` (funciones puras) y tiene tests propios en
+`src/data/financiamiento.test.ts`. Sin push ni deploy.
+
+### Reglas de negocio y fórmulas
+
+| Concepto | Fórmula / regla | Dónde se cambia |
+|---|---|---|
+| Precio del lote | `area × PRECIO_M2` ($120/m²) | `PRECIO_M2` y áreas en `src/data/lotes.ts` |
+| Contado: descuento | 3% → `precioFinal = precio × (1 − 0.03)` | `DESCUENTO_CONTADO` |
+| Contado: sorteo | SWM G01 0 km, **solo 3 participantes** | textos en `Calculadora.tsx` |
+| Entrada | `precio × 0.5` | `ENTRADA_PORCENTAJE` |
+| Saldo financiado | `precio − entrada` | — |
+| N.º de cuotas | meses desde el **mes siguiente a la compra** hasta **octubre de 2027**, ambos incluidos | `ULTIMO_ANIO_CUOTA`, `ULTIMO_MES_CUOTA` |
+| Total en cuotas | `cuotaMensual × numeroCuotas` | — |
+| Saldo a la firma | `max(0, precio − entrada − totalCuotas)` | — |
+| Cuota sugerida | `ceil(saldoFinanciado / numeroCuotas)`, solo si el saldo a la firma es > 0 | `calcularPlanCuotas` |
+| Cuota mínima | $500; con menos no se calcula ni se muestra el plan | `CUOTA_MINIMA` |
+| Día de pago | 1–28; cada cuota cae ese día de su mes | `DIA_PAGO_MIN`, `DIA_PAGO_MAX` |
+
+- La compra es "hoy" cuando se monta el componente (`useState(() => new Date())`). Las pruebas
+  inyectan `fechaCompra` para no depender del día de ejecución.
+- Ejemplo (lote 7, 300 m², $36.000, compra 9-dic-2026): entrada $18.000, 10 cuotas (ene–oct
+  2027), con $1.000/mes el total en cuotas es $10.000 y el saldo a la firma $8.000; la cuota
+  mínima para llegar a 0 es $1.800. Con $1.800 o más el saldo se muestra en **0** con el aviso
+  "Tu cuota cubre todo el saldo".
+- Si la compra ocurre después de octubre de 2027, no hay cuotas: el plan muestra el saldo completo
+  y un aviso de plazo cerrado.
+- El saldo nunca se muestra negativo y el mensaje sugiere la cuota calculada, no un valor fijo.
+
+### Cómo cambiar las reglas
+
+1. **Precio y lotes:** `PRECIO_M2` y `DATOS` en `src/data/lotes.ts`. El total se deriva solo.
+2. **Descuento de contado:** `DESCUENTO_CONTADO` en `src/data/financiamiento.ts`. El texto
+   ("3%") se genera desde la constante.
+3. **Entrada:** `ENTRADA_PORCENTAJE` (0.5 = 50%).
+4. **Cuota mínima:** `CUOTA_MINIMA`; el input, el mensaje de error y los atajos se ajustan solos.
+5. **Plazo:** `ULTIMO_ANIO_CUOTA` / `ULTIMO_MES_CUOTA` para el cálculo y `FECHA_LIMITE_CUOTAS`
+   para el texto visible. Si cambia el plazo, actualiza también los números esperados en
+   `financiamiento.test.ts` (10 cuotas desde dic-2026, 21 desde ene-2026, etc.).
+6. **Día de pago:** `DIA_PAGO_MIN` / `DIA_PAGO_MAX` (1–28 porque así existe en todos los meses).
+7. **Entrega / escritura:** `FECHA_ENTREGA_PROYECTO` y `FECHA_ENTREGA_ESCRITURAS`. La ficha HTML
+   (`src/lib/ficha.ts`), el anteproyecto y la timeline también usan estas constantes.
+8. Al terminar: `npm test` y `npm run build`.
+
+La imagen del sorteo es `public/img/montebello/sorteo-swm-g01.jpg` (800 × 600). Es una **foto real
+de un SWM G01** (no placeholder), descargada de Wikimedia Commons:
+`File:SWM G01 005.jpg`, autor Jengtingchen, licencia **CC BY-SA 4.0**. La atribución se muestra
+debajo de la tarjeta en el componente; si se reemplaza por una foto oficial del concesionario o
+del cliente, actualiza el crédito y el `alt`.
+
+### Interfaz y accesibilidad
+
+- Dos tarjetas **radio** (`role="radiogroup"`, labels con `input type="radio"` oculto) para
+  cambiar de modalidad; foco visible con `focus-within:ring-2`.
+- Contado: precio de lista, descuento del 3%, precio final, ahorro y tarjeta destacada del sorteo
+  con foto, "Solo 3 participantes" y CTA de WhatsApp.
+- En cuotas: input de cuota con `inputMode="numeric"` (solo admite dígitos), mínimo $500, error
+  con `aria-live="polite"` + `aria-invalid`, atajos ($500–$2.000) y selector de día 1–28.
+- Resultados: entrada, número de cuotas, primera y última fecha (formato largo en español),
+  total en cuotas y saldo a la firma. Si la cuota no alcanza, aviso con el saldo restante y botón
+  para aplicar la cuota sugerida.
+- El lote se elige con el mismo `Select` de antes y se sincroniza con el masterplan (`?lote=N`).
+- WhatsApp: se mantiene `mensajeLote(numero)` + `urlWhatsapp(...)` y se agrega el detalle del plan
+  (contado o cuota mensual) al mensaje. No se tocó el formulario de leads.
+
+### Verificación
+
+- `npm test`: **62 tests** en 4 archivos; los 15 nuevos cubren descuento del 3%, cuota mínima,
+  número de cuotas hasta octubre 2027, primera/última fecha con día elegido, entrada del 50%,
+  saldo a la firma, saldo 0 cuando la cuota cubre todo, cuota sugerida y plazo vencido.
+- `npm run build` ✅ (Vite + Nitro + `tsc --noEmit`) y `npm run lint` ✅.
+- Navegador local (Chromium + Playwright): con cuota 400 no aparece el plan y sí el error; con
+  2.000 se muestra el aviso de saldo cubierto; el botón "Usar $1.800" aplica la cuota sugerida;
+  las fechas muestran "5 de enero de 2027" y "5 de octubre de 2027"; sin errores de consola.
+- Capturas: `preview-calculadora-contado.jpg` y `preview-calculadora-cuotas.jpg` (1440 px), más
+  las variantes móviles `preview-calculadora-contado-390.jpg` y
+  `preview-calculadora-cuotas-390.jpg` (390 px). En las capturas se oculta la barra fija para
+  encuadrar la sección completa.

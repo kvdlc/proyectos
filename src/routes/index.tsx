@@ -68,7 +68,7 @@ function Home() {
       <VideoProyecto />
       <Clientes />
       <Obras />
-      <TimelineSeccion />
+      <TimelineSeccion modo="resumen" />
       <Divisor />
       <Desarrolladores />
       <Faq />

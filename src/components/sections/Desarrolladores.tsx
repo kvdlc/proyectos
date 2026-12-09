@@ -69,33 +69,31 @@ export function Desarrolladores() {
                   {empresas.map((empresa) => (
                     <article
                       key={empresa.nombre}
-                      className="group bg-azul p-5 transition-colors duration-300 hover:bg-azul-claro/40 sm:p-6"
+                      className="group flex flex-col items-center bg-azul px-6 py-9 text-center transition-colors duration-300 hover:bg-azul-claro/40 sm:py-10"
                     >
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex h-20 items-center justify-center sm:h-24">
                         {empresa.logo ? (
-                          <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-xl bg-blanco p-2 shadow-sm ring-1 ring-inset ring-oro/25">
-                            <img
-                              src={empresa.logo}
-                              alt={`Logo de ${empresa.nombre}`}
-                              loading="lazy"
-                              decoding="async"
-                              className="h-full w-full object-contain"
-                            />
-                          </span>
+                          <img
+                            src={empresa.logo}
+                            alt={`Logo de ${empresa.nombre}`}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-16 w-auto max-w-[220px] object-contain drop-shadow-[0_2px_12px_rgba(0,0,0,0.35)] sm:h-20"
+                          />
                         ) : (
-                          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-oro/30 bg-oro/10 font-display text-sm font-bold text-oro transition-colors duration-300 group-hover:bg-oro group-hover:text-azul">
+                          <span className="flex size-16 items-center justify-center rounded-2xl border border-oro/30 bg-oro/10 font-display text-xl font-bold text-oro transition-colors duration-300 group-hover:bg-oro group-hover:text-azul sm:size-20">
                             {iniciales(empresa.nombre)}
                           </span>
                         )}
-                        <div>
-                          <h3 className="font-display text-base font-bold leading-tight text-blanco">
-                            {empresa.nombre}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-oro">{empresa.rol}</p>
-                        </div>
                       </div>
+                      <h3 className="mt-5 font-display text-lg font-bold leading-tight text-blanco">
+                        {empresa.nombre}
+                      </h3>
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-oro">
+                        {empresa.rol}
+                      </p>
                       {empresa.descripcion ? (
-                        <p className="mt-4 text-sm leading-relaxed text-blanco/65">
+                        <p className="mt-3 max-w-xs text-sm leading-relaxed text-blanco/60">
                           {empresa.descripcion}
                         </p>
                       ) : null}
