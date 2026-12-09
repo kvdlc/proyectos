@@ -51,22 +51,37 @@ export const assets = {
   get favicon(): string {
     return `/img/${getProyectoActivo().slug}/favicon.png`
   },
-  /** Imagen principal del hero (portada fija y respaldo). */
+  /** Imagen principal del hero (fondo estático). */
   get hero(): string[] {
     return [getProyectoActivo().hero]
   },
   /**
-   * Fotos del slider de fondo del hero. Si el proyecto no define `heroSlides`,
-   * cae a la portada única para que el hero siga funcionando.
+   * Logo circular del panel azul del hero. Si el proyecto no lo define, cae al
+   * logo claro/principal para no romper la composición.
+   */
+  get logoHero(): string {
+    const proyecto = getProyectoActivo()
+    return proyecto.logoHero ?? proyecto.logoClaro ?? proyecto.logo
+  },
+  /** Titular y bajada del panel azul del hero. */
+  get heroPanel(): { titulo: string; texto: string } {
+    const proyecto = getProyectoActivo()
+    return {
+      titulo: proyecto.heroPanelTitulo ?? 'Diseñado para construir tu futuro',
+      texto: proyecto.heroPanelTexto ?? proyecto.ubicacion,
+    }
+  },
+  /**
+   * Fotos del slider 4:3 dentro del hero. No se usan como fondo: el fondo del
+   * hero es siempre `hero` (estático). Si falta, el slider no se muestra.
    */
   get heroSlides(): string[] {
-    const proyecto = getProyectoActivo()
-    return proyecto.heroSlides?.length ? proyecto.heroSlides : [proyecto.hero]
+    return getProyectoActivo().heroSlides ?? []
   },
   /** Texto alternativo de cada foto de `heroSlides`, en el mismo orden. */
   get heroSlidesAlt(): string[] {
     const proyecto = getProyectoActivo()
-    const slides = proyecto.heroSlides?.length ? proyecto.heroSlides : [proyecto.hero]
+    const slides = proyecto.heroSlides ?? []
     return slides.map(
       (_, i) => proyecto.heroSlidesAlt?.[i] ?? `Vista de ${proyecto.nombre} · foto ${i + 1}`,
     )

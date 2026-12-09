@@ -324,8 +324,14 @@ export const FORMAS_LOTES: Record<number, Punto[]> = {
   35: [
     cruce(d.dr5, d.div),
     p(1371, 533),
+    // El borde derecho sigue el seto curvo de la bahía: antes bajaba recto
+    // hasta x=1406 y el relleno pisaba la isla de césped y la calle.
     p(1404, 540),
-    p(1406, 605),
+    p(1414, 556),
+    p(1418, 572),
+    p(1410, 590),
+    p(1392, 599),
+    p(1374, 605),
     p(1300, 605),
     p(1300, 632),
     cruce(d.dr6, d.div),
@@ -334,8 +340,12 @@ export const FORMAS_LOTES: Record<number, Punto[]> = {
     cruce(d.dr6, d.div),
     p(1300, 632),
     p(1300, 680),
-    p(1382, 680),
-    p(1390, 700),
+    // Borde derecho sobre el seto vertical de la bahía (antes 1390/1392
+    // dejaban el relleno dentro de la isla de césped).
+    p(1378, 680),
+    p(1380, 700),
+    p(1382, 716),
+    p(1388, 726),
     p(1392, 731),
     cruce(d.dr7, d.div),
   ],
@@ -454,14 +464,14 @@ export function etiquetaLote(numero: number, area: number): EtiquetaLote | undef
 }
 
 /**
- * Encoge un polígono hacia su centroide. Se usa solo para el RELLENO: así el
- * color no cubre la mitad del seto y no aparecen filos entre lotes. El área
- * clicable sigue siendo el polígono completo.
+ * Inset del relleno respecto del borde del lote, en píxeles del plano
+ * (1600 × 1065).
+ *
+ * El borde de cada polígono está calibrado sobre el CENTRO del seto. Para que
+ * el color quede estrictamente dentro del lote (sin pisar el seto ni la calle)
+ * el relleno se recorta con una máscara SVG que erosiona el polígono
+ * exactamente `INSET_RELLENO` px por arista. Una máscara funciona igual en
+ * lotes rectos y en los que tienen entrantes o curvas (p. ej. el bay del 35),
+ * donde un simple escalado hacia el centroide cortaba esquinas.
  */
-export function contraer(puntos: Punto[], factor = 0.94): Punto[] {
-  const c = centroide(puntos)
-  return puntos.map((pt) => ({
-    x: c.x + (pt.x - c.x) * factor,
-    y: c.y + (pt.y - c.y) * factor,
-  }))
-}
+export const INSET_RELLENO = 8

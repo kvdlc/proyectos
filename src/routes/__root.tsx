@@ -1,5 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { Outlet, HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
+import {
+  Outlet,
+  HeadContent,
+  Scripts,
+  createRootRoute,
+  useRouterState,
+} from '@tanstack/react-router'
 import stylesCss from '../styles.css?url'
 import { assets } from '~/data/assets'
 import { sitio } from '~/data/site'
@@ -118,7 +124,8 @@ export const Route = createRootRoute({
         { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'preconnect', href: 'https://www.google.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
-        { rel: 'preload', as: 'image', href: assets.heroSlides[0], fetchPriority: 'high' },
+        // El fondo del hero es estático: se precarga esa imagen, no el slider.
+        { rel: 'preload', as: 'image', href: assets.hero[0], fetchPriority: 'high' },
       ],
       scripts: [
         { type: 'application/ld+json', children: JSON.stringify(jsonLd) },

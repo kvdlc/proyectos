@@ -155,6 +155,23 @@ aplica en runtime. Las clases siguen siendo `bg-verde`, `text-oro`, `border-aren
 | Recorrido 360° | `panoramicas.length > 0`. |
 | Masterplan Montebello / Calculadora / enlaces "Lotes" e "Inversión" | `lotes.length > 0`. |
 
+## Hero de Montebello (fondo estático + slider 4:3)
+
+- **Fondo estático:** una sola imagen `public/img/montebello/hero-estatico.jpg` (1920×1080,
+  derivada del render del cliente). `hero` en `src/config/proyectos.ts` apunta ahí y `__root.tsx`
+  la precarga. **No** hay slider ni rotación de fondo.
+- **Slider de fotos dentro del hero:** las 7 fotos `proyecto/01.jpg … 07.jpg` (`heroSlides`) van
+  en una tarjeta **4:3** (`aspect-[4/3]`, `object-cover`): a la derecha en desktop
+  (≈520 px de ancho, dentro del rango 480–560) y a todo el ancho en móvil. Autoplay cada
+  **2 s** con crossfade de 0,9 s; se pausa con hover o foco y con `prefers-reduced-motion` no
+  rota (el cambio manual es instantáneo). Dots pequeños y contador `NN/07` dentro de la tarjeta.
+- **Título sin recorte:** el `h1` usa `clamp()` con unidades del contenedor (`cqw`), no del
+  viewport, para que "MONTEBELLO" quepa completo a 1440, 1024 y 390 px. Si se cambia el ancho de
+  la columna, revisar `text-[clamp(2.6rem,13cqw,5.4rem)]` y el `tracking`.
+- **Logo del cliente:** `logos/logo-hero.png` va en el panel azul del hero (chip circular de
+  92 px, recortado con `scale-[1.35]`) junto a "Diseñado para construir tu futuro". Se edita con
+  `logoHero`, `heroPanelTitulo` y `heroPanelTexto` en el config.
+
 ## Masterplan de Montebello (plano limpio + capa SVG)
 
 El fondo es **`public/img/montebello/plano-limpio.jpg`** (1600 × 1065): un render aéreo de los
@@ -164,20 +181,25 @@ calidad 80 (~300 KB). El SVG usa `viewBox="0 0 1600 1065"` y
 **37 `<polygon>` clicables** que pintan el estado y dibujan el número y los m² de cada lote.
 
 - **Estados pintados en la capa SVG**:
-  - Vendido → rojo translúcido `rgba(220, 38, 38, 0.45)`.
-  - Disponible → verde translúcido `rgba(136, 194, 38, 0.35)`.
-  - Reservado → ámbar `rgba(245, 158, 11, 0.38)` (el tipo existe, hoy no se usa).
-  El relleno deja ver césped y setos. Hover/foco: contorno blanco. Seleccionado: contorno oro
-  `#f5c542` y número en oro claro. `?debug=1`: contorno cian, vértices magenta y estado escrito.
+  - Vendido → rojo vivo `rgba(239, 35, 35, 0.56)`.
+  - Disponible → lima luminoso `rgba(163, 230, 53, 0.52)`.
+  - Reservado → ámbar `rgba(245, 158, 11, 0.55)` (el tipo existe, hoy no se usa).
+  - El relleno se recorta con una **máscara SVG** que erosiona `INSET_RELLENO = 8` px por arista
+    (`masterplan-montebello/geo.ts`): queda estrictamente dentro del lote, sin pisar el seto, y
+    funciona en lotes con curvas o entrantes (35 y 36 en la bahía). El borde clicable sigue siendo
+    el polígono completo. Hover/foco: contorno blanco. Seleccionado: contorno oro `#f5c542` y
+    número en oro claro. `?debug=1`: contorno cian, vértices magenta y estado escrito.
 - **Números y m²**: cada lote dibuja dos `<text>` centrados con halo (`paint-order: stroke`,
   trazo oscuro) para que se lean sobre el césped: número 34 px y área 14,5 px en coordenadas del
   viewBox. No hay números impresos en la imagen.
 - **Geometría**: `src/components/sections/masterplan-montebello/geo.ts`. Son **37 polígonos con
-  197 vértices** (4–14 por lote), en píxeles de `plano-limpio.jpg`. Las filas comparten las
+  223 vértices** (4–16 por lote), en píxeles de `plano-limpio.jpg`. Las filas comparten las
   mismas líneas de seto para no dejar huecos ni solapes.
 - **Precisión**: las líneas interiores se ajustaron a mínimos de luminancia del seto con
   residual mediano < 1 px. Contra el borde real, la desviación estimada es **mediana ≈ 2 px y
   p90 ≈ 6,5 px** sobre 1600 px (< 0,4 %); en cordones curvos de calle puede llegar a ~10 px.
+  Los bordes curvos de la bahía (lotes **35 y 36**) se recalibraron en diciembre 2026 siguiendo
+  el seto: antes bajaban rectos y el relleno invadía la isla de césped y la calle.
 - **Sin lote 38**: el "38" de la imagen vieja era una etiqueta gráfica, no un lote. El catálogo,
   la geometría, la leyenda y los textos solo manejan los lotes 1–37.
 - **Datos comerciales**: `src/data/lotes.ts`. Cada fila de `DATOS` es
@@ -340,7 +362,10 @@ Se copiaron del sitio anterior en el VPS:
 `/mnt/sb2/apps/sites/montebello.ec/wp-content/uploads/`
 
 - Logo: `2025/03/Logo-Montebello.png` → `public/img/montebello/logo.png`.
-- Hero: `2026/03/LOTES_5-Photo-2880x1800.jpg` → render aéreo recortado a 1920×1080.
+- Hero estático: `2026/03/LOTES_5-Photo-2880x1800.jpg` → render aéreo recortado a 1920×1080
+  (`hero-estatico.jpg`).
+- Logo circular del hero: `logos/logo-hero.png` (600×600, recortado en círculo en el panel azul).
+- Fotos del slider del hero: `proyecto/01.jpg … 07.jpg` (1920×1436, ya no son fondo).
 - Galería: ingreso/apertura de vías, topografía, nivelación, disponibilidad de lotes y plano
   (`2025/03/*.png`), optimizados a JPG 1280 px.
 - Open Graph: `og.jpg` (1200×630) derivado del hero.

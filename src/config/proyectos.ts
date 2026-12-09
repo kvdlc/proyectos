@@ -100,15 +100,22 @@ export interface Proyecto {
   logoClaro?: string
   /** Variante principal (oscura) del logo para fondos claros. Si falta, se usa `logo`. */
   logoPrincipal?: string
-  /** Ruta pública de la imagen principal del hero. */
+  /** Ruta pública de la imagen principal del hero. Es un fondo ESTÁTICO. */
   hero: string
   /**
-   * Fotos del slider de fondo del hero, en el orden en que se muestran.
-   * Si falta o está vacío, el hero usa `[hero]` (una sola imagen fija).
+   * Fotos del slider que va DENTRO del hero (tarjeta 4:3), en orden.
+   * No son fondo: el fondo del hero nunca rota. Si falta o está vacío, el
+   * slider se oculta y queda solo `hero` como imagen fija.
    */
   heroSlides?: string[]
   /** Texto alternativo de cada foto de `heroSlides`, en el mismo orden. */
   heroSlidesAlt?: string[]
+  /** Logo circular para el panel azul del hero (opcional). */
+  logoHero?: string
+  /** Titular del panel azul del hero (junto al logo). */
+  heroPanelTitulo?: string
+  /** Bajada breve del panel azul del hero. */
+  heroPanelTexto?: string
   /** Rutas públicas de las fotos de galería. */
   galeria: string[]
   seo: SeoProyecto
@@ -229,9 +236,11 @@ export const PROYECTOS: Record<string, Proyecto> = {
     logo: `${IMG}/logos/logo-principal.png`,
     logoClaro: `${IMG}/logos/logo-principal-fondo-oscuro.png`,
     logoPrincipal: `${IMG}/logos/logo-principal.png`,
-    hero: `${IMG}/hero.jpg`,
-    // Slider de fondo del hero. El orden de este array es el orden del slider
-    // y del contador; la primera foto carga con prioridad (LCP).
+    // Logo circular del cliente para el panel azul del hero.
+    logoHero: `${IMG}/logos/logo-hero.png`,
+    // Fondo ESTÁTICO del hero: no rota. Derivado del render aéreo del cliente.
+    hero: `${IMG}/hero-estatico.jpg`,
+    // Fotos del slider 4:3 que vive dentro del hero (no son fondo).
     heroSlides: [
       `${IMG}/proyecto/01.jpg`,
       `${IMG}/proyecto/02.jpg`,
@@ -285,6 +294,8 @@ export const PROYECTOS: Record<string, Proyecto> = {
 
     heroBadge: '37 lotes · entrega noviembre 2027',
     heroTitulo: { superior: 'Tu futuro está en', destacado: 'Montebello' },
+    heroPanelTitulo: 'Diseñado para construir tu futuro',
+    heroPanelTexto: 'Urbanización privada en Ambato · Tungurahua',
     heroSubtitulo:
       'Una urbanización privada en Ambato con lotes desde 300 m² a $120/m², excelentes vistas, entorno natural y aire puro. Entrega en noviembre de 2027.',
     heroChips: [

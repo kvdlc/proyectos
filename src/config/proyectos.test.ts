@@ -96,6 +96,15 @@ describe('hero slider y video de Montebello', () => {
     }
   })
 
+  it('usa un fondo estático y el logo circular del panel azul', () => {
+    expect(proyecto.hero).toBe('/img/montebello/hero-estatico.jpg')
+    expect(proyecto.logoHero).toBe('/img/montebello/logos/logo-hero.png')
+    for (const src of [proyecto.hero, proyecto.logoHero!]) {
+      const ruta = join(process.cwd(), 'public', src.replace(/^\//, ''))
+      expect(existsSync(ruta), `falta ${src}`).toBe(true)
+    }
+  })
+
   it('define el video local y su poster', () => {
     expect(proyecto.videoProyecto?.src).toBe('/api/video')
     expect(proyecto.videoProyecto?.poster).toBe('/img/montebello/proyecto/video-poster.jpg')

@@ -45,7 +45,7 @@ export function PanoViewer({
           mousewheel: true,
           // Sin seguimiento del cursor: el visor solo se mueve cuando el usuario
           // arrastra o usa la barra de navegación (nada de giro automático).
-          mousemove: false,
+          mousemove: true,
           touchmoveTwoFingers: true,
           moveInertia: true,
           keyboard: 'fullscreen',

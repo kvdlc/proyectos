@@ -4,6 +4,7 @@ import {
   etiquetaLote,
   FORMAS_LOTES,
   geometriaLote,
+  INSET_RELLENO,
   PLANO,
   type Punto,
 } from '../components/sections/masterplan-montebello/geo'
@@ -200,6 +201,21 @@ describe('malla del masterplan (setos compartidos)', () => {
       expect(etiqueta.yArea + etiqueta.tamArea * 0.25).toBeLessThan(cajaLote.y1 + 1)
       expect(etiqueta.tamNumero).toBeGreaterThanOrEqual(13)
       expect(etiqueta.tamArea).toBeGreaterThanOrEqual(8)
+    }
+  })
+})
+
+describe('relleno del masterplan (dentro del seto)', () => {
+  it('usa un inset positivo y menor que el lote más angosto', () => {
+    // El relleno se erosiona con una máscara SVG de 2×INSET_RELLENO: si el
+    // inset creciera demasiado, un lote delgado quedaría sin color.
+    expect(INSET_RELLENO).toBeGreaterThanOrEqual(6)
+    expect(INSET_RELLENO).toBeLessThanOrEqual(10)
+
+    for (const lote of lotes) {
+      const cajaLote = caja(FORMAS_LOTES[lote.numero])
+      const ladoMenor = Math.min(cajaLote.x1 - cajaLote.x0, cajaLote.y1 - cajaLote.y0)
+      expect(ladoMenor, `lote ${lote.numero}`).toBeGreaterThan(INSET_RELLENO * 4)
     }
   })
 })
